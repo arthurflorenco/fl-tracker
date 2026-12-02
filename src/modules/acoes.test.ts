@@ -18,8 +18,9 @@ import { getSessao } from '@/lib/session'
 import { entrar } from '@/app/entrar/actions'
 import { corrigirTempo, iniciarTempo, registarHoras, terminarTempo } from '@/modules/tempos/actions'
 import { criarElemento } from '@/modules/elementos/actions'
-import { adicionarResponsavel, removerResponsavel } from '@/modules/obras/actions'
-import { alternarUtilizadorAtivo } from '@/modules/utilizadores/actions'
+import { adicionarResponsavel, alterarEstadoObra, criarObra, removerResponsavel } from '@/modules/obras/actions'
+import { aceitarConvite, alterarPessoa, alternarUtilizadorAtivo, convidarPessoa } from '@/modules/utilizadores/actions'
+import { registarPresenca } from '@/modules/presencas/actions'
 import { obraParaPerfil, obrasVisiveis } from '@/modules/obras/queries'
 import { listarProjetos } from '@/modules/projetos/queries'
 import { financeiroDasObras } from '@/modules/financeiro/queries'
@@ -234,5 +235,85 @@ describe('registo de horas', () => {
     expect((await corrigir()).ok).toBe(false)
     sessaoComo('u-ana')
     expect((await corrigir()).ok).toBe(true)
+  })
+})
+
+describe('rastreador: obras, presença e convites', () => {
+  it('a administração cria uma obra visível para as equipas, com as etapas do modelo', async () => {
+    sessaoComo('u-ana')
+    const destino = await pedeRedirect(criarObra(null, form({ titulo: 'Moradia Teste', cliente: 'Cliente Novo', codigo: 'T-1' })))
+    const obra = db().obras.find((o) => o.codigo === 'T-1')!
+    expect(destino).toBe(`/admin/obras/${obra.id}`)
+    expect(obra).toMatchObject({ empresaId: 'emp-a', estado: 'ativa', titulo: 'Moradia Teste' })
+    expect(db().obraEtapas.filter((e) => e.obraId === obra.id).length).toBeGreaterThan(0)
+    sessaoComo('u-miguel')
+    expect(obraParaPerfil(obra.id, (await getSessao())!)).not.toBeNull()
+    sessaoComo('u-ana')
+    expect(await criarObra(null, form({ titulo: 'Outra', codigo: 't-1' }))).toMatchObject({ ok: false })
+  })
+
+  it('só a administração cria obras e muda o estado', async () => {
+    sessaoComo('u-miguel')
+    expect(await criarObra(null, form({ titulo: 'Não pode' }))).toMatchObject({ ok: false })
+    expect(await alterarEstadoObra(null, form({ obraId: 'ob-1', estado: 'concluida' }))).toMatchObject({ ok: false })
+    sessaoComo('b-u-ana')
+    expect(await alterarEstadoObra(null, form({ obraId: 'ob-1', estado: 'concluida' }))).toMatchObject({ ok: false })
+    sessaoComo('u-ana')
+    expect(await alterarEstadoObra(null, form({ obraId: 'ob-1', estado: 'concluida' }))).toMatchObject({ ok: true })
+    expect(db().obras.find((o) => o.id === 'ob-1')!.estado).toBe('concluida')
+  })
+
+  it('presença: grava e atualiza a do próprio dia; nada fora dos 7 dias', async () => {
+    sessaoComo('u-miguel')
+    const base = { entradaManha: '08:30', saidaManha: '12:30', entradaTarde: '13:30', saidaTarde: '17:30' }
+    expect(await registarPresenca(null, form({ dia: '2026-10-14', ...base }))).toMatchObject({ ok: true })
+    expect(await registarPresenca(null, form({ dia: '2026-10-14', ...base, saidaTarde: '18:00' }))).toMatchObject({ ok: true })
+    const minhas = db().presencas.filter((p) => p.perfilId === 'u-miguel' && p.dia === '2026-10-14')
+    expect(minhas).toHaveLength(1)
+    expect(minhas[0].minutos).toBe(510)
+    expect(await registarPresenca(null, form({ dia: '2026-09-01', ...base }))).toMatchObject({ ok: false })
+    expect(await registarPresenca(null, form({ dia: '2026-10-13', ...base, saidaManha: '' }))).toMatchObject({ ok: false })
+  })
+
+  it('convite: só a administração convida; link de uso único que inicia a sessão', async () => {
+    sessaoComo('u-miguel')
+    expect(await convidarPessoa(null, form({ perfilId: 'u-pedro', email: 'pedro@exemplo.pt' }))).toMatchObject({ ok: false })
+    sessaoComo('b-u-ana')
+    expect(await convidarPessoa(null, form({ perfilId: 'u-pedro', email: 'pedro@exemplo.pt' }))).toMatchObject({ ok: false })
+    sessaoComo('u-ana')
+    expect(await convidarPessoa(null, form({ perfilId: 'u-pedro', email: 'pedro@exemplo.pt' }))).toMatchObject({ ok: true })
+    const token = db().perfis.find((p) => p.id === 'u-pedro')!.conviteToken!
+    expect(token.length).toBeGreaterThanOrEqual(30)
+
+    semSessao()
+    expect(await pedeRedirect(aceitarConvite(form({ token })))).toBe('/admin')
+    expect((await getSessao())?.id).toBe('u-pedro')
+    semSessao()
+    expect(await pedeRedirect(aceitarConvite(form({ token })))).toBe(`/convite/${token}`) // já usado
+    expect(await getSessao()).toBeNull()
+  })
+
+  it('convite expira ao fim de 7 dias', async () => {
+    sessaoComo('u-ana')
+    await convidarPessoa(null, form({ perfilId: 'u-pedro', email: 'pedro@exemplo.pt' }))
+    const token = db().perfis.find((p) => p.id === 'u-pedro')!.conviteToken!
+    vi.setSystemTime(new Date(Date.now() + 8 * 86_400_000)) // 8 dias depois de convidar
+    semSessao()
+    expect(await pedeRedirect(aceitarConvite(form({ token })))).toBe(`/convite/${token}`)
+    expect(await getSessao()).toBeNull()
+  })
+
+  it('editar pessoa: email único e ninguém se tira da administração', async () => {
+    sessaoComo('u-ana')
+    expect(
+      await alterarPessoa(null, form({ perfilId: 'u-pedro', nome: 'Pedro A.', email: 'pedro.novo@exemplo.pt', papel: 'montagem' })),
+    ).toMatchObject({ ok: true })
+    const ana = db().perfis.find((p) => p.id === 'u-ana')!
+    expect(await alterarPessoa(null, form({ perfilId: 'u-miguel', nome: 'Miguel', email: ana.email, papel: 'montagem' }))).toMatchObject({
+      ok: false,
+    })
+    expect(await alterarPessoa(null, form({ perfilId: 'u-ana', nome: 'Ana', email: ana.email, papel: 'montagem' }))).toMatchObject({
+      ok: false,
+    })
   })
 })

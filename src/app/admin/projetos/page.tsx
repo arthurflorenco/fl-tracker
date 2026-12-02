@@ -5,6 +5,7 @@ import { buttonClass } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { tomProjeto } from '@/components/obras/tomProjeto'
+import { exigirModulo } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
 import { listarProjetos } from '@/modules/projetos/queries'
 
@@ -12,6 +13,7 @@ export const generateMetadata = tituloDaPagina('projetos')
 
 export default async function ProjetosPage() {
   const eu = await exigirArea('projetos')
+  exigirModulo(eu, 'projetos')
   const { t } = await getI18n()
   const projetos = listarProjetos(eu.empresaId)
   const abertos = projetos.filter((p) => !p.obraId && p.estado !== 'recusado')

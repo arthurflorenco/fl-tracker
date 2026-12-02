@@ -91,3 +91,27 @@ export function relogioDoPerfil(perfilId: string, agora = new Date()) {
     })),
   }
 }
+
+/** Último dia com horas em cada obra da empresa ("AAAA-MM-DD"). */
+export function ultimoDiaPorObra(empresaId: string) {
+  const out: Record<string, string> = {}
+  for (const r of naoArquivados()) {
+    if (r.empresaId !== empresaId) continue
+    const dia = chaveDia(r.inicio)
+    if ((out[r.obraId] ?? '') < dia) out[r.obraId] = dia
+  }
+  return out
+}
+
+/** Minutos lançados por pessoa e por dia ("perfilId|AAAA-MM-DD" → minutos), entre dois dias inclusive. */
+export function minutosPorPessoaDia(empresaId: string, de: string, ate: string, perfilId?: string) {
+  const out = new Map<string, number>()
+  for (const r of naoArquivados()) {
+    if (r.empresaId !== empresaId || r.duracaoMin == null || (perfilId && r.perfilId !== perfilId)) continue
+    const dia = chaveDia(r.inicio)
+    if (dia < de || dia > ate) continue
+    const k = `${r.perfilId}|${dia}`
+    out.set(k, (out.get(k) ?? 0) + r.duracaoMin)
+  }
+  return out
+}

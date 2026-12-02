@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card'
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
 import { Tabs } from '@/components/ui/Tabs'
 import { buttonClass } from '@/components/ui/Button'
+import { exigirModulo } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
 import { cn } from '@/lib/utils'
 import { comparacaoFuncionarios, comparacaoPorEtapa, financeiroDasObras, porFuncionario } from '@/modules/financeiro/queries'
@@ -18,6 +19,7 @@ const lista = (v: string | string[] | undefined) => (Array.isArray(v) ? v : v ? 
 
 export default async function AnalisePage(props: PageProps<'/admin/analise'>) {
   const eu = await exigirArea('analise')
+  exigirModulo(eu, 'financeiro')
   const { t } = await getI18n()
   const ta = t.analise
   const sp = await props.searchParams

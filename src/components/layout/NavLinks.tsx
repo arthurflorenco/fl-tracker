@@ -2,7 +2,22 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { ChartColumn, ClipboardList, FolderKanban, History, LayoutGrid, Menu, Settings2, Timer, Users, UsersRound, X } from 'lucide-react'
+import {
+  CalendarCheck,
+  CalendarRange,
+  ChartColumn,
+  ClipboardList,
+  Gauge,
+  FolderKanban,
+  History,
+  LayoutGrid,
+  Menu,
+  Settings2,
+  Timer,
+  Users,
+  UsersRound,
+  X,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const ICONES = {
@@ -11,6 +26,9 @@ const ICONES = {
   registar: Timer,
   projetos: FolderKanban,
   analise: ChartColumn,
+  dashboard: Gauge,
+  presenca: CalendarCheck,
+  semana: CalendarRange,
   utilizadores: Users,
   equipas: UsersRound,
   definicoes: Settings2,

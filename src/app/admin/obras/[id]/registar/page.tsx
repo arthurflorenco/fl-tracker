@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { Card } from '@/components/ui/Card'
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
 import { ModoRegisto } from '@/components/registo/ModoRegisto'
 import { NotaRapida } from '@/components/registo/NotaRapida'
 import { FotoRapida } from '@/components/registo/FotoRapida'
 import { exigirArea } from '@/lib/session'
+import { temModulo } from '@/lib/modulos'
 import { obraParaPerfil } from '@/modules/obras/queries'
 import { atividadesPorObraEtapa, etapasDaObra } from '@/modules/etapas/queries'
 import { elementosDaObra } from '@/modules/elementos/queries'
@@ -16,6 +17,8 @@ export const generateMetadata = tituloDaPagina('registar')
 
 export default async function RegistarObraPage(props: PageProps<'/admin/obras/[id]/registar'>) {
   const eu = await exigirArea('registar')
+  // Modo tablet por obra (QR, notas, fotos). Sem o módulo QR, o registo é o rastreador simples.
+  if (!temModulo(eu, 'qr')) redirect('/admin/registar')
   const { t } = await getI18n()
   const { id } = await props.params
   const { elemento } = await props.searchParams

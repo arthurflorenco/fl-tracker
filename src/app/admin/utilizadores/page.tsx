@@ -8,6 +8,8 @@ import { Card } from '@/components/ui/Card'
 import { Field, Input, Select } from '@/components/ui/Field'
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
 import { exigirArea } from '@/lib/session'
+import { temModulo } from '@/lib/modulos'
+import { GerirPessoa } from '@/components/utilizadores/GerirPessoa'
 import { listarPerfis } from '@/modules/utilizadores/queries'
 import { PAPEIS_FASE1 } from '@/modules/utilizadores/schema'
 import { alternarUtilizadorAtivo, criarUtilizador } from '@/modules/utilizadores/actions'
@@ -24,6 +26,7 @@ export default async function UtilizadoresPage() {
   const tu = t.utilizadores
   const perfis = listarPerfis(eu.empresaId)
   const equipas = listarEquipas(eu.empresaId)
+  const financeiro = temModulo(eu, 'financeiro')
 
   return (
     <>
@@ -51,13 +54,15 @@ export default async function UtilizadoresPage() {
                 <ChevronRight size={16} strokeWidth={1.5} className="shrink-0 text-text-dim group-hover:text-accent" />
               </Link>
               <div className="flex items-center gap-4">
-                <span className="text-[13px] font-bold tabular-nums" title={tu.custoHoraAtual}>
-                  {custoHoraAtualDe(p.id) != null ? (
-                    tu.porHora(f.euro(custoHoraAtualDe(p.id), { cent: true }))
-                  ) : (
-                    <span className="font-normal text-danger">{tu.semCustoHora}</span>
-                  )}
-                </span>
+                {financeiro && (
+                  <span className="text-[13px] font-bold tabular-nums" title={tu.custoHoraAtual}>
+                    {custoHoraAtualDe(p.id) != null ? (
+                      tu.porHora(f.euro(custoHoraAtualDe(p.id), { cent: true }))
+                    ) : (
+                      <span className="font-normal text-danger">{tu.semCustoHora}</span>
+                    )}
+                  </span>
+                )}
                 <Badge tom={p.papel === 'admin' ? 'destaque' : 'neutro'}>{t.rotulos.papel[p.papel]}</Badge>
                 {p.id !== eu.id && (
                   <form action={alternarUtilizadorAtivo.bind(null, p.id)}>
@@ -67,56 +72,70 @@ export default async function UtilizadoresPage() {
                   </form>
                 )}
               </div>
+              <GerirPessoa
+                pessoa={{
+                  id: p.id,
+                  nome: p.nome,
+                  email: p.email,
+                  papel: p.papel,
+                  ativo: p.ativo,
+                  conviteToken: p.conviteToken ?? null,
+                  conviteExpiraEm: p.conviteExpiraEm ?? null,
+                  conviteAceiteEm: p.conviteAceiteEm ?? null,
+                }}
+              />
             </div>
           ))}
         </Card>
         <div className="flex flex-col gap-8">
-          <section>
-            <SectionTitle>{tu.custoPorHora}</SectionTitle>
-            <Card>
-              <ActionForm action={definirCustoHora} className="flex flex-col gap-4">
-                <Field label={tu.pessoa} name="perfilId">
-                  <Select name="perfilId" defaultValue="">
-                    <option value="" disabled>
-                      {tu.escolha}
-                    </option>
-                    {perfis
-                      .filter((p) => p.ativo)
-                      .map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.nome}
-                        </option>
-                      ))}
-                  </Select>
-                </Field>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label={tu.euroPorHora} name="valor">
-                    <Input name="valor" inputMode="decimal" placeholder="15,50" required />
+          {financeiro && (
+            <section>
+              <SectionTitle>{tu.custoPorHora}</SectionTitle>
+              <Card>
+                <ActionForm action={definirCustoHora} className="flex flex-col gap-4">
+                  <Field label={tu.pessoa} name="perfilId">
+                    <Select name="perfilId" defaultValue="">
+                      <option value="" disabled>
+                        {tu.escolha}
+                      </option>
+                      {perfis
+                        .filter((p) => p.ativo)
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.nome}
+                          </option>
+                        ))}
+                    </Select>
                   </Field>
-                  <Field label={tu.aPartirDe} name="desde">
-                    <Input name="desde" type="date" defaultValue={chaveDia(new Date())} required />
-                  </Field>
-                </div>
-                <SubmitButton>{t.comum.guardar}</SubmitButton>
-                <p className="text-[12px] text-text-dim">{tu.custoTexto}</p>
-              </ActionForm>
-            </Card>
-            <details className="mt-3">
-              <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent">
-                {tu.historicoCustos}
-              </summary>
-              <Card className="mt-3 divide-y divide-line p-0 md:p-0">
-                {perfis.flatMap((p) =>
-                  historicoCustoHora(p.id).map((c) => (
-                    <div key={c.id} className="flex justify-between gap-3 px-4 py-2.5 text-[13px] md:px-5">
-                      <span>{p.nome}</span>
-                      <span className="tabular-nums text-text-mid">{tu.desde(f.euro(c.valor, { cent: true }), f.data(c.desde))}</span>
-                    </div>
-                  )),
-                )}
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label={tu.euroPorHora} name="valor">
+                      <Input name="valor" inputMode="decimal" placeholder="15,50" required />
+                    </Field>
+                    <Field label={tu.aPartirDe} name="desde">
+                      <Input name="desde" type="date" defaultValue={chaveDia(new Date())} required />
+                    </Field>
+                  </div>
+                  <SubmitButton>{t.comum.guardar}</SubmitButton>
+                  <p className="text-[12px] text-text-dim">{tu.custoTexto}</p>
+                </ActionForm>
               </Card>
-            </details>
-          </section>
+              <details className="mt-3">
+                <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent">
+                  {tu.historicoCustos}
+                </summary>
+                <Card className="mt-3 divide-y divide-line p-0 md:p-0">
+                  {perfis.flatMap((p) =>
+                    historicoCustoHora(p.id).map((c) => (
+                      <div key={c.id} className="flex justify-between gap-3 px-4 py-2.5 text-[13px] md:px-5">
+                        <span>{p.nome}</span>
+                        <span className="tabular-nums text-text-mid">{tu.desde(f.euro(c.valor, { cent: true }), f.data(c.desde))}</span>
+                      </div>
+                    )),
+                  )}
+                </Card>
+              </details>
+            </section>
+          )}
           <section>
             <SectionTitle>{tu.novo}</SectionTitle>
             <Card>

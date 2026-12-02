@@ -10,6 +10,7 @@ import { sair } from '@/app/entrar/actions'
 import type { Perfil } from '@/modules/utilizadores/schema'
 import { empresaPorId } from '@/modules/empresas/queries'
 import { registoAtivo } from '@/modules/tempos/queries'
+import { moduloLigado } from '@/lib/modulos-regra'
 import { NAV } from './nav'
 import { BottomNav, SideNav, type Item } from './NavLinks'
 import { TrabalhoEmCurso } from './TrabalhoEmCurso'
@@ -17,7 +18,7 @@ import { TrabalhoEmCurso } from './TrabalhoEmCurso'
 export async function AppShell({ perfil, children }: { perfil: Perfil; children: React.ReactNode }) {
   const { t } = await getI18n()
   const empresa = empresaPorId(perfil.empresaId)
-  const itens: Item[] = NAV.filter((n) => podeVerArea(perfil.papel, n.area)).map((n) => ({
+  const itens: Item[] = NAV.filter((n) => podeVerArea(perfil.papel, n.area) && (!n.modulo || moduloLigado(empresa, n.modulo))).map((n) => ({
     href: n.href,
     label: t.nav[n.label] as string,
     icone: n.icone as Item['icone'],
@@ -35,6 +36,11 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
             {empresa && <span className="block truncate text-[11px] text-text-dim">{empresa.nome}</span>}
           </span>
         </Link>
+        {empresa?.logoUrl && (
+          // Logótipo do cliente (URL externo ou /local/…): <img> simples, sem otimização do Next.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={empresa.logoUrl} alt={empresa.nome} className="mx-2 max-h-14 w-auto max-w-[180px] object-contain object-left" />
+        )}
         <SideNav itens={itens} rotulo={t.nav.principal} />
         <div className="mt-auto flex flex-col gap-4 px-2">
           <Utilizador perfil={perfil} t={t} />

@@ -17,3 +17,11 @@ export const obraEtapaPorId = (id: string | null) => (id ? (db().obraEtapas.find
 export function atividadesPorObraEtapa(obraId: string) {
   return Object.fromEntries(etapasDaObra(obraId).map((oe) => [oe.id, atividadesDe(oe.etapaModeloId)]))
 }
+
+/** Para cada obra: etapaModeloId → id da etapa nessa obra (onde cai cada tarefa do rastreador). */
+export function obraEtapasDasObras(obraIds: string[]) {
+  const ids = new Set(obraIds)
+  const out: Record<string, Record<string, string>> = {}
+  for (const e of db().obraEtapas) if (ids.has(e.obraId)) (out[e.obraId] ??= {})[e.etapaModeloId] = e.id
+  return out
+}

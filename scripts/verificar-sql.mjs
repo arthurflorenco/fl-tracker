@@ -197,6 +197,46 @@ ok(
   'equipas de campo não definem responsáveis',
 )
 
+// ─── Rastreador: histórico importado e presença (0007) ─────────────────────
+console.log('\nRastreador: histórico importado e presença')
+const importado = (inicio, fim) =>
+  `insert into registos_tempo (empresa_id, client_id, obra_id, obra_etapa_id, perfil_id, inicio, fim, origem, km)
+   values ('${A}', gen_random_uuid(), '${obraA}', '${etapaA}', '${montA}', ${inicio}, ${fim}, 'importacao', 46)`
+await servidor()
+ok(!(await falha(importado(`'2026-06-12 16:48+00'`, `'2026-06-12 17:36+00'`))), 'importação guarda horas ao minuto (16:48)')
+ok(
+  !(await falha(importado(`'2026-06-12 17:00+00'`, `'2026-06-12 17:30+00'`))),
+  'importação guarda registos sobrepostos, como estavam na folha',
+)
+await como(montA)
+ok(await falha(importado(`'2026-06-13 08:07+00'`, `'2026-06-13 09:00+00'`)), 'com sessão não se grava origem "importacao"')
+await como(adminA)
+ok(
+  await falha(`update registos_tempo set origem = 'importacao' where origem = 'manual'`),
+  'nem a administração marca registos como importados',
+)
+await servidor()
+ok(await falha(`update empresas set modulos = array['inventado']`), 'empresas só com módulos conhecidos')
+
+const presenca = (perfil, dia, em = '08:30', sm = '12:30', et = '13:30', st = '17:30') =>
+  `insert into presencas (perfil_id, dia, entrada_manha, saida_manha, entrada_tarde, saida_tarde)
+   values ('${perfil}', ${dia}, ${em ? `'${em}'` : 'null'}, ${sm ? `'${sm}'` : 'null'}, ${et ? `'${et}'` : 'null'}, ${st ? `'${st}'` : 'null'})`
+await como(montA)
+await db.exec(presenca(montA, 'current_date'))
+ok((await n(`select minutos as n from presencas where perfil_id = '${montA}'`)) === 480, 'presença 08:30–12:30 + 13:30–17:30 = 480 min')
+ok(await falha(presenca(montA, 'current_date')), 'uma presença por pessoa e por dia')
+ok(await falha(presenca(montA, 'current_date - 1', '12:30', '08:30')), 'saída antes da entrada é rejeitada')
+ok(await falha(presenca(montA, 'current_date - 2', '08:30', null)), 'período sem saída é rejeitado')
+ok(await falha(presenca(montA, 'current_date - 10')), 'presença com mais de 7 dias só pela administração')
+ok(await falha(presenca(adminA, 'current_date')), 'ninguém regista a presença de outra pessoa')
+ok((await linhas(`delete from presencas returning id`)).length === 0, 'ninguém apaga presenças')
+await como(adminA)
+ok((await n(`select count(*)::int n from presencas`)) === 1, 'a administração vê a presença da equipa')
+await db.exec(presenca(montA, 'current_date - 10'))
+ok(true, 'a administração regista presenças antigas')
+await como(adminB)
+ok((await n(`select count(*)::int n from presencas`)) === 0, 'outra empresa não vê presenças')
+
 await servidor()
 console.log(falhas ? `\n${falhas} verificação(ões) falharam.` : '\nTodas as verificações passaram.')
 process.exit(falhas ? 1 : 0)

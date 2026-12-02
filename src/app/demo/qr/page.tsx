@@ -6,6 +6,7 @@ import { EtiquetaQr } from '@/components/obras/EtiquetaQr'
 import { OBRA } from '@/components/guia/passos'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { MODO_DEMO } from '@/lib/demo'
+import { exigirModulo } from '@/lib/modulos'
 import { exigirSessao } from '@/lib/session'
 import { obraParaPerfil } from '@/modules/obras/queries'
 import { qrSvg, urlDoToken } from '@/modules/qr/qr'
@@ -19,6 +20,7 @@ export const generateMetadata = tituloDaPagina('qr')
 export default async function DemoQrPage() {
   if (!MODO_DEMO) notFound()
   const eu = await exigirSessao()
+  exigirModulo(eu, 'qr')
   const obra = obraParaPerfil(OBRA, eu)
   if (!obra) notFound()
   const url = await urlDoToken(obra.qrToken)

@@ -1,4 +1,5 @@
 import { notFound, redirect } from 'next/navigation'
+import { exigirModulo } from '@/lib/modulos'
 import { exigirSessao } from '@/lib/session'
 import { podeVerObra } from '@/lib/permissions'
 import { resolverToken } from '@/modules/obras/queries'
@@ -11,6 +12,7 @@ import { acessoObra } from '@/modules/equipas/queries'
 export default async function QrPage(props: PageProps<'/q/[token]'>) {
   const { token } = await props.params
   const eu = await exigirSessao()
+  exigirModulo(eu, 'qr')
   const alvo = resolverToken(token)
   if (!alvo?.obra || !podeVerObra(eu, acessoObra(alvo.obra.id))) notFound()
   redirect(`/admin/obras/${alvo.obra.id}${alvo.elemento ? '?tab=elementos' : ''}`)

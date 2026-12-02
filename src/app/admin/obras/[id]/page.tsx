@@ -17,10 +17,11 @@ import { tomEtapa } from '@/components/obras/estadoTom'
 import { NotaRapida } from '@/components/registo/NotaRapida'
 import { FotoRapida } from '@/components/registo/FotoRapida'
 import { exigirArea } from '@/lib/session'
+import { temModulo, type Modulo } from '@/lib/modulos'
 import { eAdmin, podeEditarRegisto, podeGerirObra, podeVerFinanceiro } from '@/lib/permissions'
 import { ResumoObra } from '@/components/financeiro/ResumoObra'
 import { obraParaPerfil, responsaveisDaObra } from '@/modules/obras/queries'
-import { adicionarResponsavel, removerResponsavel } from '@/modules/obras/actions'
+import { adicionarResponsavel, alterarEstadoObra, removerResponsavel } from '@/modules/obras/actions'
 import { etapasDaObra } from '@/modules/etapas/queries'
 import { alterarEstadoEtapa } from '@/modules/etapas/actions'
 import { elementosDaObra } from '@/modules/elementos/queries'
@@ -48,10 +49,14 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
   const obra = obraParaPerfil(id, eu)
   if (!obra) notFound()
 
-  const financeiro = podeVerFinanceiro(eu)
-  const pedido = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : null
+  const mod = (m: Modulo) => temModulo(eu, m)
+  const financeiro = podeVerFinanceiro(eu) && mod('financeiro')
+  // Separadores de módulos desligados para esta empresa não existem.
+  const tabLigado = (x: Tab) =>
+    (x !== 'elementos' || mod('elementos')) && (x !== 'notas' || mod('notas')) && (x !== 'fotografias' || mod('fotografias'))
+  const pedido = TABS.includes(sp.tab as Tab) && tabLigado(sp.tab as Tab) ? (sp.tab as Tab) : null
   // O separador financeiro só existe para a administração (e é o primeiro para ela).
-  const tab: Tab = pedido && (pedido !== 'resumo' || financeiro) ? pedido : financeiro ? 'resumo' : 'etapas'
+  const tab: Tab = pedido && (pedido !== 'resumo' || financeiro) ? pedido : financeiro ? 'resumo' : mod('elementos') ? 'etapas' : 'tempos'
   const etapas = etapasDaObra(obra.id)
   const elementos = elementosDaObra(obra.id)
   const registos = registosDaObra(obra.id)
@@ -84,10 +89,20 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
         }
         acoes={
           <>
-            <Link href={`${base}/registar`} data-guia="obra-registar" className={buttonClass()}>
+            <Link href={mod('qr') ? `${base}/registar` : '/admin/registar'} data-guia="obra-registar" className={buttonClass()}>
               <Timer size={16} strokeWidth={1.5} /> {to.registar}
             </Link>
-            {gestor && (
+            {eAdmin(eu) && (
+              <SelectEstado
+                action={alterarEstadoObra}
+                campoId="obraId"
+                id={obra.id}
+                valor={obra.estado}
+                opcoes={t.rotulos.estadoObra}
+                label={to.estadoDaObra}
+              />
+            )}
+            {gestor && mod('qr') && (
               <Link href={`${base}/qr`} className={buttonClass({ variant: 'secondary' })}>
                 <QrCode size={16} strokeWidth={1.5} /> {to.qr}
               </Link>
@@ -151,10 +166,10 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
         tabs={[
           ...(financeiro ? [{ id: 'resumo', label: to.tabs.resumo }] : []),
           { id: 'etapas', label: to.tabs.etapas },
-          { id: 'elementos', label: to.tabs.elementos, contador: elementos.length },
+          ...(mod('elementos') ? [{ id: 'elementos', label: to.tabs.elementos, contador: elementos.length }] : []),
           { id: 'tempos', label: to.tabs.tempos, contador: registos.length },
-          { id: 'notas', label: to.tabs.notas, contador: notas.length },
-          { id: 'fotografias', label: to.tabs.fotografias, contador: fotos.length },
+          ...(mod('notas') ? [{ id: 'notas', label: to.tabs.notas, contador: notas.length }] : []),
+          ...(mod('fotografias') ? [{ id: 'fotografias', label: to.tabs.fotografias, contador: fotos.length }] : []),
           { id: 'historico', label: to.tabs.historico },
         ]}
       />

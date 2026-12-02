@@ -1,21 +1,51 @@
-import { Download } from 'lucide-react'
+import Link from 'next/link'
+import { Download, Plus, Search } from 'lucide-react'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { ObraCard } from '@/components/obras/ObraCard'
+import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
+import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { buttonClass } from '@/components/ui/Button'
+import { Field, Input } from '@/components/ui/Field'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { normalizar } from '@/lib/importar/limpeza'
 import { exigirArea } from '@/lib/session'
 import { eAdmin } from '@/lib/permissions'
-import { obrasVisiveis } from '@/modules/obras/queries'
+import { cn } from '@/lib/utils'
+import { criarObra } from '@/modules/obras/actions'
+import { obrasVisiveis, proximoCodigoObra } from '@/modules/obras/queries'
+import { ultimoDiaPorObra } from '@/modules/tempos/queries'
 
 export const generateMetadata = tituloDaPagina('obras')
 
-export default async function ObrasPage() {
+/** Máximo de cartões por página (com centenas de obras importadas, o resto encontra-se a pesquisar). */
+const MAX = 60
+const ESTADOS = ['ativa', 'concluida', 'todas'] as const
+
+export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
   const eu = await exigirArea('obras')
   const { t } = await getI18n()
-  const obras = obrasVisiveis(eu)
-  const ativas = obras.filter((o) => o.estado === 'ativa')
-  const outras = obras.filter((o) => o.estado !== 'ativa')
+  const sp = await props.searchParams
+  const q = typeof sp.q === 'string' ? sp.q.trim() : ''
+  const nova = sp.nova === '1' && eAdmin(eu)
+
+  // Pesquisa por código, nome da obra ou cliente — sem acentos nem maiúsculas.
+  const termo = normalizar(q)
+  const ultimo = ultimoDiaPorObra(eu.empresaId)
+  const todas = obrasVisiveis(eu)
+  // Por defeito: as obras em curso (ou todas, se não houver nenhuma em curso, ou se houver pesquisa).
+  const pedido = ESTADOS.includes(sp.estado as (typeof ESTADOS)[number]) ? (sp.estado as (typeof ESTADOS)[number]) : null
+  const estado = pedido ?? (q || !todas.some((o) => o.estado === 'ativa') ? 'todas' : 'ativa')
+  const encontradas = todas
+    .filter((o) => estado === 'todas' || (estado === 'ativa' ? o.estado === 'ativa' : o.estado !== 'ativa'))
+    .filter((o) => !termo || normalizar(`${o.codigo} ${o.titulo} ${o.cliente?.nome ?? ''}`).includes(termo))
+    .sort((a, b) => Number(b.estado === 'ativa') - Number(a.estado === 'ativa') || (ultimo[b.id] ?? '').localeCompare(ultimo[a.id] ?? ''))
+  const mostradas = encontradas.slice(0, MAX)
+  const url = (m: Record<string, string | null>) => {
+    const p = new URLSearchParams()
+    for (const [k, v] of Object.entries({ q: q || null, estado, ...m })) if (v) p.set(k, v)
+    return `/admin/obras?${p}`
+  }
 
   return (
     <>
@@ -25,28 +55,79 @@ export default async function ObrasPage() {
         descricao={eu.papel === 'fabricacao' || eu.papel === 'montagem' ? t.obras.descricaoCampo : t.obras.descricaoEscritorio}
         acoes={
           eAdmin(eu) && (
-            <a href="/admin/obras/exportar" download className={buttonClass({ variant: 'secondary', size: 'sm' })}>
-              <Download size={16} strokeWidth={1.5} /> {t.obras.exportarCsv}
-            </a>
+            <>
+              <Link href={url({ nova: nova ? null : '1' })} className={buttonClass({ size: 'sm' })}>
+                <Plus size={16} strokeWidth={1.5} /> {t.obras.novaObra}
+              </Link>
+              <a href="/admin/obras/exportar" download className={buttonClass({ variant: 'secondary', size: 'sm' })}>
+                <Download size={16} strokeWidth={1.5} /> {t.obras.exportarCsv}
+              </a>
+            </>
           )
         }
       />
-      {obras.length === 0 && <EmptyState titulo={t.obras.semObras} texto={t.obras.semObrasTexto} />}
+
+      {nova && (
+        <Card className="mb-6">
+          <h2 className="mb-4 text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">{t.obras.novaObra}</h2>
+          <ActionForm action={criarObra} className="grid gap-4 sm:grid-cols-2">
+            <Field label={t.obras.nome} name="titulo">
+              <Input name="titulo" required placeholder={t.obras.nomeExemplo} autoFocus />
+            </Field>
+            <Field label={t.obras.cliente} name="cliente">
+              <Input name="cliente" placeholder={t.obras.clienteOpcional} />
+            </Field>
+            <Field label={t.obras.codigo} name="codigo">
+              <Input name="codigo" defaultValue={proximoCodigoObra(eu.empresaId)} />
+            </Field>
+            <Field label={t.obras.morada} name="morada">
+              <Input name="morada" placeholder={t.obras.opcional} />
+            </Field>
+            <div className="flex items-center gap-4 sm:col-span-2">
+              <SubmitButton>{t.obras.criar}</SubmitButton>
+              <Link href={url({ nova: null })} className="text-[13px] text-text-mid hover:text-accent">
+                {t.rastreador.cancelar}
+              </Link>
+            </div>
+          </ActionForm>
+        </Card>
+      )}
+
+      <form method="get" className="mb-6 flex flex-wrap items-center gap-3">
+        <label className="relative min-w-[240px] flex-1">
+          <Search size={18} strokeWidth={1.5} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-dim" />
+          <Input name="q" defaultValue={q} placeholder={t.obras.procurar} aria-label={t.obras.procurar} className="pl-11" />
+        </label>
+        <input type="hidden" name="estado" value={estado} />
+        <button type="submit" className={buttonClass({ variant: 'secondary' })}>
+          {t.obras.pesquisar}
+        </button>
+        <div className="flex gap-2">
+          {ESTADOS.map((e) => (
+            <Link
+              key={e}
+              href={url({ estado: e })}
+              className={cn(
+                'px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[1px] shadow-[inset_0_0_0_1px_var(--line)]',
+                estado === e ? 'bg-accent text-[#fff] shadow-none' : 'text-text-mid hover:text-accent',
+              )}
+            >
+              {t.obras.filtroEstado[e]}
+            </Link>
+          ))}
+        </div>
+      </form>
+
+      {todas.length === 0 && <EmptyState titulo={t.obras.semObras} texto={t.obras.semObrasTexto} />}
+      {todas.length > 0 && encontradas.length === 0 && <EmptyState titulo={t.obras.nenhumaEncontrada} />}
+      {encontradas.length > MAX && <p className="mb-4 text-[13px] text-text-mid">{t.obras.aMostrar(MAX, encontradas.length)}</p>}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {ativas.map((o) => (
-          <ObraCard key={o.id} obra={o} />
+        {mostradas.map((o) => (
+          <div key={o.id} className={cn(o.estado !== 'ativa' && 'opacity-80')}>
+            <ObraCard obra={o} />
+          </div>
         ))}
       </div>
-      {outras.length > 0 && (
-        <>
-          <h2 className="mb-4 mt-12 text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">{t.obras.concluidasESuspensas}</h2>
-          <div className="grid gap-4 opacity-80 md:grid-cols-2 xl:grid-cols-3">
-            {outras.map((o) => (
-              <ObraCard key={o.id} obra={o} />
-            ))}
-          </div>
-        </>
-      )}
     </>
   )
 }

@@ -22,6 +22,10 @@ export interface RegistoTempo {
   /** Minutos; calculado quando o registo termina. */
   duracaoMin: number | null
   nota: string | null
+  /** Quilómetros feitos (tarefas de viagem). */
+  km: number | null
+  /** Vão/peça em que se trabalhou (texto livre, como no formulário antigo). */
+  vao: string | null
   origem: Origem
   estadoSync: EstadoSync
   criadoEm: string
@@ -68,6 +72,16 @@ export const registarHorasSchema = z
     inicio: hora,
     fim: hora,
     nota: z.string().trim().max(500).optional(),
+    km: z.preprocess(
+      (v) => (v === '' || v == null ? null : Number(String(v).replace(',', '.'))),
+      z.number({ message: 'Indique um número.' }).min(0).max(2000, 'Valor demasiado alto.').nullable(),
+    ),
+    vao: z
+      .string()
+      .trim()
+      .max(60)
+      .optional()
+      .transform((v) => v || null),
   })
   .refine((v) => v.fim > v.inicio, { message: 'A hora de fim tem de ser depois do início.', path: ['fim'] })
 

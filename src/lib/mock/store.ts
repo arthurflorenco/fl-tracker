@@ -15,7 +15,9 @@ import type { Obra, ObraEquipa, ObraResponsavel } from '@/modules/obras/schema'
 import type { Cliente, Projeto } from '@/modules/projetos/schema'
 import type { RegistoTempo } from '@/modules/tempos/schema'
 import type { Perfil } from '@/modules/utilizadores/schema'
+import type { Presenca } from '@/modules/presencas/schema'
 import { criarSeed } from './seed'
+import { juntarDadosLocais } from './dados-locais'
 
 export interface Db {
   empresas: Empresa[]
@@ -36,16 +38,17 @@ export interface Db {
   historico: EntradaHistorico[]
   custosHora: CustoHora[]
   custosDiretos: CustoDireto[]
+  presencas: Presenca[]
 }
 
 /** Subir quando o formato dos dados fictícios muda: o servidor em dev recria a base sem reiniciar. */
-const VERSAO_SEED = 7
+const VERSAO_SEED = 8
 
 const g = globalThis as unknown as { __flDb?: Db; __flDbVersao?: number }
 
 export function db(): Db {
   if (!g.__flDb || g.__flDbVersao !== VERSAO_SEED) {
-    g.__flDb = criarSeed(new Date())
+    g.__flDb = juntarDadosLocais(criarSeed(new Date()))
     g.__flDbVersao = VERSAO_SEED
   }
   return g.__flDb

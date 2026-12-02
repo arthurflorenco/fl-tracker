@@ -7,8 +7,10 @@ import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
 import { Badge } from '@/components/ui/Badge'
+import { redirect } from 'next/navigation'
+import { temModulo } from '@/lib/modulos'
 import { exigirSessao } from '@/lib/session'
-import { podeGerirProjetos, podeVerFinanceiro } from '@/lib/permissions'
+import { eAdmin, podeGerirProjetos, podeVerFinanceiro } from '@/lib/permissions'
 import { PainelEmpresa } from '@/components/financeiro/PainelEmpresa'
 import { Segmentos } from '@/components/financeiro/Kpi'
 import { PERIODOS, type Periodo } from '@/modules/financeiro/schema'
@@ -22,6 +24,9 @@ export const generateMetadata = tituloDaPagina('painel')
 
 export default async function Painel(props: PageProps<'/admin'>) {
   const eu = await exigirSessao()
+  // Sem o módulo "painel" (ex.: só rastreador): administração → dashboard de horas; restantes → registar.
+  if (!temModulo(eu, 'painel'))
+    redirect(eAdmin(eu) && temModulo(eu, 'dashboard') ? '/admin/dashboard' : eAdmin(eu) ? '/admin/obras' : '/admin/registar')
   const { t, f } = await getI18n()
   const financeiro = podeVerFinanceiro(eu)
   const sp = await props.searchParams

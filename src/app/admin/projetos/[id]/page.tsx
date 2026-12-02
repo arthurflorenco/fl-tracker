@@ -9,6 +9,7 @@ import { Info } from '@/components/ui/Info'
 import { Field, Input, Select } from '@/components/ui/Field'
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
 import { tomProjeto } from '@/components/obras/tomProjeto'
+import { exigirModulo } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
 import { podeGerirProjetos } from '@/lib/permissions'
 import { projetoDetalhe } from '@/modules/projetos/queries'
@@ -23,6 +24,7 @@ export const generateMetadata = tituloDaPagina('projeto')
 
 export default async function ProjetoPage(props: PageProps<'/admin/projetos/[id]'>) {
   const eu = await exigirArea('projetos')
+  exigirModulo(eu, 'projetos')
   const { t, f } = await getI18n()
   const tp = t.projetos
   const { id } = await props.params
