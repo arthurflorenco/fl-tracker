@@ -6,6 +6,9 @@
  * <pasta> (FORA do repositório — tem dados pessoais) deve ter:
  *   diario.csv    Carimbo, Obra, Tarefa, Nome do Colaborador, Hora de Inicio, Hora de Fim, VÃO, KM, OBS, data
  *   presenca.csv  Carimbo, nome, data, entrada manha, saida manha, entrada tarde, saida tarde
+ *   diario-novo.csv (opcional) formulário novo, com secções por departamento:
+ *                 Carimbo, Nome, Data, departamento, Tarefa, Hora inicio/fim man, Obs man,
+ *                 Obra/Tarefa/Hora inicio/Hora fim/obs montagem, Obra/Tarefa/hora inicio/Hora fim/Vao/obs oficina
  *
  * Gera:
  *   <pasta>/revisao/pessoas.csv  grafia → pessoa   (a empresa revê a coluna "pessoa")
@@ -18,7 +21,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { agrupar, corrigirData, escreverCsv, lerCsv, lerHora, lerKm, type Agrupamento } from '../../src/lib/importar/limpeza.ts'
+import { agrupar, corrigirData, escreverCsv, lerCsv, lerHora, lerKm, normalizar, type Agrupamento } from '../../src/lib/importar/limpeza.ts'
 
 const pasta = process.argv[2]
 if (!pasta) {
@@ -49,7 +52,30 @@ export const ETAPA_DA_TAREFA: Record<string, string> = {
   Outros: 'Outros',
 }
 
-const diario = ler('diario.csv').filter((l) => l.length >= 6 && l[0])
+/** Tarefa escrita de qualquer forma ("Estruturaçao", "estruturação") → nome canónico. */
+const TAREFA_NORMALIZADA = new Map(Object.keys(ETAPA_DA_TAREFA).map((t) => [normalizar(t), t]))
+const tarefaCanonica = (t: string) => TAREFA_NORMALIZADA.get(normalizar(t)) ?? t
+
+/**
+ * Formulário novo → mesmo formato do diário antigo:
+ * [carimbo, obra, tarefa, nome, inicio, fim, vao, km, obs, data]. Cada linha tem uma secção preenchida
+ * (montagem, oficina ou outra — "man", sem obra: fica com o departamento como obra).
+ */
+function doFormularioNovo(l: string[]): string[] {
+  const [carimbo, nome, data, departamento, tarefaMan, iniMan, fimMan, obsMan] = l
+  const [obraMont, tarefaMont, iniMont, fimMont, obsMont] = l.slice(8, 13)
+  const [obraOf, tarefaOf, iniOf, fimOf, vaoOf, obsOf] = l.slice(13, 19)
+  if (limpa(obraMont) || limpa(iniMont)) return [carimbo, obraMont, tarefaMont, nome, iniMont, fimMont, '', '', obsMont, data]
+  if (limpa(obraOf) || limpa(iniOf)) return [carimbo, obraOf, tarefaOf, nome, iniOf, fimOf, vaoOf, '', obsOf, data]
+  return [carimbo, departamento, tarefaMan, nome, iniMan, fimMan, '', '', obsMan, data]
+}
+
+const novoCaminho = path.join(pasta, 'diario-novo.csv')
+const diarioNovo = fs.existsSync(novoCaminho) ? ler('diario-novo.csv').filter((l) => l.length >= 10 && l[0]) : []
+/** Linha na folha de origem ("12" no diário antigo, "novo 3" no formulário novo; 1 = cabeçalho). */
+const diarioAntigo = ler('diario.csv').filter((l) => l.length >= 6 && l[0])
+const diario = [...diarioAntigo, ...diarioNovo.map(doFormularioNovo)]
+const linhaDoDiario = (i: number) => (i < diarioAntigo.length ? String(i + 2) : `novo ${i - diarioAntigo.length + 2}`)
 const presenca = ler('presenca.csv').filter((l) => l.length >= 3 && l[0])
 
 /** Junta o agrupamento automático com o que já foi revisto à mão (coluna 2 do ficheiro existente). */
@@ -86,11 +112,20 @@ const nomesObra = [...new Set(obraDe.values())]
 const registosPorObra = new Map<string, number>()
 for (const o of obras) registosPorObra.set(obraDe.get(o.grafia)!, (registosPorObra.get(obraDe.get(o.grafia)!) ?? 0) + o.registos)
 // Código: o revisto, se houver; senão H-001… por ordem de nº de registos (H = histórico importado).
+// Obras novas numa nova corrida recebem o próximo H-nnn livre (os códigos já revistos nunca mudam).
 const codigoRevisto = new Map(obras.filter((o) => limpa(o.revisto?.[2])).map((o) => [obraDe.get(o.grafia)!, limpa(o.revisto![2])]))
+const usados = new Set(codigoRevisto.values())
+let proximoH = 1
+const novoCodigo = () => {
+  while (usados.has(`H-${String(proximoH).padStart(3, '0')}`)) proximoH++
+  const c = `H-${String(proximoH).padStart(3, '0')}`
+  usados.add(c)
+  return c
+}
 const codigoDe = new Map(
   nomesObra
     .sort((a, b) => (registosPorObra.get(b) ?? 0) - (registosPorObra.get(a) ?? 0) || a.localeCompare(b))
-    .map((nome, i) => [nome, codigoRevisto.get(nome) ?? `H-${String(i + 1).padStart(3, '0')}`]),
+    .map((nome) => [nome, codigoRevisto.get(nome) ?? novoCodigo()]),
 )
 gravar(
   'revisao/obras.csv',
@@ -103,14 +138,15 @@ gravar(
 )
 
 // ── Registos de tempo ─────────────────────────────────────────────────────────
-type Problema = { linha: number; motivo: string; texto: string }
+type Problema = { linha: number | string; motivo: string; texto: string }
 const problemas: Problema[] = []
 const avisos: Problema[] = []
 const datasCorrigidas = { 'data-corrigida': 0, carimbo: 0 }
 const registos: (string | number | null)[][] = []
 diario.forEach((l, i) => {
-  const linha = i + 2 // linha na folha (1 = cabeçalho)
-  const [carimbo, obraTxt, tarefa, nome, ini, fim, vao, kmTxt, obs, data] = l
+  const linha = linhaDoDiario(i)
+  const [carimbo, obraTxt, tarefaTxt, nome, ini, fim, vao, kmTxt, obs, data] = l
+  const tarefa = tarefaCanonica(limpa(tarefaTxt))
   const texto = `${carimbo} · ${limpa(nome)} · ${limpa(obraTxt)} · ${tarefa} · ${ini}–${fim}`
   if (linhasTeste(nome)) return problemas.push({ linha, motivo: 'linha de teste', texto })
   const pessoa = pessoaDe.get(limpa(nome))
@@ -183,7 +219,7 @@ for (const lista of porPessoaDia.values()) {
     if (String(lista[i][2]) < String(lista[i - 1][3])) {
       sobrepostos++
       avisos.push({
-        linha: Number(lista[i][0]),
+        linha: String(lista[i][0]),
         motivo: `sobreposto à linha ${lista[i - 1][0]}`,
         texto: `${lista[i][5]} · ${lista[i][1]} · ${lista[i][2]}–${lista[i][3]}`,
       })
