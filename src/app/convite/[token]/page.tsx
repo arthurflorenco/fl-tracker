@@ -1,4 +1,7 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { BotaoEnviar } from '@/components/ui/BotaoEnviar'
+import { getSessao } from '@/lib/session'
 import { getI18n } from '@/i18n/server'
 import Logo from '@/components/ui/Logo'
 import { IdiomaSwitch } from '@/components/ui/IdiomaSwitch'
@@ -18,6 +21,8 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
   const { erro } = await props.searchParams
   const { t } = await getI18n()
   const pessoa = perfilDoConvite(token)
+  // Convite já gasto por esta mesma pessoa (ex.: duplo toque no botão): já tem sessão → painel.
+  if (!pessoa && (await getSessao())) redirect('/admin')
   const real = usaSupabase()
   const campo =
     'w-full bg-dark2 px-4 py-3 text-[15px] shadow-[inset_0_0_0_1px_var(--line)] focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--accent)]'
@@ -68,12 +73,9 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
               {typeof erro === 'string' && t.convite.erros[erro] && <p className="text-[13px] text-danger">{t.convite.erros[erro]}</p>}
             </div>
           )}
-          <button
-            type="submit"
-            className="bg-accent px-6 py-4 text-[13px] font-semibold uppercase tracking-[1.5px] text-[#fff] hover:opacity-90"
-          >
+          <BotaoEnviar className="bg-accent px-6 py-4 text-[13px] font-semibold uppercase tracking-[1.5px] text-[#fff] hover:opacity-90 disabled:opacity-60">
             {t.convite.entrar}
-          </button>
+          </BotaoEnviar>
         </form>
       ) : (
         <div className="flex flex-col gap-4">
