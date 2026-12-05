@@ -2,8 +2,11 @@ import Link from 'next/link'
 import { getI18n } from '@/i18n/server'
 import Logo from '@/components/ui/Logo'
 import { sincronizarDb } from '@/lib/mock/store'
+import { usaSupabase } from '@/lib/mock/supabase-loja'
+import { PALAVRA_PASSE_MIN } from '@/lib/supabase/auth'
 import { aceitarConvite } from '@/modules/utilizadores/actions'
 import { perfilDoConvite } from '@/modules/utilizadores/queries'
+import { semEmail } from '@/modules/utilizadores/schema'
 
 export const metadata = { title: 'Convite', robots: { index: false } }
 
@@ -11,8 +14,12 @@ export const metadata = { title: 'Convite', robots: { index: false } }
 export default async function ConvitePage(props: PageProps<'/convite/[token]'>) {
   await sincronizarDb()
   const { token } = await props.params
+  const { erro } = await props.searchParams
   const { t } = await getI18n()
   const pessoa = perfilDoConvite(token)
+  const real = usaSupabase()
+  const campo =
+    'w-full bg-dark2 px-4 py-3 text-[15px] shadow-[inset_0_0_0_1px_var(--line)] focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--accent)]'
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-5 py-12">
@@ -21,7 +28,42 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
         <form action={aceitarConvite} className="flex flex-col gap-6">
           <input type="hidden" name="token" value={token} />
           <h1 className="text-[32px] font-bold uppercase leading-[0.95] tracking-[-1px]">{t.convite.ola(pessoa.nome)}</h1>
-          <p className="text-[14px] text-text-mid">{t.convite.texto}</p>
+          <p className="text-[14px] text-text-mid">{real ? t.convite.textoReal : t.convite.texto}</p>
+          {real && (
+            <div className="flex flex-col gap-4">
+              <label className="flex flex-col gap-2 text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+                {t.convite.email}
+                {semEmail(pessoa.email) ? (
+                  <input className={campo} type="email" name="email" required autoComplete="username" />
+                ) : (
+                  <input className={campo} value={pessoa.email} readOnly autoComplete="username" name="email" />
+                )}
+              </label>
+              <label className="flex flex-col gap-2 text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+                {t.convite.palavraPasse}
+                <input
+                  className={campo}
+                  type="password"
+                  name="palavraPasse"
+                  minLength={PALAVRA_PASSE_MIN}
+                  required
+                  autoComplete="new-password"
+                />
+              </label>
+              <label className="flex flex-col gap-2 text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+                {t.convite.repetir}
+                <input
+                  className={campo}
+                  type="password"
+                  name="repetir"
+                  minLength={PALAVRA_PASSE_MIN}
+                  required
+                  autoComplete="new-password"
+                />
+              </label>
+              {typeof erro === 'string' && t.convite.erros[erro] && <p className="text-[13px] text-danger">{t.convite.erros[erro]}</p>}
+            </div>
+          )}
           <button
             type="submit"
             className="bg-accent px-6 py-4 text-[13px] font-semibold uppercase tracking-[1.5px] text-[#fff] hover:opacity-90"

@@ -14,5 +14,5 @@ export function perfilDoConvite(token: string) {
   if (!token || token.length < 20) return null
   const p = db().perfis.find((x) => x.conviteToken === token && x.ativo)
   if (!p || !p.conviteExpiraEm || p.conviteExpiraEm < new Date().toISOString()) return null
-  return { id: p.id, nome: p.nome }
+  return { id: p.id, nome: p.nome, email: p.email } // o email é o que a pessoa vai usar para entrar
 }

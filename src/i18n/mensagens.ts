@@ -99,6 +99,8 @@ export const MENSAGENS_EN: Record<string, string> = {
   'Fotografia guardada.': 'Photo saved.',
   'Equipa criada.': 'Team created.',
   'Já existe um utilizador com este email.': 'A user with this email already exists.',
+  'Email ou palavra-passe errados.': 'Wrong email or password.',
+  'Não foi possível mudar o email da conta. Tente de novo.': 'Could not change the account email. Please try again.',
   'Utilizador adicionado.': 'User added.',
   // Financeiro
   'Custo lançado.': 'Cost added.',

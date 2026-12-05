@@ -6,8 +6,10 @@ import { exigirSessao, iniciarSessao } from '@/lib/session'
 import { eAdmin, mesmaEmpresa } from '@/lib/permissions'
 import { falhaValidacao, lerForm, semPermissao, type Resultado } from '@/lib/acao'
 import { registarHistorico } from '@/modules/auditoria/registar'
+import { usaSupabase } from '@/lib/mock/supabase-loja'
+import { alterarEmailDaConta, definirPalavraPasse, PALAVRA_PASSE_MIN } from '@/lib/supabase/auth'
 import { perfilDoConvite } from './queries'
-import { alterarPessoaSchema, CONVITE_DIAS, convidarSchema, novoUtilizadorSchema } from './schema'
+import { alterarPessoaSchema, CONVITE_DIAS, convidarSchema, novoUtilizadorSchema, semEmail } from './schema'
 
 /** Cada pessoa tem conta própria. Nunca contas partilhadas. Com Supabase: convite por email. */
 export async function criarUtilizador(_: Resultado | null, formData: FormData): Promise<Resultado> {
@@ -75,6 +77,14 @@ export async function alterarPessoa(_: Resultado | null, formData: FormData): Pr
   // Ninguém se tira a si próprio da administração (a empresa ficava sem ninguém para gerir).
   if (p.id === eu.id && v.data.papel !== 'admin') return { ok: false, erro: 'Não pode tirar-se a si próprio da administração.' }
   const antes = { nome: p.nome, email: p.email, papel: p.papel }
+  // Quem já tem conta entra com o email: a conta (Supabase Auth) muda primeiro.
+  if (usaSupabase() && p.authId && p.email.toLowerCase() !== v.data.email.toLowerCase()) {
+    try {
+      await alterarEmailDaConta(p.authId, v.data.email)
+    } catch {
+      return { ok: false, erro: 'Não foi possível mudar o email da conta. Tente de novo.' }
+    }
+  }
   Object.assign(p, { nome: v.data.nome, email: v.data.email, papel: v.data.papel })
   registarHistorico({
     entidade: 'perfis',
@@ -119,13 +129,38 @@ export async function convidarPessoa(_: Resultado | null, formData: FormData): P
   return { ok: true, mensagem: 'Convite criado. Copie o link e envie-o à pessoa.' }
 }
 
-/** A pessoa abre o link e entra: o convite fica gasto (uso único) e a sessão começa. */
+/**
+ * A pessoa abre o link e entra: o convite fica gasto (uso único) e a sessão começa.
+ * Em produção escolhe também a palavra-passe (o mesmo link serve para a repor).
+ */
 export async function aceitarConvite(formData: FormData) {
   const token = String(formData.get('token') ?? '')
+  const voltar = (erro: string) => redirect(`/convite/${encodeURIComponent(token)}?erro=${erro}`)
   await sincronizarDb()
   const valido = perfilDoConvite(token)
   if (!valido) redirect(`/convite/${encodeURIComponent(token)}`)
   const p = db().perfis.find((x) => x.id === valido.id)!
+  if (usaSupabase()) {
+    // Pessoas importadas sem email (…@local.invalid): escrevem-no aqui, uma vez.
+    if (semEmail(p.email)) {
+      const email = String(formData.get('email') ?? '')
+        .trim()
+        .toLowerCase()
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || semEmail(email) || emailRepetido(p.id, email)) voltar('email')
+      p.email = email
+    }
+    const senha = String(formData.get('palavraPasse') ?? '')
+    if (senha.length < PALAVRA_PASSE_MIN) voltar('curta')
+    if (senha !== String(formData.get('repetir') ?? '')) voltar('diferentes')
+    let authId: string | null = null
+    try {
+      authId = await definirPalavraPasse(p.authId, p.email, senha)
+    } catch (e) {
+      console.error('[convite] conta não criada:', e)
+    }
+    if (!authId) voltar('falhou')
+    p.authId = authId
+  }
   p.conviteToken = null
   p.conviteAceiteEm = new Date().toISOString()
   registarHistorico({

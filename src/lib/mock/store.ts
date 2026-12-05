@@ -18,6 +18,7 @@ import type { Perfil } from '@/modules/utilizadores/schema'
 import type { Presenca } from '@/modules/presencas/schema'
 import { criarSeed } from './seed'
 import { juntarDadosLocais } from './dados-locais'
+import { carregarAlteracoes, dbVazia, gravarAlteracoes, usaSupabase } from './supabase-loja'
 
 export interface Db {
   empresas: Empresa[]
@@ -48,7 +49,8 @@ const g = globalThis as unknown as { __flDb?: Db; __flDbVersao?: number }
 
 export function db(): Db {
   if (!g.__flDb || g.__flDbVersao !== VERSAO_SEED) {
-    g.__flDb = juntarDadosLocais(criarSeed(new Date()))
+    // Produção (Supabase): começa vazia e enche-se em sincronizarDb. Senão: dados fictícios (+ locais).
+    g.__flDb = usaSupabase() ? dbVazia() : juntarDadosLocais(criarSeed(new Date()))
     g.__flDbVersao = VERSAO_SEED
   }
   return g.__flDb
@@ -56,6 +58,7 @@ export function db(): Db {
 
 /** Volta aos dados fictícios iniciais (modo de demonstração: "Repor dados"). */
 export async function reporDb() {
+  if (usaSupabase()) throw new Error('Repor dados só existe na demonstração.')
   g.__flDb = undefined
   db()
   agendarGravacao()
@@ -106,7 +109,12 @@ export function usarLoja(l: Loja | null) {
 
 /** Traz para esta instância a versão mais recente dos dados (se outra instância os alterou). */
 export async function sincronizarDb() {
-  if (s.__flPendente) await s.__flPendente
+  // Uma gravação anterior que falhou já foi registada (e a ponte recarrega tudo): não bloqueia este pedido.
+  if (s.__flPendente) await s.__flPendente.catch(() => {})
+  if (usaSupabase()) {
+    await carregarAlteracoes(db())
+    return
+  }
   const l = await loja()
   if (!l) return
   const meta = await l.getMetadata(CHAVE)
@@ -131,12 +139,22 @@ export function agendarGravacao() {
   if (s.__flPendente) return
   s.__flPendente = (async () => {
     try {
+      if (usaSupabase()) {
+        while (s.__flSujo) {
+          s.__flSujo = false
+          await gravarAlteracoes(db())
+        }
+        return
+      }
       const l = await loja()
       while (l && s.__flSujo) {
         s.__flSujo = false
         const r = await l.setJSON(CHAVE, { versao: VERSAO_SEED, dados: db() })
         s.__flEtag = r?.etag
       }
+    } catch (e) {
+      console.error('[dados] a gravação falhou:', e)
+      throw e
     } finally {
       s.__flPendente = undefined
     }

@@ -88,6 +88,11 @@ export const en: Dicionario = {
     titulo: 'Sign in',
     texto:
       'Demo mode: pick a person. In the real version every employee signs in with their own email and password — never with shared accounts.',
+    textoReal: 'Sign in with your email and password.',
+    email: 'Email',
+    palavraPasse: 'Password',
+    botao: 'Sign in',
+    esqueci: 'Forgot your password? Ask your administrator for a new access link.',
   },
   erro404: {
     titulo: 'Page not found',
@@ -402,6 +407,16 @@ export const en: Dicionario = {
   convite: {
     ola: (nome) => `Hello, ${nome}`,
     texto: "You've been invited to FL Tracker. Tap Sign in to start logging your hours on this device.",
+    textoReal: 'Choose your password. From now on you sign in with your email and this password.',
+    email: 'Your email',
+    palavraPasse: 'Password (at least 8 characters)',
+    repetir: 'Repeat the password',
+    erros: {
+      email: 'Enter a valid email that is not already in use.',
+      curta: 'The password must be at least 8 characters long.',
+      diferentes: 'The two passwords do not match.',
+      falhou: 'Could not create the account. Try again or ask for a new link.',
+    },
     entrar: 'Sign in',
     invalido: 'Invalid invite',
     invalidoTexto: 'This link has already been used or has expired. Ask management for a new invite.',

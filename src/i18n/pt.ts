@@ -99,6 +99,11 @@ export const pt = {
     titulo: 'Entrar',
     texto:
       'Modo de demonstração: escolha uma pessoa. Na versão final cada funcionário entra com o seu próprio email e palavra-passe — nunca com contas partilhadas.',
+    textoReal: 'Entre com o seu email e a sua palavra-passe.',
+    email: 'Email',
+    palavraPasse: 'Palavra-passe',
+    botao: 'Entrar',
+    esqueci: 'Esqueceu-se da palavra-passe? Peça à administração um novo link de acesso.',
   },
   erro404: {
     titulo: 'Página não encontrada',
@@ -413,6 +418,16 @@ export const pt = {
   convite: {
     ola: (nome: string) => `Olá, ${nome}`,
     texto: 'Foi convidado para o FL Tracker. Carregue em Entrar para começar a registar as suas horas neste dispositivo.',
+    textoReal: 'Escolha a sua palavra-passe. Depois entra sempre com o seu email e esta palavra-passe.',
+    email: 'O seu email',
+    palavraPasse: 'Palavra-passe (mínimo 8 caracteres)',
+    repetir: 'Repetir a palavra-passe',
+    erros: {
+      email: 'Escreva um email válido que ainda não esteja a ser usado.',
+      curta: 'A palavra-passe tem de ter pelo menos 8 caracteres.',
+      diferentes: 'As duas palavras-passe não são iguais.',
+      falhou: 'Não foi possível criar a conta. Tente de novo ou peça um novo link.',
+    } as Record<string, string>,
     entrar: 'Entrar',
     invalido: 'Convite inválido',
     invalidoTexto: 'Este link já foi usado ou expirou. Peça um novo convite à administração.',

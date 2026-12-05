@@ -9,9 +9,15 @@
  *   DADOS_LOCAIS_NOME=Nome da empresa
  *   DADOS_LOCAIS_LOGO=/local/logo.png      (opcional; ficheiro em public/local/, ignorado pelo git)
  *   DADOS_LOCAIS_ADMINS=Ana,Rui Costa      (nomes da administração; quem não estiver nos dados é criado)
+ *   DADOS_LOCAIS_EMPRESA_ID=empresa        (opcional; id da empresa e prefixo de todos os ids)
+ *   DADOS_LOCAIS_ATE=2026-12-08            (opcional; só registos e presenças até este dia)
+ *
+ * Os ids são estáveis (nome da pessoa, código da obra, linha da folha): importar de novo os
+ * mesmos dados dá os mesmos ids, por isso nunca duplica (scripts/supabase/enviar-dados.ts).
  *
  * Com DADOS_LOCAIS, a base fica SÓ com esta empresa (as empresas fictícias da demonstração saem).
  */
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { lerCsv } from '@/lib/importar/limpeza'
@@ -47,23 +53,31 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, '.')
     .replace(/^\.|\.$/g, '')
 
+/** Texto estável → formato UUID (para clientId, que tem de parecer um UUID). */
+const uuidDe = (texto: string) => {
+  const h = createHash('sha256').update(texto).digest('hex')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`
+}
+
 export function juntarDadosLocais(base: Db): Db {
   const pasta = process.env.DADOS_LOCAIS
   if (!pasta) return base
-  const registos = ler(pasta, 'limpo/registos.csv')
+  const ate = process.env.DADOS_LOCAIS_ATE || '9999-12-31'
+  const registos = ler(pasta, 'limpo/registos.csv').filter((r) => r.dia <= ate)
   if (registos.length === 0) {
     console.warn(`[dados-locais] ${pasta}/limpo/registos.csv não encontrado — correr scripts/importar/limpar.ts`)
     return base
   }
-  const presencas = ler(pasta, 'limpo/presencas.csv')
+  const presencas = ler(pasta, 'limpo/presencas.csv').filter((p) => p.dia <= ate)
   const emails = new Map(ler(pasta, 'revisao/pessoas.csv').map((p) => [p.pessoa, p.email]))
-  const empresaId = EMPRESA_LOCAL
+  const empresaId = process.env.DADOS_LOCAIS_EMPRESA_ID || EMPRESA_LOCAL
+  const pre = `${empresaId}-`
   const desde = registos.reduce((m, r) => (r.dia < m ? r.dia : m), '9999')
   const criadoEm = `${desde}T00:00:00.000Z`
 
   // Etapas e tarefas
   const etapasModelo = TAREFAS_POR_ETAPA.map(([nome], i) => ({
-    id: `loc-et-${i + 1}`,
+    id: `${pre}et-${i + 1}`,
     empresaId,
     nome,
     ordem: i + 1,
@@ -71,13 +85,13 @@ export function juntarDadosLocais(base: Db): Db {
     visivelCliente: false,
   }))
   const atividades = TAREFAS_POR_ETAPA.flatMap(([, tarefas], i) =>
-    tarefas.map((nome) => ({ id: `loc-at-${slug(nome)}`, empresaId, etapaModeloId: `loc-et-${i + 1}`, nome, ativa: true })),
+    tarefas.map((nome) => ({ id: `${pre}at-${slug(nome)}`, empresaId, etapaModeloId: `${pre}et-${i + 1}`, nome, ativa: true })),
   )
   const etapaDaTarefa = new Map(atividades.map((a) => [a.nome, a]))
 
   // Pessoas: todas numa equipa (vêem todas as obras). A administração vem de DADOS_LOCAIS_ADMINS:
   // um nome igual a uma pessoa dos dados torna-a administração; um nome novo cria a pessoa.
-  const equipa = { id: 'loc-eq-1', empresaId, nome: 'Equipa', tipo: 'montagem' as const, ativa: true }
+  const equipa = { id: `${pre}eq-1`, empresaId, nome: 'Equipa', tipo: 'montagem' as const, ativa: true }
   const admins = (process.env.DADOS_LOCAIS_ADMINS ?? '')
     .split(',')
     .map((n) => n.trim())
@@ -86,8 +100,8 @@ export function juntarDadosLocais(base: Db): Db {
   const eAdmin = (nome: string) => admins.some((a) => slug(a) === slug(nome))
   const novos = admins.filter((a) => !doDados.some((n) => slug(n) === slug(a)))
   const nomes = [...doDados, ...novos].sort((a, b) => a.localeCompare(b, 'pt'))
-  const perfis = nomes.map((nome, i) => ({
-    id: `loc-p-${i + 1}`,
+  const perfis = nomes.map((nome) => ({
+    id: `${pre}p-${slug(nome)}`,
     empresaId,
     nome,
     email: emails.get(nome) || `${slug(nome)}@local.invalid`,
@@ -98,7 +112,7 @@ export function juntarDadosLocais(base: Db): Db {
   }))
   if (!perfis.some((p) => p.papel === 'admin'))
     perfis.push({
-      id: 'loc-admin',
+      id: `${pre}admin`,
       empresaId,
       nome: 'Administração',
       email: 'admin@local.invalid',
@@ -124,7 +138,7 @@ export function juntarDadosLocais(base: Db): Db {
   const diasDesde = (dia: string) => (Date.parse(hoje) - Date.parse(dia)) / 86_400_000
   const obrasLista = [...porObra.entries()].sort((a, b) => a[0].localeCompare(b[0]))
   const clientes = obrasLista.map(([codigo, o]) => ({
-    id: `loc-cl-${codigo}`,
+    id: `${pre}cl-${codigo}`,
     empresaId,
     nome: o.titulo,
     email: null,
@@ -132,30 +146,33 @@ export function juntarDadosLocais(base: Db): Db {
     nif: null,
   }))
   const projetos = obrasLista.map(([codigo, o]) => ({
-    id: `loc-pr-${codigo}`,
+    id: `${pre}pr-${codigo}`,
     empresaId,
     referencia: codigo,
     titulo: o.titulo,
-    clienteId: `loc-cl-${codigo}`,
+    clienteId: `${pre}cl-${codigo}`,
     morada: null,
     estado: 'aprovado' as const,
     valorProposta: null,
     responsavelId: responsavel,
-    obraId: `loc-ob-${codigo}`,
+    obraId: `${pre}ob-${codigo}`,
     criadoEm: `${o.primeiro}T08:00:00.000Z`,
     atualizadoEm: `${o.primeiro}T08:00:00.000Z`,
   }))
   const obras = obrasLista.map(([codigo, o]) => ({
-    id: `loc-ob-${codigo}`,
+    id: `${pre}ob-${codigo}`,
     empresaId,
     codigo,
-    projetoId: `loc-pr-${codigo}`,
-    clienteId: `loc-cl-${codigo}`,
+    projetoId: `${pre}pr-${codigo}`,
+    clienteId: `${pre}cl-${codigo}`,
     titulo: o.titulo,
     morada: null,
     // Sem horas há mais de 30 dias: dá-se por concluída (a empresa pode reabrir).
     estado: diasDesde(o.ultimo) > 30 ? ('concluida' as const) : ('ativa' as const),
-    qrToken: `loc${codigo.replace(/\W/g, '').toLowerCase()}`,
+    qrToken: createHash('sha256')
+      .update(`${empresaId}|qr|${codigo}|${process.env.SESSION_SECRET ?? ''}`)
+      .digest('hex')
+      .slice(0, 24),
     dataInicio: `${o.primeiro}T08:00:00.000Z`,
     dataPrevistaFim: null,
     valorContratado: null,
@@ -179,7 +196,7 @@ export function juntarDadosLocais(base: Db): Db {
     })),
   )
 
-  const registosTempo = registos.flatMap((r, i) => {
+  const registosTempo = registos.flatMap((r) => {
     const perfil = perfilDe.get(r.pessoa)
     const atividade = etapaDaTarefa.get(r.tarefa) ?? etapaDaTarefa.get('Outros')!
     if (!perfil) return []
@@ -188,11 +205,11 @@ export function juntarDadosLocais(base: Db): Db {
     const ordem = Number(atividade.etapaModeloId.split('-').at(-1))
     return [
       {
-        id: `loc-rt-${i + 1}`,
+        id: `${pre}rt-${slug(r.linha_folha)}`,
         empresaId,
-        clientId: `10ca1000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`,
-        obraId: `loc-ob-${r.obra_codigo}`,
-        obraEtapaId: `loc-ob-${r.obra_codigo}-et-${ordem}`,
+        clientId: uuidDe(`${empresaId}|rt|${r.linha_folha}`),
+        obraId: `${pre}ob-${r.obra_codigo}`,
+        obraEtapaId: `${pre}ob-${r.obra_codigo}-et-${ordem}`,
         atividadeId: atividade.id,
         elementoId: null,
         perfilId: perfil.id,
@@ -211,13 +228,13 @@ export function juntarDadosLocais(base: Db): Db {
     ]
   })
 
-  const presencasLocais = presencas.flatMap((p, i) => {
+  const presencasLocais = presencas.flatMap((p) => {
     const perfil = perfilDe.get(p.pessoa)
     if (!perfil) return []
     const h = (v: string) => v || null
     return [
       {
-        id: `loc-pres-${i + 1}`,
+        id: `${pre}pres-${slug(p.linha_folha)}`,
         empresaId,
         perfilId: perfil.id,
         dia: p.dia,
