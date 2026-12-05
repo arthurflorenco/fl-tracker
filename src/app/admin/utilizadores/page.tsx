@@ -82,6 +82,7 @@ export default async function UtilizadoresPage() {
                   conviteToken: p.conviteToken ?? null,
                   conviteExpiraEm: p.conviteExpiraEm ?? null,
                   conviteAceiteEm: p.conviteAceiteEm ?? null,
+                  temConta: Boolean(p.authId),
                 }}
               />
             </div>

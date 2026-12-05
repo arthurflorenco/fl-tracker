@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { getI18n } from '@/i18n/server'
 import Logo from '@/components/ui/Logo'
+import { IdiomaSwitch } from '@/components/ui/IdiomaSwitch'
 import { sincronizarDb } from '@/lib/mock/store'
 import { usaSupabase } from '@/lib/mock/supabase-loja'
 import { PALAVRA_PASSE_MIN } from '@/lib/supabase/auth'
@@ -23,7 +24,10 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-5 py-12">
-      <Logo crop="full" className="mb-10 h-16 w-auto" title="FL Tracker" />
+      <div className="mb-10 flex items-center justify-between">
+        <Logo crop="full" className="h-16 w-auto" title="FL Tracker" />
+        <IdiomaSwitch />
+      </div>
       {pessoa ? (
         <form action={aceitarConvite} className="flex flex-col gap-6">
           <input type="hidden" name="token" value={token} />

@@ -7,7 +7,14 @@ import { eAdmin, mesmaEmpresa } from '@/lib/permissions'
 import { falhaValidacao, lerForm, semPermissao, type Resultado } from '@/lib/acao'
 import { registarHistorico } from '@/modules/auditoria/registar'
 import { usaSupabase } from '@/lib/mock/supabase-loja'
-import { alterarEmailDaConta, definirPalavraPasse, PALAVRA_PASSE_MIN } from '@/lib/supabase/auth'
+import {
+  alterarEmailDaConta,
+  definirPalavraPasse,
+  PALAVRA_PASSE_MIN,
+  reporAutenticadores,
+  verificarPalavraPasse,
+} from '@/lib/supabase/auth'
+import { seguirParaAutenticador } from '@/lib/supabase/mfa'
 import { perfilDoConvite } from './queries'
 import { alterarPessoaSchema, CONVITE_DIAS, convidarSchema, novoUtilizadorSchema, semEmail } from './schema'
 
@@ -171,6 +178,34 @@ export async function aceitarConvite(formData: FormData) {
     depois: { conviteAceiteEm: p.conviteAceiteEm },
     autorId: p.id,
   })
+  if (usaSupabase()) {
+    // Conta criada: entra com a palavra-passe e segue para ativar o autenticador (obrigatório).
+    const conta = await verificarPalavraPasse(p.email, String(formData.get('palavraPasse') ?? ''))
+    if (!conta) redirect('/entrar')
+    await seguirParaAutenticador(conta.sessao, p.id, '/admin')
+  }
   await iniciarSessao(p.id)
   redirect('/admin')
+}
+
+/** Telemóvel perdido ou trocado: apaga o autenticador da pessoa; no próximo login ativa um novo. Só a administração. */
+export async function reporAutenticador(_: Resultado | null, formData: FormData): Promise<Resultado> {
+  const eu = await exigirSessao()
+  if (!eAdmin(eu)) return semPermissao()
+  const p = db().perfis.find((x) => x.id === String(formData.get('perfilId') ?? ''))
+  if (!p || !mesmaEmpresa(eu, p)) return semPermissao()
+  if (!usaSupabase() || !p.authId) return { ok: false, erro: 'Esta pessoa ainda não tem conta.' }
+  try {
+    await reporAutenticadores(p.authId)
+  } catch {
+    return { ok: false, erro: 'Não foi possível repor o autenticador. Tente de novo.' }
+  }
+  registarHistorico({
+    entidade: 'perfis',
+    entidadeId: p.id,
+    acao: 'alterar',
+    resumo: `Repôs o autenticador de ${p.nome}`,
+    autorId: eu.id,
+  })
+  return { ok: true, mensagem: 'Autenticador reposto. No próximo login, a pessoa ativa um novo.' }
 }

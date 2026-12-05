@@ -8,7 +8,7 @@ import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
 import { Field, Input, Select } from '@/components/ui/Field'
 import { useI18n } from '@/i18n/client'
 import { cn } from '@/lib/utils'
-import { alterarPessoa, convidarPessoa } from '@/modules/utilizadores/actions'
+import { alterarPessoa, convidarPessoa, reporAutenticador } from '@/modules/utilizadores/actions'
 import { PAPEIS_FASE1, type Papel } from '@/modules/utilizadores/schema'
 
 export interface PessoaGerivel {
@@ -20,6 +20,8 @@ export interface PessoaGerivel {
   conviteToken: string | null
   conviteExpiraEm: string | null
   conviteAceiteEm: string | null
+  /** Já tem conta no Supabase Auth (com autenticador): pode repor-se o autenticador. */
+  temConta?: boolean
 }
 
 const semEmail = (email: string) => email.endsWith('.invalid')
@@ -63,6 +65,14 @@ export function GerirPessoa({ pessoa }: { pessoa: PessoaGerivel }) {
         <button type="button" onClick={() => setAberto(aberto === 'editar' ? null : 'editar')} className="text-text-mid hover:text-accent">
           {tu.editar}
         </button>
+        {pessoa.temConta && (
+          <ActionForm action={reporAutenticador} resetOnSuccess={false} className="contents">
+            <input type="hidden" name="perfilId" value={pessoa.id} />
+            <button type="submit" className="text-text-mid hover:text-accent" title={tu.reporAutenticadorAjuda}>
+              {tu.reporAutenticador}
+            </button>
+          </ActionForm>
+        )}
       </div>
 
       {link && (

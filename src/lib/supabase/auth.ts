@@ -27,11 +27,23 @@ function clientePublico() {
 
 export const PALAVRA_PASSE_MIN = 8
 
-/** Email + palavra-passe certos → id da conta (auth.users). Errados → null. */
-export async function verificarPalavraPasse(email: string, palavraPasse: string): Promise<string | null> {
+/** Email + palavra-passe certos → conta (auth.users) e sessão do Supabase para o passo do autenticador. Errados → null. */
+export async function verificarPalavraPasse(email: string, palavraPasse: string) {
   const { data, error } = await clientePublico().auth.signInWithPassword({ email: email.trim().toLowerCase(), password: palavraPasse })
-  if (error || !data.user) return null
-  return data.user.id
+  if (error || !data.user || !data.session) return null
+  return { authId: data.user.id, sessao: { access_token: data.session.access_token, refresh_token: data.session.refresh_token } }
+}
+
+/** Remove os autenticadores da conta (telemóvel perdido): no próximo login a pessoa ativa um novo. */
+export async function reporAutenticadores(authId: string) {
+  const sb = clienteAdmin()
+  const { data, error } = await sb.auth.admin.mfa.listFactors({ userId: authId })
+  if (error) throw new Error(error.message)
+  for (const f of data.factors) {
+    const r = await sb.auth.admin.mfa.deleteFactor({ id: f.id, userId: authId })
+    if (r.error) throw new Error(r.error.message)
+  }
+  return data.factors.length
 }
 
 async function contaPorEmail(email: string) {

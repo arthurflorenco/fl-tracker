@@ -100,6 +100,12 @@ export const MENSAGENS_EN: Record<string, string> = {
   'Equipa criada.': 'Team created.',
   'Já existe um utilizador com este email.': 'A user with this email already exists.',
   'Email ou palavra-passe errados.': 'Wrong email or password.',
+  'Código errado. Use o código que está agora na app do autenticador.':
+    'Wrong code. Use the code currently shown in your authenticator app.',
+  'Esta pessoa ainda não tem conta.': 'This person does not have an account yet.',
+  'Não foi possível repor o autenticador. Tente de novo.': 'Could not reset the authenticator. Please try again.',
+  'Autenticador reposto. No próximo login, a pessoa ativa um novo.':
+    'Authenticator reset. At the next sign-in, the person sets up a new one.',
   'Não foi possível mudar o email da conta. Tente de novo.': 'Could not change the account email. Please try again.',
   'Utilizador adicionado.': 'User added.',
   // Financeiro
