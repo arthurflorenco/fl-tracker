@@ -4,12 +4,14 @@ import { redirect } from 'next/navigation'
 import { db, sincronizarDb } from '@/lib/mock/store'
 import { usaSupabase } from '@/lib/mock/supabase-loja'
 import { verificarPalavraPasse } from '@/lib/supabase/auth'
+import { limiteLogin } from '@/lib/tentativas'
 import {
   autenticadoresAtivos,
   clienteDoPendente,
   lerPendente,
   limparPendente,
   seguirParaAutenticador,
+  usaAutenticador,
   verificarCodigo,
 } from '@/lib/supabase/mfa'
 import type { Resultado } from '@/lib/acao'
@@ -42,18 +44,26 @@ export async function entrarComEmail(_: Resultado | null, formData: FormData): P
   const palavraPasse = String(formData.get('palavraPasse') ?? '')
   const errado: Resultado = { ok: false, erro: 'Email ou palavra-passe errados.' }
   if (!usaSupabase() || !email || !palavraPasse) return errado
+  const limite = limiteLogin()
+  if (limite.bloqueado(email)) return { ok: false, erro: 'Demasiadas tentativas. Espere 15 minutos e tente de novo.' }
   const conta = await verificarPalavraPasse(email, palavraPasse)
-  if (!conta) return errado
+  if (!conta) {
+    limite.falhou(email)
+    return errado
+  }
   await sincronizarDb()
   const perfil = db().perfis.find((p) => p.authId === conta.authId && p.ativo)
   if (!perfil || !podeVerArea(perfil.papel, 'painel')) return errado
-  // A palavra-passe não chega: segue para o código do autenticador (ou para o ativar).
-  return seguirParaAutenticador(conta.sessao, perfil.id, destinoSeguro(formData.get('destino')))
+  limite.acertou(email)
+  // Com o autenticador ligado (FL_AUTENTICADOR=1), a palavra-passe não chega: segue para o código.
+  if (usaAutenticador()) return seguirParaAutenticador(conta.sessao, perfil.id, destinoSeguro(formData.get('destino')))
+  await iniciarSessao(perfil.id)
+  redirect(destinoSeguro(formData.get('destino')))
 }
 
 /** 2.º passo: o código de 6 dígitos (ou o 1.º código ao ativar o autenticador). */
 async function concluirComCodigo(formData: FormData, ativar: boolean): Promise<Resultado> {
-  const p = await lerPendente()
+  const p = usaAutenticador() ? await lerPendente() : null
   if (!p) redirect('/entrar')
   const sb = await clienteDoPendente(p)
   if (!sb) redirect('/entrar')

@@ -434,8 +434,7 @@ export const pt = {
   convite: {
     ola: (nome: string) => `Olá, ${nome}`,
     texto: 'Foi convidado para o FL Tracker. Carregue em Entrar para começar a registar as suas horas neste dispositivo.',
-    textoReal:
-      'Ainda não tem conta: vai criá-la agora. Escreva o seu email (é o seu utilizador para entrar), escolha uma palavra-passe e, a seguir, ative o autenticador no telemóvel.',
+    textoReal: 'Ainda não tem conta: vai criá-la agora. Confirme o seu email (é o seu utilizador para entrar) e escolha uma palavra-passe.',
     email: 'O seu email',
     palavraPasse: 'Palavra-passe (mínimo 8 caracteres)',
     repetir: 'Repetir a palavra-passe',

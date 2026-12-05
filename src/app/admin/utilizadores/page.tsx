@@ -10,6 +10,7 @@ import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
 import { exigirArea } from '@/lib/session'
 import { temModulo } from '@/lib/modulos'
 import { GerirPessoa } from '@/components/utilizadores/GerirPessoa'
+import { usaAutenticador } from '@/lib/supabase/mfa'
 import { listarPerfis } from '@/modules/utilizadores/queries'
 import { PAPEIS_FASE1 } from '@/modules/utilizadores/schema'
 import { alternarUtilizadorAtivo, criarUtilizador } from '@/modules/utilizadores/actions'
@@ -82,7 +83,7 @@ export default async function UtilizadoresPage() {
                   conviteToken: p.conviteToken ?? null,
                   conviteExpiraEm: p.conviteExpiraEm ?? null,
                   conviteAceiteEm: p.conviteAceiteEm ?? null,
-                  temConta: Boolean(p.authId),
+                  temConta: usaAutenticador() && Boolean(p.authId),
                 }}
               />
             </div>

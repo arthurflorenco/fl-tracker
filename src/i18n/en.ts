@@ -424,7 +424,7 @@ export const en: Dicionario = {
     ola: (nome) => `Hello, ${nome}`,
     texto: "You've been invited to FL Tracker. Tap Sign in to start logging your hours on this device.",
     textoReal:
-      "You don't have an account yet: you are creating it now. Enter your email (it is your sign-in user), choose a password and then set up the authenticator on your phone.",
+      "You don't have an account yet: you are creating it now. Confirm your email (it is your sign-in user) and choose a password.",
     email: 'Your email',
     palavraPasse: 'Password (at least 8 characters)',
     repetir: 'Repeat the password',

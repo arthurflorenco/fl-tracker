@@ -14,7 +14,7 @@ import {
   reporAutenticadores,
   verificarPalavraPasse,
 } from '@/lib/supabase/auth'
-import { seguirParaAutenticador } from '@/lib/supabase/mfa'
+import { seguirParaAutenticador, usaAutenticador } from '@/lib/supabase/mfa'
 import { perfilDoConvite } from './queries'
 import { alterarPessoaSchema, CONVITE_DIAS, convidarSchema, novoUtilizadorSchema, semEmail } from './schema'
 
@@ -178,8 +178,8 @@ export async function aceitarConvite(formData: FormData) {
     depois: { conviteAceiteEm: p.conviteAceiteEm },
     autorId: p.id,
   })
-  if (usaSupabase()) {
-    // Conta criada: entra com a palavra-passe e segue para ativar o autenticador (obrigatório).
+  if (usaSupabase() && usaAutenticador()) {
+    // Conta criada: entra com a palavra-passe e segue para ativar o autenticador.
     const conta = await verificarPalavraPasse(p.email, String(formData.get('palavraPasse') ?? ''))
     if (!conta) redirect('/entrar')
     await seguirParaAutenticador(conta.sessao, p.id, '/admin')
@@ -194,7 +194,7 @@ export async function reporAutenticador(_: Resultado | null, formData: FormData)
   if (!eAdmin(eu)) return semPermissao()
   const p = db().perfis.find((x) => x.id === String(formData.get('perfilId') ?? ''))
   if (!p || !mesmaEmpresa(eu, p)) return semPermissao()
-  if (!usaSupabase() || !p.authId) return { ok: false, erro: 'Esta pessoa ainda não tem conta.' }
+  if (!usaSupabase() || !usaAutenticador() || !p.authId) return { ok: false, erro: 'Esta pessoa ainda não tem conta.' }
   try {
     await reporAutenticadores(p.authId)
   } catch {

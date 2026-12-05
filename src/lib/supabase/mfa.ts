@@ -5,6 +5,9 @@
  * da sessão do Supabase) → /entrar/codigo (já tem autenticador) ou /entrar/autenticador
  * (ativar: QR + 1.º código) → código certo → cookie de sessão da app (lib/session.ts).
  * Os segredos do autenticador ficam no Supabase; a app nunca os guarda.
+ *
+ * DESLIGADO por defeito (o cliente prefere entrar só com email + palavra-passe).
+ * Liga-se com FL_AUTENTICADOR=1.
  */
 import 'server-only'
 import { cookies } from 'next/headers'
@@ -12,6 +15,8 @@ import { redirect } from 'next/navigation'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { segredoSessao } from '@/lib/assinatura'
 import { cifrar, decifrar } from '@/lib/cifra'
+
+export const usaAutenticador = () => process.env.FL_AUTENTICADOR === '1'
 
 const COOKIE = 'fl-2fa'
 const USO = 'fl-2fa'

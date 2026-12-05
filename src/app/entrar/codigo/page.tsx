@@ -5,14 +5,14 @@ import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
 import { Field, Input } from '@/components/ui/Field'
 import { IdiomaSwitch } from '@/components/ui/IdiomaSwitch'
 import { getI18n } from '@/i18n/server'
-import { lerPendente } from '@/lib/supabase/mfa'
+import { lerPendente, usaAutenticador } from '@/lib/supabase/mfa'
 import { entrarComCodigo } from '../actions'
 
 export const metadata = { title: 'FL Tracker', robots: { index: false } }
 
 /** 2.º passo da entrada: o código de 6 dígitos da app do autenticador. */
 export default async function CodigoPage() {
-  if (!(await lerPendente())) redirect('/entrar')
+  if (!usaAutenticador() || !(await lerPendente())) redirect('/entrar')
   const { t } = await getI18n()
   const a = t.autenticador
   return (

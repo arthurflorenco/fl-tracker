@@ -5,7 +5,7 @@ import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
 import { Field, Input } from '@/components/ui/Field'
 import { IdiomaSwitch } from '@/components/ui/IdiomaSwitch'
 import { getI18n } from '@/i18n/server'
-import { autenticadoresAtivos, clienteDoPendente, lerPendente } from '@/lib/supabase/mfa'
+import { autenticadoresAtivos, clienteDoPendente, lerPendente, usaAutenticador } from '@/lib/supabase/mfa'
 import { ativarAutenticador } from '../actions'
 
 export const metadata = { title: 'FL Tracker', robots: { index: false } }
@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic'
  * Cada visita cria um fator novo e apaga os que ficaram por ativar.
  */
 export default async function AtivarAutenticadorPage() {
-  const p = await lerPendente()
+  const p = usaAutenticador() ? await lerPendente() : null
   if (!p) redirect('/entrar')
   const sb = await clienteDoPendente(p)
   if (!sb) redirect('/entrar')
