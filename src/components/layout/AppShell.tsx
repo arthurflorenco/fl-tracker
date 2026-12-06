@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { LogOut } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
+import { Avatar } from '@/components/ui/Avatar'
 import ThemeSwitch from '@/components/ui/ThemeSwitch'
 import { IdiomaSwitch } from '@/components/ui/IdiomaSwitch'
 import { getI18n } from '@/i18n/server'
@@ -31,20 +32,15 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
       <aside className="no-print sticky top-0 hidden h-dvh p-3 lg:block">
         <div className="flex h-full flex-col gap-7 vidro rounded-[var(--radius-card)] px-3 py-5">
           <Link href="/admin" className="flex items-center gap-3 px-2" aria-label={t.nav.marca}>
-            <Logo crop="icon" className="h-9 w-auto" />
+            <Logo crop="icon" className="h-8 w-auto" />
             <span className="min-w-0">
               <span className="block text-[15px] font-semibold tracking-[-0.3px]">FL Tracker</span>
               {empresa && <span className="block truncate text-[11px] text-text-dim">{empresa.nome}</span>}
             </span>
           </Link>
-          {empresa?.logoUrl && (
-            // Logótipo do cliente (URL externo ou /local/…): <img> simples, sem otimização do Next.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={empresa.logoUrl} alt={empresa.nome} className="mx-2 max-h-14 w-auto max-w-[180px] object-contain object-left" />
-          )}
           <SideNav itens={itens} rotulo={t.nav.principal} />
           <div className="mt-auto flex flex-col gap-3">
-            <Utilizador perfil={perfil} t={t} />
+            <Utilizador perfil={perfil} t={t} imagem={empresa?.logoUrl} />
             <div className="flex items-center justify-between gap-3">
               <ThemeSwitch />
               <IdiomaSwitch />
@@ -56,7 +52,7 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
       <div className="flex min-w-0 flex-col">
         <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 bg-dark2 px-5 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl lg:hidden">
           <Link href="/admin" className="flex min-w-0 items-center gap-3" aria-label={t.nav.marca}>
-            <Logo crop="icon" className="h-8 w-auto" />
+            <Logo crop="icon" className="h-7 w-auto" />
             <span className="truncate text-[12px] font-medium uppercase tracking-[1.5px] text-text-mid">
               {empresa?.nome ?? 'FL Tracker'}
             </span>
@@ -64,8 +60,9 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
           <div className="flex items-center gap-2">
             <IdiomaSwitch />
             <ThemeSwitch />
+            <Avatar nome={perfil.nome} imagem={empresa?.logoUrl} tamanho={32} />
             <form action={sair}>
-              <button type="submit" className="p-2 text-text-mid hover:text-accent" aria-label={t.comum.sairDe(perfil.nome)}>
+              <button type="submit" className="p-1.5 text-text-mid hover:text-accent" aria-label={t.comum.sairDe(perfil.nome)}>
                 <LogOut size={18} strokeWidth={1.5} />
               </button>
             </form>
@@ -95,10 +92,11 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
   )
 }
 
-function Utilizador({ perfil, t }: { perfil: Perfil; t: Dicionario }) {
+function Utilizador({ perfil, t, imagem }: { perfil: Perfil; t: Dicionario; imagem?: string | null }) {
   return (
-    <div className="flex items-center justify-between gap-2 rounded-2xl bg-dark2 py-2 pl-3 pr-1 shadow-suave">
-      <div className="min-w-0">
+    <div className="flex items-center gap-3 rounded-2xl bg-dark2 py-2 pl-2 pr-1 shadow-suave">
+      <Avatar nome={perfil.nome} imagem={imagem} />
+      <div className="min-w-0 flex-1">
         <p className="truncate text-[14px] font-medium">{perfil.nome}</p>
         <p className="text-[11px] text-text-dim">{t.rotulos.papel[perfil.papel]}</p>
       </div>

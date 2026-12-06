@@ -1,47 +1,49 @@
 /**
- * Logótipo do FL Tracker: um caixilho (moldura quadrada) com as letras F e L em barras.
- * Só retângulos, numa grelha de 100×100 — fácil de reproduzir no ícone (src/app/icon.svg)
- * e no PNG para iOS (src/app/apple-icon.png, gerado por scripts/gerar-icone.py).
+ * Logótipo (provisório): o símbolo F/ da Florenço's Studio — um F de barras e uma barra inclinada.
+ * Desenhado numa grelha de 113×100 a partir de florencostudio/public/images/icon.png.
+ * Cores da marca: a barra de cima do F em verde; o resto em tinta (escuro no claro, branco no escuro).
+ * O ícone da app (src/app/icon.svg e apple-icon.png) é gerado por scripts/gerar-icone.py com as mesmas formas.
  */
 
-/** Moldura (caixilho) e letra F, na cor base. */
-const BASE_PATHS = [
-  // Moldura: quadrado exterior menos o interior (evenodd).
-  'M0 0H100V100H0Z M12 12V88H88V12Z',
-  // F
-  'M26 26H58V36H36V45H52V54H36V74H26Z',
-]
-/** Letra L, na cor de destaque. */
-const ACCENT_PATHS = ['M62 26H72V64H80V74H62Z']
+/** Barra de cima do F (verde da marca). */
+const VERDE_PATHS = ['M0 0H62.4V22.4H0Z']
+/** Resto do F e a barra inclinada (tinta). */
+const BASE_PATHS = ['M0 45.9H58.8V67H22.4V100H0Z', 'M91 0H113L93.5 100H71Z']
 
-const ICON_VIEWBOX = '0 0 100 100'
-const FULL_VIEWBOX = '0 0 360 100'
+const VERDE = '#94DA3A'
+const ICON_VIEWBOX = '0 0 113 100'
+const FULL_VIEWBOX = '0 0 420 100'
 
 const THEME_FILLS = {
-  dark: { base: '#FFFFFF', accent: '#FF6A3D' }, // data-theme="dark"
-  light: { base: '#2B2B2B', accent: '#F4511E' }, // data-theme="light"
+  dark: { base: '#FFFFFF', verde: VERDE }, // data-theme="dark"
+  light: { base: '#212D22', verde: VERDE }, // data-theme="light"
 } as const
 
-function Marca({ base, accent, crop }: { base: string; accent: string; crop: 'icon' | 'full' }) {
+function Marca({ base, verde, crop }: { base: string; verde: string; crop: 'icon' | 'full' }) {
   return (
     <>
-      {BASE_PATHS.map((d, i) => (
-        <path key={i} fill={base} fillRule="evenodd" d={d} />
+      {VERDE_PATHS.map((d, i) => (
+        <path key={`v${i}`} fill={verde} d={d} />
       ))}
-      {ACCENT_PATHS.map((d, i) => (
-        <path key={`a${i}`} fill={accent} d={d} />
+      {BASE_PATHS.map((d, i) => (
+        <path key={i} fill={base} d={d} />
       ))}
       {crop === 'full' && (
-        <text x="122" y="64" fill={base} style={{ font: '700 34px var(--font-sans), system-ui, sans-serif', letterSpacing: '1.5px' }}>
-          FL TRACKER
-        </text>
+        <>
+          <text x="140" y="56" fill={base} style={{ font: '600 42px var(--font-sans), system-ui, sans-serif', letterSpacing: '-1px' }}>
+            FL Tracker
+          </text>
+          <text x="142" y="90" fill={base} opacity={0.55} style={{ font: '400 19px var(--font-sans), system-ui, sans-serif' }}>
+            by Florenço&apos;s Studio
+          </text>
+        </>
       )}
     </>
   )
 }
 
 export interface LogoProps {
-  /** Só o ícone, ou o ícone com o nome "FL TRACKER". */
+  /** Só o símbolo, ou o símbolo com o nome "FL Tracker". */
   crop?: 'icon' | 'full'
   /** 'auto' (padrão) segue o [data-theme] do <html>; 'dark'/'light' fixam a variante (ex.: etiqueta impressa). */
   theme?: 'auto' | 'dark' | 'light'
@@ -64,7 +66,7 @@ export default function Logo({ crop = 'full', theme = 'auto', mono = false, clas
       aria-hidden={title ? undefined : true}
     >
       {mono ? (
-        <Marca base="currentColor" accent="currentColor" crop={crop} />
+        <Marca base="currentColor" verde="currentColor" crop={crop} />
       ) : theme === 'auto' ? (
         <>
           <g className="logo-theme-dark">
