@@ -20,4 +20,14 @@ export function exigirModulo(perfil: Pick<Perfil, 'empresaId'>, modulo: Modulo) 
   if (!temModulo(perfil, modulo)) notFound()
 }
 
+/**
+ * QR Code das obras: com o módulo "qr" (modo tablet por obra) ou em empresas só com o rastreador
+ * (sem "painel"), onde o QR escolhe a obra do dia no ecrã de registar.
+ */
+export const usaQrObras = (perfil: Pick<Perfil, 'empresaId'>) => temModulo(perfil, 'qr') || !temModulo(perfil, 'painel')
+
+/** Destino de uma obra lida por QR: modo tablet da obra (módulo "qr") ou o rastreador com a obra escolhida. */
+export const destinoRegistoObra = (perfil: Pick<Perfil, 'empresaId'>, obraId: string) =>
+  temModulo(perfil, 'qr') ? `/admin/obras/${obraId}/registar` : `/admin/registar?obra=${obraId}`
+
 export type { Empresa, Modulo }

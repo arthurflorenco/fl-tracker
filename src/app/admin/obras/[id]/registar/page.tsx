@@ -18,9 +18,9 @@ export const generateMetadata = tituloDaPagina('registar')
 export default async function RegistarObraPage(props: PageProps<'/admin/obras/[id]/registar'>) {
   const eu = await exigirArea('registar')
   // Modo tablet por obra (QR, notas, fotos). Sem o módulo QR, o registo é o rastreador simples.
-  if (!temModulo(eu, 'qr')) redirect('/admin/registar')
-  const { t } = await getI18n()
   const { id } = await props.params
+  if (!temModulo(eu, 'qr')) redirect(`/admin/registar?obra=${id}`)
+  const { t } = await getI18n()
   const { elemento } = await props.searchParams
   const obra = obraParaPerfil(id, eu)
   if (!obra) notFound()

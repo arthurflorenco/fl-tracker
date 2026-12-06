@@ -15,7 +15,15 @@ type Estado = 'a_iniciar' | 'a_ler' | 'sem_camera' | 'a_abrir'
  * que valida a permissão e abre a página da obra. Sem câmara (ou sem permissão),
  * permite tirar/escolher uma fotografia do QR.
  */
-export function LeitorQr() {
+export function LeitorQr({
+  onToken,
+  onCancelar,
+}: {
+  /** Em vez de abrir /q/<token>: quem usa o leitor trata o token (devolve false se não o conhecer). */
+  onToken?: (token: string) => boolean
+  /** Botão Cancelar (por defeito volta ao painel). */
+  onCancelar?: () => void
+} = {}) {
   const router = useRouter()
   const { t } = useI18n()
   const video = useRef<HTMLVideoElement>(null)
@@ -28,6 +36,15 @@ export function LeitorQr() {
     if (!token) {
       setAviso(t.qr.naoEDaApp)
       return false
+    }
+    if (onToken) {
+      if (!onToken(token)) {
+        setAviso(t.qr.naoEDaApp)
+        return false
+      }
+      setEstado('a_abrir')
+      scanner.current?.stop()
+      return true
     }
     setEstado('a_abrir')
     scanner.current?.stop()
@@ -78,7 +95,7 @@ export function LeitorQr() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#000] sm:aspect-video">
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[var(--radius-card)] bg-[#000] sm:aspect-video">
         <video ref={video} className="h-full w-full object-cover" muted playsInline />
         {estado === 'a_ler' && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -114,9 +131,15 @@ export function LeitorQr() {
             onChange={(e) => lerFotografia(e.target.files?.[0])}
           />
         </label>
-        <Link href="/admin" className={buttonClass({ variant: 'ghost', size: 'lg' })}>
-          <X size={18} strokeWidth={1.5} /> {t.qr.cancelar}
-        </Link>
+        {onCancelar ? (
+          <button type="button" onClick={onCancelar} className={buttonClass({ variant: 'ghost', size: 'lg' })}>
+            <X size={18} strokeWidth={1.5} /> {t.qr.cancelar}
+          </button>
+        ) : (
+          <Link href="/admin" className={buttonClass({ variant: 'ghost', size: 'lg' })}>
+            <X size={18} strokeWidth={1.5} /> {t.qr.cancelar}
+          </Link>
+        )}
       </div>
     </div>
   )

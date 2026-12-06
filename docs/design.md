@@ -4,7 +4,12 @@ Tokens em `src/app/globals.css`. Não inventar cores novas: usar os tokens.
 
 ## Cores (tokens)
 
-Estilo: fundo cinza quente, cartões brancos muito arredondados com sombra suave, números grandes e finos,
+Estilo **vidro "à Apple"**: um fundo de cor suave e fixo (manchas pêssego, rosa e laranja em
+`body::before`; no escuro, um brilho laranja), e por cima superfícies **translúcidas** (`dark2`/`dark3` em
+rgba) com um fio de luz no contorno (`--sombra` = `shadow-suave`). Barras, topo e gavetas usam `.vidro`
+(desfoque `backdrop-filter`; sem suporte, ficam com `--solido`). O que tem de ser opaco (tooltips) usa
+`--solido` / `bg-solido`.
+Antes: fundo cinza quente, cartões brancos muito arredondados com sombra suave, números grandes e finos,
 pílulas (a ativa em "tinta" preta) e **uma** cor viva — laranja — só no essencial (botão principal,
 relógio, o cartão principal de cada painel). Claro por defeito.
 
@@ -50,5 +55,6 @@ shadcn/ui chart (Recharts) em `src/components/ui/shadcn/chart.tsx` — instalado
 ## Outros
 
 - Claro por defeito; escolha guardada em `localStorage['fl-theme']`.
-- Mobile-first: barra inferior flutuante em pílula no telemóvel/tablet vertical; lateral flutuante a partir de `lg`. Alvos de toque grandes no modo registo (luvas).
+- Mobile-first: barra inferior flutuante em pílula no telemóvel/tablet vertical; lateral flutuante a partir de `lg`.
+- No computador os ecrãs usam a largura toda (até 1600px): o registo e a presença passam a duas colunas. Alvos de toque grandes no modo registo (luvas).
 - Etiquetas QR sempre preto sobre branco para impressão.

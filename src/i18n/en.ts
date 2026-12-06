@@ -448,6 +448,7 @@ export const en: Dicionario = {
   rastreador: {
     titulo: 'Log hours',
     descricao: 'Pick the project and the task. The clock counts from your last task: when you switch, tap Save.',
+    lerQr: 'Scan project QR code',
     obraDoDia: "Today's project",
     mudarObra: 'Change project',
     qualObra: 'Which project are you on today?',

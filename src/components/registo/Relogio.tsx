@@ -4,13 +4,14 @@
  */
 import type { ReactNode } from 'react'
 import { QUARTO_MIN } from '@/lib/quartos'
+import { cn } from '@/lib/utils'
 
 const MARCAS = 48
 
-export function Relogio({ minutos, children }: { minutos: number; children: ReactNode }) {
+export function Relogio({ minutos, children, className }: { minutos: number; children: ReactNode; className?: string }) {
   const cheias = Math.min(MARCAS, Math.round(minutos / QUARTO_MIN))
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[260px]">
+    <div className={cn('relative mx-auto aspect-square w-full max-w-[260px]', className)}>
       <svg viewBox="0 0 200 200" className="absolute inset-0 size-full" aria-hidden="true">
         {Array.from({ length: MARCAS }, (_, i) => {
           const hora = i % 4 === 0

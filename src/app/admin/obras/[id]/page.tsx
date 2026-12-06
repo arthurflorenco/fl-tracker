@@ -17,7 +17,7 @@ import { tomEtapa } from '@/components/obras/estadoTom'
 import { NotaRapida } from '@/components/registo/NotaRapida'
 import { FotoRapida } from '@/components/registo/FotoRapida'
 import { exigirArea } from '@/lib/session'
-import { temModulo, type Modulo } from '@/lib/modulos'
+import { temModulo, type Modulo, destinoRegistoObra, usaQrObras } from '@/lib/modulos'
 import { eAdmin, podeEditarRegisto, podeGerirObra, podeVerFinanceiro } from '@/lib/permissions'
 import { ResumoObra } from '@/components/financeiro/ResumoObra'
 import { obraParaPerfil, responsaveisDaObra } from '@/modules/obras/queries'
@@ -89,7 +89,7 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
         }
         acoes={
           <>
-            <Link href={mod('qr') ? `${base}/registar` : '/admin/registar'} data-guia="obra-registar" className={buttonClass()}>
+            <Link href={destinoRegistoObra(eu, obra.id)} data-guia="obra-registar" className={buttonClass()}>
               <Timer size={16} strokeWidth={1.5} /> {to.registar}
             </Link>
             {eAdmin(eu) && (
@@ -102,7 +102,7 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
                 label={to.estadoDaObra}
               />
             )}
-            {gestor && mod('qr') && (
+            {gestor && usaQrObras(eu) && (
               <Link href={`${base}/qr`} className={buttonClass({ variant: 'secondary' })}>
                 <QrCode size={16} strokeWidth={1.5} /> {to.qr}
               </Link>

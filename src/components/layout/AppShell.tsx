@@ -29,7 +29,7 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr]">
       <aside className="no-print sticky top-0 hidden h-dvh p-3 lg:block">
-        <div className="flex h-full flex-col gap-7 rounded-[var(--radius-card)] bg-dark3/70 px-3 py-5 shadow-suave backdrop-blur">
+        <div className="flex h-full flex-col gap-7 vidro rounded-[var(--radius-card)] px-3 py-5">
           <Link href="/admin" className="flex items-center gap-3 px-2" aria-label={t.nav.marca}>
             <Logo crop="icon" className="h-9 w-auto" />
             <span className="min-w-0">
@@ -54,7 +54,7 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 bg-dark/80 px-5 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl lg:hidden">
+        <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 bg-dark2 px-5 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl lg:hidden">
           <Link href="/admin" className="flex min-w-0 items-center gap-3" aria-label={t.nav.marca}>
             <Logo crop="icon" className="h-8 w-auto" />
             <span className="truncate text-[12px] font-medium uppercase tracking-[1.5px] text-text-mid">
@@ -87,7 +87,7 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
           />
         )}
 
-        <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-32 pt-5 md:px-8 lg:pb-16 lg:pt-10">{children}</main>
+        <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 pb-32 pt-5 md:px-8 lg:pb-16 lg:pt-10">{children}</main>
       </div>
 
       <BottomNav itens={itens} rotulo={t.nav.principal} mais={t.nav.mais} />

@@ -84,9 +84,9 @@ export function BottomNav({ itens, rotulo, mais }: { itens: Item[]; rotulo: stri
   return (
     <>
       {aberto && resto.length > 0 && (
-        <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setAberto(false)}>
+        <div className="fixed inset-0 z-40 bg-black/20 lg:hidden" onClick={() => setAberto(false)}>
           <div
-            className="absolute inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] rounded-[var(--radius-card)] bg-dark2 p-3 card-premium"
+            className="absolute inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] vidro rounded-[var(--radius-card)] p-3"
             onClick={(e) => e.stopPropagation()}
           >
             <SideNavLista itens={resto} pathname={pathname} onNavigate={() => setAberto(false)} />
@@ -95,7 +95,7 @@ export function BottomNav({ itens, rotulo, mais }: { itens: Item[]; rotulo: stri
       )}
       <nav
         aria-label={rotulo}
-        className="no-print fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 grid gap-1 rounded-full bg-dark2/90 p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-xl lg:hidden"
+        className="no-print fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 grid gap-1 vidro rounded-full p-1.5 lg:hidden"
         style={{ gridTemplateColumns: `repeat(${principais.length + (resto.length ? 1 : 0)}, minmax(0, 1fr))` }}
       >
         {principais.map((i) => {

@@ -1,8 +1,6 @@
 import { cookies } from 'next/headers'
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
-import { ScanLine } from 'lucide-react'
-import { buttonClass } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Rastreador, type ObraRastreador, type RegistoDoDia, type TarefaRastreador } from '@/components/registo/Rastreador'
@@ -21,7 +19,7 @@ export const generateMetadata = tituloDaPagina('registar')
 /** A presença pode ter qualquer minuto (08:07); o rastreador trabalha em quartos (08:00). */
 const quartoAbaixo = (h: string) => `${h.slice(0, 3)}${String(Math.floor(Number(h.slice(3, 5)) / 15) * 15).padStart(2, '0')}`
 
-export default async function RegistarPage() {
+export default async function RegistarPage(props: PageProps<'/admin/registar'>) {
   const eu = await exigirArea('registar')
   const { t } = await getI18n()
   const dias = diasPermitidos(new Date())
@@ -37,6 +35,7 @@ export default async function RegistarPage() {
       codigo: o.codigo,
       titulo: o.titulo,
       ativa: o.estado === 'ativa',
+      qrToken: o.qrToken,
       ultimoDia: ultimoDiaDasObras[o.id] ?? '',
       etapas: etapasPorObra[o.id] ?? {},
     }))
@@ -78,22 +77,14 @@ export default async function RegistarPage() {
 
   // Obra do dia escolhida neste dispositivo (só vale para esta pessoa e para hoje).
   const [cPessoa, cDia, cObra] = decodeURIComponent((await cookies()).get(COOKIE_OBRA_DO_DIA)?.value ?? '').split('|')
-  const obraDoDia = cPessoa === eu.id && cDia === hoje && obras.some((o) => o.id === cObra) ? cObra : null
+  // Vinda de um QR lido pela câmara do telemóvel (/q/<token> → ?obra=): tem prioridade.
+  const { obra: obraParam } = await props.searchParams
+  const doQr = typeof obraParam === 'string' && obras.some((o) => o.id === obraParam) ? obraParam : null
+  const obraDoDia = doQr ?? (cPessoa === eu.id && cDia === hoje && obras.some((o) => o.id === cObra) ? cObra : null)
 
   return (
     <>
-      <PageHeader
-        eyebrow={t.nav.registar}
-        titulo={t.rastreador.titulo}
-        descricao={t.rastreador.descricao}
-        acoes={
-          temModulo(eu, 'qr') ? (
-            <Link href="/admin/ler-qr" className={buttonClass({ variant: 'secondary' })}>
-              <ScanLine size={16} strokeWidth={1.5} /> {t.registar.lerQr}
-            </Link>
-          ) : undefined
-        }
-      />
+      <PageHeader eyebrow={t.nav.registar} titulo={t.rastreador.titulo} descricao={t.rastreador.descricao} />
 
       <div className="flex flex-col gap-6">
         {comPresenca && !presencaHoje && (

@@ -458,6 +458,7 @@ export const pt = {
   rastreador: {
     titulo: 'Registar horas',
     descricao: 'Escolha a obra e a tarefa. O relógio conta desde a última tarefa: ao trocar, carregue em Gravar.',
+    lerQr: 'Ler QR Code da obra',
     obraDoDia: 'Obra do dia',
     mudarObra: 'Mudar obra',
     qualObra: 'Em que obra está hoje?',

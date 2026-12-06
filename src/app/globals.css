@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 /* Tokens de design do FL Tracker. Não inventar cores novas: usar estes tokens.
-   Claro por defeito (fundo cinza quente, cartões brancos arredondados, destaque laranja);
-   escuro com data-theme="dark" no <html>. Ver docs/design.md.
+   Vidro "à Apple": fundo de cor suave (manchas fixas em body::before) e superfícies translúcidas
+   com um fio de luz no contorno; blocos "tinta" sólidos para contraste; destaque laranja.
+   Claro por defeito; escuro com data-theme="dark" no <html>. Ver docs/design.md.
    Os nomes vêm da versão escura original: --dark = fundo, --dark2 = cartão, --dark3 = campo,
    --white = texto. */
 :root {
@@ -14,19 +15,28 @@
   --on-accent: #FFFFFF;
   --cream:     #F5F0E3;
   --gradient-start: #151515;
-  --dark:      #ECEAE6;
-  --dark2:     #FFFFFF;
-  --dark3:     #F4F2EE;
-  --line:      rgba(0, 0, 0, 0.07);
-  --text-dim:  rgba(21, 21, 21, 0.42);
-  --text-mid:  rgba(21, 21, 21, 0.64);
+  --dark:      #EFE6DD;
+  /* Vidro: cartão e campo translúcidos; --solido para o que tem de ser opaco (tooltips, menus). */
+  --dark2:     rgba(255, 255, 255, 0.42);
+  --dark3:     rgba(255, 255, 255, 0.55);
+  --solido:    #FBF8F5;
+  --vidro-borda: rgba(255, 255, 255, 0.75);
+  --line:      rgba(60, 40, 30, 0.08);
+  --text-dim:  rgba(21, 21, 21, 0.5);
+  --text-mid:  rgba(21, 21, 21, 0.68);
+  /* Manchas do fundo. */
+  --mancha-1:  #F7C9A9;
+  --mancha-2:  #F3B9C4;
+  --mancha-3:  #FFB27A;
+  --mancha-4:  #E9DCCF;
   --white:     #151515;
   /* Estados (sincronização, problemas). Usados com parcimónia. */
   --ok:        #2F8F4E;
   --danger:    #D92D20;
   /* Segunda série dos gráficos: tinta (contraste com o laranja). */
   --serie-2:   #3A3A3C;
-  --sombra:    0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
+  /* Contorno de vidro: fio de luz em cima + contorno fino + sombra muito suave. */
+  --sombra:    inset 0 1px 0 var(--vidro-borda), inset 0 0 0 1px var(--line), 0 10px 30px rgba(80, 40, 20, 0.07);
   color-scheme: light;
 }
 
@@ -36,17 +46,23 @@
   --ink:       #F5F5F5;
   --on-ink:    #111111;
   --gradient-start: #ffffff;
-  --dark:      #111111;
-  --dark2:     #1C1C1E;
-  --dark3:     #26262A;
+  --dark:      #0E0C0B;
+  --dark2:     rgba(36, 32, 30, 0.5);
+  --dark3:     rgba(255, 255, 255, 0.08);
+  --solido:    #1E1B1A;
+  --vidro-borda: rgba(255, 255, 255, 0.14);
   --line:      rgba(255, 255, 255, 0.08);
+  --mancha-1:  #7A2A0C;
+  --mancha-2:  #C2410C;
+  --mancha-3:  #5B3A12;
+  --mancha-4:  #2A1A14;
   --text-dim:  rgba(255, 255, 255, 0.42);
   --text-mid:  rgba(255, 255, 255, 0.66);
   --white:     #F5F5F5;
   --ok:        #5FC27E;
   --danger:    #FF5A4F;
   --serie-2:   var(--cream);
-  --sombra:    0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --sombra:    inset 0 1px 0 var(--vidro-borda), inset 0 0 0 1px var(--line), 0 10px 30px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
 }
 
@@ -58,6 +74,7 @@
   --color-on-accent: var(--on-accent);
   --color-cream: var(--cream);
   --color-dark: var(--dark);
+  --color-solido: var(--solido);
   --color-dark2: var(--dark2);
   --color-dark3: var(--dark3);
   --color-line: var(--line);
@@ -74,7 +91,7 @@
 
   /* Nomes que os componentes shadcn (src/components/ui/shadcn) esperam,
      apontados para os tokens do projeto. Não são cores novas. */
-  --color-background: var(--dark2);
+  --color-background: var(--solido);
   --color-foreground: var(--white);
   --color-border: var(--line);
   --color-muted: var(--dark3);
@@ -93,7 +110,7 @@ html {
 
 body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
-  background: var(--dark);
+  background: transparent;
   color: var(--white);
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
@@ -117,9 +134,37 @@ p {
 }
 
 /* Cartão: superfície com sombra suave, sem contorno. */
+/* Fundo vivo: manchas de cor grandes e suaves, fixas (não se mexem: poupa bateria). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vmax 50vmax at 12% 8%, var(--mancha-1) 0%, transparent 60%),
+    radial-gradient(55vmax 45vmax at 92% 18%, var(--mancha-2) 0%, transparent 62%),
+    radial-gradient(60vmax 50vmax at 75% 95%, var(--mancha-3) 0%, transparent 60%),
+    radial-gradient(50vmax 40vmax at 10% 90%, var(--mancha-4) 0%, transparent 65%),
+    var(--dark);
+}
+
+/* Cartão de vidro: translúcido com o fio de luz (o fundo já é suave; o desfoque fica para o que
+   passa por cima de conteúdo — barras, gavetas: .vidro). */
 .card-premium {
   box-shadow: var(--sombra);
   transition: box-shadow 0.3s ease;
+}
+
+/* Vidro fosco com desfoque: barras de navegação, topo, gavetas, botões colados ao fundo. */
+.vidro {
+  background: var(--dark2);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--sombra);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vidro { background: var(--solido); }
 }
 
 /* Número grande de destaque, em pontos (como os mostradores de LED). */
@@ -151,6 +196,7 @@ p {
 
 /* Impressão do QR Code: só a folha de impressão */
 @media print {
+  body::before { display: none; }
   .no-print { display: none !important; }
   body, html { background: #fff !important; color: #111 !important; }
 }

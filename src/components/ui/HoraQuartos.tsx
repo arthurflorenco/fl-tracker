@@ -118,13 +118,13 @@ function Gaveta({
 
   // Num portal, por cima da barra de navegação do telemóvel.
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 sm:items-center" onClick={onFechar}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/25 sm:items-center" onClick={onFechar}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={label}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-t-3xl bg-dark2 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl"
+        className="vidro w-full max-w-md rounded-t-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-3xl"
       >
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line sm:hidden" />
         <div className="mb-4 flex items-baseline justify-between">

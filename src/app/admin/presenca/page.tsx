@@ -57,7 +57,7 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
     <>
       <PageHeader eyebrow={t.nav.presenca} titulo={tp.titulo} descricao={tp.descricao} />
 
-      <nav className="-mx-1 mb-4 flex max-w-[480px] gap-2 overflow-x-auto px-1 pb-1" aria-label={t.registo.dia}>
+      <nav className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1" aria-label={t.registo.dia}>
         {dias.map((d) => (
           <Link
             key={d}
@@ -72,8 +72,8 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
         ))}
       </nav>
 
-      <div className="flex flex-col gap-8">
-        <div className="w-full max-w-[480px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+        <div className="w-full max-w-[480px] lg:max-w-none">
           <PresencaDia
             key={`${dia}-${atual?.alteradoEm ?? 'nova'}`}
             dia={dia}
@@ -85,7 +85,7 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
         </div>
 
         {admin && (
-          <section>
+          <section className="lg:order-last lg:col-span-2">
             <h2 className="mb-3 text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">
               {tp.equipaNoDia(rotuloDia(dia))}
               {emFalta > 0 && <span className="ml-3 text-danger">{tp.emFalta(emFalta)}</span>}
