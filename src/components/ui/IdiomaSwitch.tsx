@@ -10,7 +10,11 @@ export function IdiomaSwitch({ className }: { className?: string }) {
   const { idioma, t } = useI18n()
   const [pendente, iniciar] = useTransition()
   return (
-    <div role="group" aria-label={t.idioma.rotulo} className={cn('flex text-[11px] font-semibold tracking-[1.5px]', className)}>
+    <div
+      role="group"
+      aria-label={t.idioma.rotulo}
+      className={cn('flex rounded-full bg-dark3 p-0.5 text-[11px] font-semibold tracking-[1px]', className)}
+    >
       {IDIOMAS.map((i) => (
         <button
           key={i}
@@ -21,8 +25,8 @@ export function IdiomaSwitch({ className }: { className?: string }) {
           aria-label={t.idioma.mudarPara(t.idioma.nomes[i])}
           onClick={() => i !== idioma && iniciar(() => definirIdioma(i))}
           className={cn(
-            'px-2 py-1.5 transition-colors disabled:opacity-60',
-            i === idioma ? 'text-accent shadow-[inset_0_0_0_1px_currentColor]' : 'text-text-mid hover:text-white',
+            'rounded-full px-2.5 py-1 transition-colors disabled:opacity-60',
+            i === idioma ? 'bg-ink text-on-ink' : 'text-text-mid hover:text-white',
           )}
         >
           {t.idioma[i]}

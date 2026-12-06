@@ -10,9 +10,9 @@ export async function ProgressBar({ valor, label }: { valor: number; label?: str
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={label ?? t.ui.progresso}
-      className="h-[3px] w-full bg-dark3"
+      className="h-1.5 w-full overflow-hidden rounded-full bg-dark3"
     >
-      <div className="h-full bg-accent transition-[width] duration-500" style={{ width: `${v}%` }} />
+      <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${v}%` }} />
     </div>
   )
 }

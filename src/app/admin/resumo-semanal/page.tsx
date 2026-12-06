@@ -63,10 +63,10 @@ export default async function ResumoSemanalPage(props: PageProps<'/admin/resumo-
         <EmptyState titulo={ts.vazia} />
       ) : (
         <div className="flex flex-col gap-6">
-          <Card className="overflow-x-auto p-0 md:p-0">
+          <Card className="overflow-hidden overflow-x-auto p-0 md:p-0">
             <table className="w-full min-w-[820px] text-[13px]">
               <thead>
-                <tr className="text-left text-[10px] font-semibold uppercase tracking-[1.5px] text-text-dim">
+                <tr className="text-left text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
                   <th className="px-4 py-3 font-semibold">{ts.pessoa}</th>
                   {s.dias.map((d) => (
                     <th key={d} className="px-2 py-3 text-right font-semibold">
@@ -117,10 +117,8 @@ export default async function ResumoSemanalPage(props: PageProps<'/admin/resumo-
           </Card>
 
           <section>
-            <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">
-              {ts.obrasDaSemana(s.porObra.length)}
-            </h2>
-            <Card className="divide-y divide-line p-0 md:p-0">
+            <h2 className="mb-3 text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">{ts.obrasDaSemana(s.porObra.length)}</h2>
+            <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
               {s.porObra.map((o) => (
                 <Link
                   key={o.obraId}

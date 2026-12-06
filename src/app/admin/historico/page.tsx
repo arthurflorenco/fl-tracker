@@ -17,7 +17,7 @@ export default async function HistoricoPage() {
   return (
     <>
       <PageHeader eyebrow={t.historico.eyebrow} titulo={t.titulos.historico} descricao={t.historico.descricao} />
-      <Card className="divide-y divide-line p-0 md:p-0">
+      <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
         {entradas.length === 0 && <p className="p-5 text-[14px] text-text-dim">{t.historico.vazio}</p>}
         {entradas.map((e) => (
           <details key={e.id} className="group p-4 md:px-6">

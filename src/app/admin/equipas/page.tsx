@@ -25,8 +25,8 @@ export default async function EquipasPage() {
             const membros = membrosDe(e.id)
             return (
               <Link key={e.id} href={`/admin/equipas/${e.id}`} className="group">
-                <Card className="flex h-full flex-col gap-3 transition-shadow group-hover:shadow-[inset_0_0_0_1px_var(--accent)]">
-                  <p className="text-[11px] font-semibold uppercase tracking-[1.5px] text-accent">{t.rotulos.tipoEquipa[e.tipo]}</p>
+                <Card className="flex h-full flex-col gap-3 transition-shadow group-hover:shadow-[inset_0_0_0_2px_var(--accent)]">
+                  <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-accent">{t.rotulos.tipoEquipa[e.tipo]}</p>
                   <p className="text-[19px] font-bold">{e.nome}</p>
                   <ul className="text-[13px] text-text-mid">
                     {membros.length === 0 && <li className="text-text-dim">{te.semMembros}</li>}
@@ -34,7 +34,7 @@ export default async function EquipasPage() {
                       <li key={m.id}>{m.nome}</li>
                     ))}
                   </ul>
-                  <span className="mt-auto text-[11px] font-semibold uppercase tracking-[1.5px] text-accent">{te.verObrasEHoras}</span>
+                  <span className="mt-auto text-[11px] font-medium uppercase tracking-[1.2px] text-accent">{te.verObrasEHoras}</span>
                 </Card>
               </Link>
             )

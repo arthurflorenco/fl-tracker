@@ -18,12 +18,12 @@ interface LinhaObra {
 export async function HistoricoObras({ obras, vazio }: { obras: LinhaObra[]; vazio: string }) {
   const { t, f } = await getI18n()
   return (
-    <Card className="overflow-x-auto p-0 md:p-0">
+    <Card className="overflow-hidden overflow-x-auto p-0 md:p-0">
       {obras.length === 0 ? (
         <p className="p-5 text-[14px] text-text-dim">{vazio}</p>
       ) : (
         <table className="w-full min-w-[720px] text-left text-[13px]">
-          <thead className="text-[10px] font-semibold uppercase tracking-[1.5px] text-text-dim">
+          <thead className="text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
             <tr className="border-b border-line">
               <th className="px-5 py-3 font-semibold">{t.ficha.colObra}</th>
               <th className="px-3 py-3 font-semibold">{t.ficha.colPeriodo}</th>

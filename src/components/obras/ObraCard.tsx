@@ -11,7 +11,7 @@ export async function ObraCard({ obra, href = `/admin/obras/${obra.id}` }: { obr
     <Link href={href} className="group block focus-visible:outline-2 focus-visible:outline-accent">
       <Card className="flex h-full flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-[12px] font-semibold uppercase tracking-[1.5px] text-accent">{t.comum.obraCodigo(obra.codigo)}</p>
+          <p className="text-[12px] font-medium uppercase tracking-[1.2px] text-accent">{t.comum.obraCodigo(obra.codigo)}</p>
           {obra.atrasada ? (
             <Badge tom="perigo">{t.obras.atrasada}</Badge>
           ) : (

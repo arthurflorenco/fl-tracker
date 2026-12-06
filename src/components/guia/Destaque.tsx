@@ -135,12 +135,12 @@ export function Destaque({ passo, numero, total, podeVoltar, onSeguinte, onAnter
         style={{ width: largura, ...posicao }}
       >
         <div className="flex items-center justify-between gap-4">
-          <p className="text-[11px] font-semibold uppercase tracking-[1.5px] text-accent">{t.guia.passoDe(numero, total)}</p>
+          <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-accent">{t.guia.passoDe(numero, total)}</p>
           {!ultimo && (
             <button
               type="button"
               onClick={onSair}
-              className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-dim hover:text-accent"
+              className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim hover:text-accent"
             >
               {t.guia.saltar}
             </button>
@@ -149,13 +149,13 @@ export function Destaque({ passo, numero, total, podeVoltar, onSeguinte, onAnter
         <div className="h-[3px] w-full bg-line">
           <div className="h-full bg-accent transition-all duration-300" style={{ width: `${(numero / total) * 100}%` }} />
         </div>
-        <h2 id="guia-titulo" className="text-[22px] font-bold uppercase leading-[1] tracking-[-0.5px]">
+        <h2 id="guia-titulo" className="text-[22px] font-medium leading-[1.05] tracking-[-1px]">
           {passo.titulo[idioma]}
         </h2>
         <p className="text-[14px] font-light leading-relaxed text-text-mid">{passo.texto[idioma]}</p>
 
         {precisaAcao && !passo.acao && (
-          <p className="text-[12px] font-semibold uppercase tracking-[1.5px] text-accent">{t.guia.cliqueNaArea}</p>
+          <p className="text-[12px] font-medium uppercase tracking-[1.2px] text-accent">{t.guia.cliqueNaArea}</p>
         )}
 
         <div className="mt-1 flex flex-wrap items-center justify-between gap-3">

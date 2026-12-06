@@ -42,8 +42,8 @@ async function Lista({ titulo, projetos }: { titulo: string; projetos: ReturnTyp
   const { t, f } = await getI18n()
   return (
     <section>
-      <h2 className="mb-4 text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">{titulo}</h2>
-      <Card className="divide-y divide-line p-0 md:p-0">
+      <h2 className="mb-4 text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">{titulo}</h2>
+      <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
         {projetos.length === 0 && <p className="p-5 text-[14px] text-text-dim">{t.projetos.nenhum}</p>}
         {projetos.map((p) => (
           <Link
@@ -51,7 +51,7 @@ async function Lista({ titulo, projetos }: { titulo: string; projetos: ReturnTyp
             href={`/admin/projetos/${p.id}`}
             className="grid gap-2 p-4 hover:bg-dark3 md:grid-cols-[110px_1fr_auto_auto] md:items-center md:gap-6 md:px-6"
           >
-            <span className="text-[12px] font-semibold uppercase tracking-[1.5px] text-accent">{p.referencia}</span>
+            <span className="text-[12px] font-medium uppercase tracking-[1.2px] text-accent">{p.referencia}</span>
             <span className="min-w-0">
               <span className="block truncate text-[15px] font-normal">{p.titulo}</span>
               <span className="block truncate text-[12px] text-text-mid">

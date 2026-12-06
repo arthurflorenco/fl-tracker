@@ -26,7 +26,7 @@ export default async function EtapasPage() {
                   <span className="mr-3 text-text-dim tabular-nums">{String(e.ordem).padStart(2, '0')}</span>
                   {e.nome}
                 </p>
-                <div className="flex gap-4 text-[11px] font-semibold uppercase tracking-[1.5px]">
+                <div className="flex gap-4 text-[11px] font-medium uppercase tracking-[1.2px]">
                   <form action={alternarEtapaModelo.bind(null, e.id, 'visivelCliente')}>
                     <button type="submit" className={e.visivelCliente ? 'text-accent' : 'text-text-dim hover:text-white'}>
                       {e.visivelCliente ? td.visivelCliente : td.soInterna}

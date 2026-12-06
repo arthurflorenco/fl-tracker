@@ -25,7 +25,7 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
   if (!pessoa && (await getSessao())) redirect('/admin')
   const real = usaSupabase()
   const campo =
-    'w-full bg-dark2 px-4 py-3 text-[15px] shadow-[inset_0_0_0_1px_var(--line)] focus:outline-none focus:shadow-[inset_0_0_0_1px_var(--accent)]'
+    'w-full rounded-[var(--radius-ctl)] bg-dark3 px-4 py-3 text-[15px] font-normal normal-case tracking-normal text-white focus:outline-none focus:shadow-[inset_0_0_0_2px_var(--accent)]'
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-5 py-12">
@@ -34,13 +34,13 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
         <IdiomaSwitch />
       </div>
       {pessoa ? (
-        <form action={aceitarConvite} className="flex flex-col gap-6">
+        <form action={aceitarConvite} className="card-premium flex flex-col gap-6 rounded-[var(--radius-card)] bg-dark2 p-6">
           <input type="hidden" name="token" value={token} />
-          <h1 className="text-[32px] font-bold uppercase leading-[0.95] tracking-[-1px]">{t.convite.ola(pessoa.nome)}</h1>
+          <h1 className="text-[32px] font-medium leading-[1.05] tracking-[-1px]">{t.convite.ola(pessoa.nome)}</h1>
           <p className="text-[14px] text-text-mid">{real ? t.convite.textoReal : t.convite.texto}</p>
           {real && (
             <div className="flex flex-col gap-4">
-              <label className="flex flex-col gap-2 text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+              <label className="flex flex-col gap-2 text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">
                 {t.convite.email}
                 {semEmail(pessoa.email) ? (
                   <input className={campo} type="email" name="email" required autoComplete="username" />
@@ -48,7 +48,7 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
                   <input className={campo} value={pessoa.email} readOnly autoComplete="username" name="email" />
                 )}
               </label>
-              <label className="flex flex-col gap-2 text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+              <label className="flex flex-col gap-2 text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">
                 {t.convite.palavraPasse}
                 <input
                   className={campo}
@@ -59,7 +59,7 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
                   autoComplete="new-password"
                 />
               </label>
-              <label className="flex flex-col gap-2 text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+              <label className="flex flex-col gap-2 text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">
                 {t.convite.repetir}
                 <input
                   className={campo}
@@ -73,13 +73,13 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
               {typeof erro === 'string' && t.convite.erros[erro] && <p className="text-[13px] text-danger">{t.convite.erros[erro]}</p>}
             </div>
           )}
-          <BotaoEnviar className="bg-accent px-6 py-4 text-[13px] font-semibold uppercase tracking-[1.5px] text-[#fff] hover:opacity-90 disabled:opacity-60">
+          <BotaoEnviar className="rounded-full bg-accent px-6 py-4 text-[15px] font-medium text-on-accent hover:bg-accent-dk disabled:opacity-60">
             {t.convite.entrar}
           </BotaoEnviar>
         </form>
       ) : (
-        <div className="flex flex-col gap-4">
-          <h1 className="text-[28px] font-bold uppercase leading-[0.95] tracking-[-1px]">{t.convite.invalido}</h1>
+        <div className="card-premium flex flex-col gap-4 rounded-[var(--radius-card)] bg-dark2 p-6">
+          <h1 className="text-[28px] font-medium leading-[1.05] tracking-[-1px]">{t.convite.invalido}</h1>
           <p className="text-[14px] text-text-mid">{t.convite.invalidoTexto}</p>
           <Link href="/entrar" className="text-[13px] text-accent">
             {t.convite.irEntrar} →

@@ -42,7 +42,7 @@ export default async function UtilizadoresPage() {
         }
       />
       <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
-        <Card className="divide-y divide-line p-0 md:p-0">
+        <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
           {perfis.map((p) => (
             <div key={p.id} className={`flex flex-wrap items-center justify-between gap-3 p-4 md:px-6 ${p.ativo ? '' : 'opacity-50'}`}>
               <Link href={`/admin/utilizadores/${p.id}`} className="group flex min-w-0 flex-1 items-center gap-2">
@@ -67,7 +67,7 @@ export default async function UtilizadoresPage() {
                 <Badge tom={p.papel === 'admin' ? 'destaque' : 'neutro'}>{t.rotulos.papel[p.papel]}</Badge>
                 {p.id !== eu.id && (
                   <form action={alternarUtilizadorAtivo.bind(null, p.id)}>
-                    <button type="submit" className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent">
+                    <button type="submit" className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent">
                       {p.ativo ? tu.desativar : tu.reativar}
                     </button>
                   </form>
@@ -122,10 +122,10 @@ export default async function UtilizadoresPage() {
                 </ActionForm>
               </Card>
               <details className="mt-3">
-                <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent">
+                <summary className="cursor-pointer text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent">
                   {tu.historicoCustos}
                 </summary>
-                <Card className="mt-3 divide-y divide-line p-0 md:p-0">
+                <Card className="overflow-hidden mt-3 divide-y divide-line p-0 md:p-0">
                   {perfis.flatMap((p) =>
                     historicoCustoHora(p.id).map((c) => (
                       <div key={c.id} className="flex justify-between gap-3 px-4 py-2.5 text-[13px] md:px-5">

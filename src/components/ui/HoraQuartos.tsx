@@ -32,7 +32,7 @@ export function agoraParaCima() {
 }
 
 const redondo =
-  'grid size-12 shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:text-accent active:bg-dark3 disabled:opacity-30'
+  'grid size-12 shrink-0 place-items-center rounded-full bg-dark3 transition-colors hover:text-accent active:bg-line disabled:opacity-30'
 
 export function HoraQuartos({ label, value, onChange, min = '00:00', max = '24:00', name, className }: Props) {
   const { t } = useI18n()
@@ -40,7 +40,7 @@ export function HoraQuartos({ label, value, onChange, min = '00:00', max = '24:0
   return (
     <div className={cn('flex items-center justify-between gap-3', className)}>
       {name && <input type="hidden" name={name} value={value} />}
-      <span className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-dim">{label}</span>
+      <span className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{label}</span>
       <div className="flex items-center gap-1">
         <button
           type="button"
@@ -55,7 +55,7 @@ export function HoraQuartos({ label, value, onChange, min = '00:00', max = '24:0
           type="button"
           onClick={() => setAberto(true)}
           aria-label={t.rastreador.escolherHora(label)}
-          className="min-w-[4.4ch] text-[30px] font-bold leading-none tracking-[-1px] tabular-nums hover:text-accent"
+          className="min-w-[4.4ch] text-[32px] font-light leading-none tracking-[-1px] tabular-nums hover:text-accent"
         >
           {value}
         </button>
@@ -114,10 +114,7 @@ function Gaveta({
   }, [onFechar])
 
   const ficha = (ativa: boolean) =>
-    cn(
-      'min-h-12 rounded-full text-[17px] tabular-nums transition-colors',
-      ativa ? 'bg-accent text-[#fff]' : 'shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
-    )
+    cn('min-h-12 rounded-full text-[17px] tabular-nums transition-colors', ativa ? 'bg-ink text-on-ink' : 'bg-dark3 hover:text-accent')
 
   // Num portal, por cima da barra de navegação do telemóvel.
   return createPortal(
@@ -131,8 +128,8 @@ function Gaveta({
       >
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line sm:hidden" />
         <div className="mb-4 flex items-baseline justify-between">
-          <p className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-dim">{label}</p>
-          <button type="button" onClick={onFechar} className="text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+          <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{label}</p>
+          <button type="button" onClick={onFechar} className="text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">
             {t.rastreador.cancelar}
           </button>
         </div>

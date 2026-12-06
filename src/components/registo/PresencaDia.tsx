@@ -50,11 +50,11 @@ export function PresencaDia({
     const agora = agoraParaCima()
     return agora > entrada && agora < habitual.saida ? agora : habitual.saida
   })
-  const rotulo = <p className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-dim">{titulo ?? t.rastreador.presencaHoje}</p>
+  const rotulo = <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{titulo ?? t.rastreador.presencaHoje}</p>
 
   if (!aEditar && atual && unico)
     return (
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-dark2 px-5 py-4 shadow-[inset_0_0_0_1px_var(--line)]">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] bg-dark2 px-5 py-4 shadow-suave">
         <div>
           {rotulo}
           <p className="text-[17px] tabular-nums">
@@ -65,7 +65,7 @@ export function PresencaDia({
         <button
           type="button"
           onClick={() => setAEditar(true)}
-          className="text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent"
+          className="text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent"
         >
           {t.rastreador.alterar}
         </button>
@@ -73,7 +73,7 @@ export function PresencaDia({
     )
 
   return (
-    <div className="rounded-2xl bg-dark2 p-5 shadow-[inset_0_0_0_1px_var(--line)]">
+    <div className="rounded-[var(--radius-card)] bg-dark2 p-5 shadow-suave">
       <ActionForm action={registarPresenca} resetOnSuccess={false} onSuccess={() => setAEditar(false)} className="flex flex-col gap-5">
         <input type="hidden" name="dia" value={dia} />
         <input type="hidden" name="entradaTarde" value="" />

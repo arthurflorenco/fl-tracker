@@ -51,7 +51,7 @@ export function GerirPessoa({ pessoa }: { pessoa: PessoaGerivel }) {
 
   return (
     <div className="flex w-full flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[1.5px]">
+      <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium uppercase tracking-[1.2px]">
         <span className={cn(pessoa.conviteAceiteEm ? 'text-ok' : pendente ? 'text-accent' : 'text-text-dim')}>{estado}</span>
         {pessoa.ativo && (
           <button
@@ -91,7 +91,7 @@ export function GerirPessoa({ pessoa }: { pessoa: PessoaGerivel }) {
               setCopiado(true)
               setTimeout(() => setCopiado(false), 2000)
             }}
-            className="px-3 py-2 text-[11px] font-semibold uppercase tracking-[1.5px] shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent"
+            className="rounded-full bg-dark3 px-3.5 py-2 text-[13px] font-medium hover:text-accent"
           >
             {copiado ? tu.copiado : tu.copiar}
           </button>

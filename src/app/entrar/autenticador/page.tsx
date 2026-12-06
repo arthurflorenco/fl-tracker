@@ -39,7 +39,7 @@ export default async function AtivarAutenticadorPage() {
         <Logo crop="full" className="h-16 w-auto" title="FL Tracker" />
         <IdiomaSwitch />
       </div>
-      <h1 className="text-[32px] font-bold uppercase leading-[0.95] tracking-[-1px]">{a.ativarTitulo}</h1>
+      <h1 className="text-[32px] font-medium leading-[1.05] tracking-[-1px]">{a.ativarTitulo}</h1>
       <p className="mt-4 text-[14px] text-text-mid">{a.ativarTexto}</p>
       <ol className="mt-6 flex list-decimal flex-col gap-2 pl-5 text-[14px]">
         {a.passos.map((passo) => (
@@ -48,7 +48,7 @@ export default async function AtivarAutenticadorPage() {
       </ol>
       {/* QR do Supabase (SVG em data URL): fundo branco para as câmaras o lerem também no tema escuro. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={data.totp.qr_code} alt="QR" className="mt-6 h-56 w-56 self-center bg-[#fff] p-3" />
+      <img src={data.totp.qr_code} alt="QR" className="mt-6 h-56 w-56 self-center rounded-2xl bg-[#fff] p-3" />
       <p className="mt-4 text-[13px] text-text-mid">{a.semCamara}</p>
       <code className="mt-2 select-all break-all bg-dark2 px-3 py-2 text-[14px] tracking-[1px]">{data.totp.secret}</code>
       <ActionForm action={ativarAutenticador} resetOnSuccess={false} className="mt-6 flex flex-col gap-4">

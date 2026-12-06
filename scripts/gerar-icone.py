@@ -9,7 +9,7 @@ from pathlib import Path
 
 FUNDO = (0x1C, 0x1C, 0x1E)
 BASE = (0xFF, 0xFF, 0xFF)
-DESTAQUE = (0x3C, 0xC2, 0xB0)
+DESTAQUE = (0xF4, 0x51, 0x1E)
 
 # Retângulos (x0, y0, x1, y1, cor) na grelha 100×100.
 MOLDURA = [(0, 0, 100, 12), (0, 88, 100, 100), (0, 12, 12, 88), (88, 12, 100, 88)]

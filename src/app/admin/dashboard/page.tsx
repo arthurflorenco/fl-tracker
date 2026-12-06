@@ -157,7 +157,7 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[560px] text-[14px]">
                 <thead>
-                  <tr className="text-left text-[10px] font-semibold uppercase tracking-[1.5px] text-text-dim">
+                  <tr className="text-left text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
                     <th className="py-2 pr-4 font-semibold">{td.pessoa}</th>
                     <th className="py-2 pr-4 text-right font-semibold">{td.lancadas}</th>
                     {d.comPresenca && d.temPresencas && (
@@ -200,7 +200,7 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-[14px]">
                 <thead>
-                  <tr className="text-left text-[10px] font-semibold uppercase tracking-[1.5px] text-text-dim">
+                  <tr className="text-left text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
                     <th className="py-2 pr-4 font-semibold">{td.obra}</th>
                     <th className="py-2 pr-4 text-right font-semibold">{td.lancadas}</th>
                     <th className="py-2 pr-4 text-right font-semibold">{td.pessoas}</th>
@@ -238,7 +238,7 @@ type TD = Awaited<ReturnType<typeof getI18n>>['t']['dashboard']
 /** Filtros num formulário GET: funcionam sem JavaScript e o URL pode ser partilhado. */
 function Filtros({ fl, d, td, com }: { fl: FiltrosDashboard; d: Dados; td: TD; com: (m: Record<string, string | null>) => string }) {
   const sel =
-    'w-full bg-dark3 px-3 py-2.5 text-[14px] shadow-[inset_0_0_0_1px_var(--line)] outline-none focus:shadow-[inset_0_0_0_1px_var(--accent)]'
+    'w-full rounded-[var(--radius-ctl)] bg-dark3 px-3 py-2.5 text-[14px] font-normal normal-case tracking-normal text-white outline-none focus:shadow-[inset_0_0_0_2px_var(--accent)]'
   return (
     <Card className="mb-6 flex flex-col gap-4">
       <div className="flex flex-wrap gap-2" role="group" aria-label={td.periodo}>
@@ -247,8 +247,8 @@ function Filtros({ fl, d, td, com }: { fl: FiltrosDashboard; d: Dados; td: TD; c
             key={p}
             href={com({ p })}
             className={cn(
-              'px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[1px] shadow-[inset_0_0_0_1px_var(--line)]',
-              fl.periodo === p ? 'bg-accent text-[#fff] shadow-none' : 'text-text-mid hover:text-accent',
+              'rounded-full px-3.5 py-1.5 text-[13px] font-medium',
+              fl.periodo === p ? 'bg-ink text-on-ink' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
             )}
           >
             {td.periodos[p]}
@@ -256,15 +256,15 @@ function Filtros({ fl, d, td, com }: { fl: FiltrosDashboard; d: Dados; td: TD; c
         ))}
       </div>
       <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-end">
-        <label className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+        <label className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid">
           {td.de}
           <input type="date" name="de" defaultValue={fl.de} className={cn(sel, 'mt-1.5')} />
         </label>
-        <label className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+        <label className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid">
           {td.ate}
           <input type="date" name="ate" defaultValue={fl.ate} className={cn(sel, 'mt-1.5')} />
         </label>
-        <label className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+        <label className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid">
           {td.pessoa}
           <select name="pessoa" defaultValue={fl.perfilId ?? ''} className={cn(sel, 'mt-1.5')}>
             <option value="">{td.todas}</option>
@@ -275,7 +275,7 @@ function Filtros({ fl, d, td, com }: { fl: FiltrosDashboard; d: Dados; td: TD; c
             ))}
           </select>
         </label>
-        <label className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+        <label className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid">
           {td.obra}
           <select name="obra" defaultValue={fl.obraId ?? ''} className={cn(sel, 'mt-1.5')}>
             <option value="">{td.todas}</option>
@@ -286,7 +286,7 @@ function Filtros({ fl, d, td, com }: { fl: FiltrosDashboard; d: Dados; td: TD; c
             ))}
           </select>
         </label>
-        <label className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+        <label className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid">
           {td.tarefa}
           <select name="tarefa" defaultValue={fl.tarefa ?? ''} className={cn(sel, 'mt-1.5')}>
             <option value="">{td.todas}</option>
@@ -307,9 +307,11 @@ function Filtros({ fl, d, td, com }: { fl: FiltrosDashboard; d: Dados; td: TD; c
 
 function Numero({ label, valor, destaque, aviso }: { label: string; valor: string; destaque?: boolean; aviso?: boolean }) {
   return (
-    <Card className="flex flex-col gap-1">
-      <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-text-dim">{label}</p>
-      <p className={cn('text-[24px] font-bold tabular-nums leading-tight', destaque && 'text-accent', aviso && 'text-danger')}>{valor}</p>
+    <Card destaque={destaque} className="flex flex-col gap-2">
+      <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{label}</p>
+      <p className={cn('text-[32px] font-light leading-none tracking-[-1px] tabular-nums md:text-[36px]', aviso && 'text-danger')}>
+        {valor}
+      </p>
     </Card>
   )
 }
@@ -317,7 +319,7 @@ function Numero({ label, valor, destaque, aviso }: { label: string; valor: strin
 function Cartao({ titulo, subtitulo, children }: { titulo: string; subtitulo?: string; children: React.ReactNode }) {
   return (
     <Card>
-      <h2 className="text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">{titulo}</h2>
+      <h2 className="text-[15px] font-medium tracking-[-0.2px]">{titulo}</h2>
       {subtitulo && <p className="mt-1 text-[12px] text-text-dim">{subtitulo}</p>}
       <div className="mt-4">{children}</div>
     </Card>
@@ -326,7 +328,7 @@ function Cartao({ titulo, subtitulo, children }: { titulo: string; subtitulo?: s
 
 function Chip({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="flex items-center gap-2 bg-dark3 px-3 py-1.5 shadow-[inset_0_0_0_1px_var(--accent)] hover:text-accent">
+    <Link href={href} className="flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-on-ink hover:opacity-90">
       {children} <span aria-hidden>×</span>
     </Link>
   )
@@ -337,7 +339,7 @@ function ListaLinks({ itens }: { itens: { href: string; label: string; valor: st
     <ul className="mt-4 flex flex-wrap gap-2">
       {itens.map((i) => (
         <li key={i.label}>
-          <Link href={i.href} className="flex gap-2 px-2.5 py-1 text-[12px] shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent">
+          <Link href={i.href} className="flex gap-2 rounded-full bg-dark3 px-3 py-1 text-[12px] hover:text-accent">
             {i.label} <span className="text-text-dim">{i.valor}</span>
           </Link>
         </li>

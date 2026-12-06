@@ -75,7 +75,7 @@ export default async function EquipaPage(props: PageProps<'/admin/equipas/[id]'>
         </CartaoGrafico>
         <section>
           <SectionTitle>{te.pessoas}</SectionTitle>
-          <Card className="divide-y divide-line p-0 md:p-0">
+          <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
             {ficha.pessoas.length === 0 && <p className="p-5 text-[14px] text-text-dim">{te.semMembrosPonto}</p>}
             {ficha.pessoas.map((p) => (
               <Link

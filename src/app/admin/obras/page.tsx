@@ -69,7 +69,7 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
 
       {nova && (
         <Card className="mb-6">
-          <h2 className="mb-4 text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">{t.obras.novaObra}</h2>
+          <h2 className="mb-4 text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">{t.obras.novaObra}</h2>
           <ActionForm action={criarObra} className="grid gap-4 sm:grid-cols-2">
             <Field label={t.obras.nome} name="titulo">
               <Input name="titulo" required placeholder={t.obras.nomeExemplo} autoFocus />
@@ -108,8 +108,8 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
               key={e}
               href={url({ estado: e })}
               className={cn(
-                'px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[1px] shadow-[inset_0_0_0_1px_var(--line)]',
-                estado === e ? 'bg-accent text-[#fff] shadow-none' : 'text-text-mid hover:text-accent',
+                'rounded-full px-3.5 py-1.5 text-[13px] font-medium',
+                estado === e ? 'bg-ink text-on-ink' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
               )}
             >
               {t.obras.filtroEstado[e]}

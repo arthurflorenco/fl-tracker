@@ -18,8 +18,8 @@ const ICON_VIEWBOX = '0 0 100 100'
 const FULL_VIEWBOX = '0 0 360 100'
 
 const THEME_FILLS = {
-  dark: { base: '#FFFFFF', accent: '#3CC2B0' }, // data-theme="dark"
-  light: { base: '#2B2B2B', accent: '#12806F' }, // data-theme="light"
+  dark: { base: '#FFFFFF', accent: '#FF6A3D' }, // data-theme="dark"
+  light: { base: '#2B2B2B', accent: '#F4511E' }, // data-theme="light"
 } as const
 
 function Marca({ base, accent, crop }: { base: string; accent: string; crop: 'icon' | 'full' }) {

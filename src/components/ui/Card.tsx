@@ -1,7 +1,21 @@
 import type { HTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
-/** Cartão: superfície dark2 com contorno interno e brilho de destaque suave (.card-premium). */
-export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('card-premium bg-dark2 p-5 md:p-6', className)} {...props} />
+/**
+ * Cartão: superfície branca (dark2) muito arredondada, com sombra suave.
+ * `destaque`: o cartão principal de um painel, em laranja com texto branco.
+ */
+export function Card({ className, destaque, ...props }: HTMLAttributes<HTMLDivElement> & { destaque?: boolean }) {
+  return (
+    <div
+      className={cn(
+        'rounded-[var(--radius-card)] p-5 md:p-6',
+        destaque
+          ? 'bg-accent text-on-accent [--white:#fff] [--text-mid:rgba(255,255,255,0.8)] [--text-dim:rgba(255,255,255,0.7)] [--line:rgba(255,255,255,0.2)]'
+          : 'card-premium bg-dark2',
+        className,
+      )}
+      {...props}
+    />
+  )
 }

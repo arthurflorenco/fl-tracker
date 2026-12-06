@@ -4,40 +4,51 @@ Tokens em `src/app/globals.css`. Não inventar cores novas: usar os tokens.
 
 ## Cores (tokens)
 
-| Token | Escuro (padrão) | Claro | Uso |
-|---|---|---|---|
-| `accent` | #3CC2B0 | #12806F | ação principal, sobretítulos, destaques |
-| `accent-dk` | #2A9A8B | #0E6A5C | hover |
-| `dark` | #1C1C1E | #DEDEDE | fundo |
-| `dark2` | #252527 | #D2D2D2 | cartões |
-| `dark3` | #2C2C2E | #C6C6C6 | campos, linhas ativas |
-| `white` | #FFFFFF | #111111 | texto |
-| `text-mid` / `text-dim` | branco 65% / 40% | preto 62% / 38% | texto secundário |
-| `cream` | #F5F0E3 | = | segunda série dos gráficos (escuro) |
-| `ok` / `danger` | estados | | concluído · atraso/erro (usar pouco) |
+Estilo: fundo cinza quente, cartões brancos muito arredondados com sombra suave, números grandes e finos,
+pílulas (a ativa em "tinta" preta) e **uma** cor viva — laranja — só no essencial (botão principal,
+relógio, o cartão principal de cada painel). Claro por defeito.
 
-O destaque é mais escuro no tema claro para manter o contraste do texto. Classes Tailwind: `bg-dark2`, `text-accent`, `text-text-mid`, `border-line`… Em botões com fundo `accent` usar `text-[#fff]` (o token `white` inverte no modo claro).
+Os nomes vêm da versão escura original: `dark` = fundo, `dark2` = cartão, `dark3` = campo, `white` = texto.
+
+| Token                       | Claro (padrão)    | Escuro            | Uso                                                 |
+| --------------------------- | ----------------- | ----------------- | --------------------------------------------------- |
+| `accent`                    | #F4511E           | #FF6A3D           | botão principal, relógio, cartão em destaque, links |
+| `accent-dk`                 | #D8400F           | #F4511E           | hover                                               |
+| `ink` / `on-ink`            | #151515 / branco  | #F5F5F5 / #111    | pílula ativa (dia, separador, menu)                 |
+| `on-accent`                 | branco            | branco            | texto sobre laranja (em vez de `text-[#fff]`)       |
+| `dark`                      | #ECEAE6           | #111111           | fundo da página                                     |
+| `dark2`                     | #FFFFFF           | #1C1C1E           | cartões                                             |
+| `dark3`                     | #F4F2EE           | #26262A           | campos, fichas, cartões secundários                 |
+| `white`                     | #151515           | #F5F5F5           | texto                                               |
+| `text-mid` / `text-dim`     | 64% / 42%         | 66% / 42%         | texto secundário                                    |
+| `ok` / `danger`             | #2F8F4E / #D92D20 | #5FC27E / #FF5A4F | estados (usar pouco)                                |
+| `--sombra` (`shadow-suave`) |                   |                   | sombra dos cartões                                  |
+
+Raios: `--radius-card` 28px (cartões), `--radius-ctl` 16px (campos); botões, fichas e etiquetas em pílula
+(`rounded-full`).
 
 ## Tipografia
 
-Poppins local (`src/app/fonts.ts`, licença OFL). Títulos: maiúsculas, bold, `tracking-[-1.5px]`, `leading-[0.95]`. Sobretítulos/rótulos: 11–12px, semibold, maiúsculas, `tracking-[1.5px]`. Corpo: peso 200–300.
+Geist (pacote `geist`, servida pela app): `src/app/fonts.ts`. Títulos em frase normal (sem maiúsculas),
+`font-medium`, `tracking-[-1px]`. Números grandes `font-light` + `tabular-nums`. Etiquetas: 11px, medium,
+maiúsculas, `tracking-[1.2px]`, `text-text-dim`. O relógio do registo usa a Geist Pixel (`.numero-pixel`).
 
 ## Componentes (`src/components/ui`)
 
-`Button`/`buttonClass` (retangular, maiúsculas; tamanho `lg` para o modo tablet), `Card` (`.card-premium`: contorno interno 8% + brilho de destaque), `Badge` (tons `neutro | destaque | ok | perigo | apagado`), `Field`/`Input`/`Select`/`Textarea`, `ProgressBar`, `PageHeader`, `Tabs`, `EmptyState` (logótipo em marca de água), `Logo` (caixilho com "FL"; troca de cor com o tema), `ThemeSwitch`.
+`Button`/`buttonClass` (pílula; variantes `primary | secondary | ghost | danger | ink`; tamanho `lg` para o modo tablet), `Card` (arredondado com sombra; `destaque` = cartão laranja), `Badge` (tons `neutro | destaque | ok | perigo | apagado`), `Field`/`Input`/`Select`/`Textarea`, `ProgressBar`, `PageHeader`, `Tabs`, `EmptyState` (logótipo em marca de água), `Logo` (caixilho com "FL"; troca de cor com o tema), `ThemeSwitch`.
 
 O logótipo é feito só de retângulos numa grelha 100×100. `scripts/gerar-icone.py` gera `src/app/icon.svg` e `src/app/apple-icon.png` a partir das mesmas formas.
 
 ## Gráficos (`src/components/graficos/Graficos.tsx`)
 
-shadcn/ui chart (Recharts) em `src/components/ui/shadcn/chart.tsx` — instalado com `components.json` (alias `ui` → `@/components/ui/shadcn`, para não colidir com os nossos `Card`/`Button`). **Não correr `shadcn init`** (reescreve o `globals.css`); para outro componente, `npx shadcn@latest add <nome>` e adaptar ao estilo (cantos retos).
+shadcn/ui chart (Recharts) em `src/components/ui/shadcn/chart.tsx` — instalado com `components.json` (alias `ui` → `@/components/ui/shadcn`, para não colidir com os nossos `Card`/`Button`). **Não correr `shadcn init`** (reescreve o `globals.css`); para outro componente, `npx shadcn@latest add <nome>` e adaptar ao estilo (cantos arredondados).
+
 - Usar os wrappers `GraficoArea`, `GraficoBarras` (agrupado, empilhado, horizontal, `sinal` = negativos a vermelho) e `GraficoDonut`, com `formato` `euro | horas | pct | numero`.
-- Cores das séries (`CORES`): `accent`, `--serie-2` (creme no escuro, quase preto no claro), `text-mid`, `accent-dk`, `ok`; `danger` só para negativos/limites. As variáveis shadcn (`--color-border`, `--color-muted-foreground`…) estão mapeadas para os tokens em `@theme`.
+- Cores das séries (`CORES`): `accent`, `--serie-2` (cinza-escuro no claro, creme no escuro); barras com cantos arredondados, grelha tracejada, `text-mid`, `accent-dk`, `ok`; `danger` só para negativos/limites. As variáveis shadcn (`--color-border`, `--color-muted-foreground`…) estão mapeadas para os tokens em `@theme`.
 - Cartões: `CartaoGrafico` e `Kpi` em `src/components/financeiro/Kpi.tsx`.
 
 ## Outros
 
-- Grão de fundo animado (opacidade 0.032).
-- Escuro por defeito; escolha guardada em `localStorage['fl-theme']`.
-- Mobile-first: barra inferior em telemóvel/tablet vertical, lateral a partir de `lg`. Alvos de toque grandes no modo registo (luvas).
+- Claro por defeito; escolha guardada em `localStorage['fl-theme']`.
+- Mobile-first: barra inferior flutuante em pílula no telemóvel/tablet vertical; lateral flutuante a partir de `lg`. Alvos de toque grandes no modo registo (luvas).
 - Etiquetas QR sempre preto sobre branco para impressão.

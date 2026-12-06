@@ -22,11 +22,11 @@ export function TrabalhoEmCurso({
   return (
     <Link
       href={`/admin/obras/${registo.obraId}/registar`}
-      className="no-print flex items-center justify-between gap-4 bg-accent px-5 py-3 text-[#fff] md:px-8"
+      className="no-print mx-3 mt-3 flex items-center justify-between gap-4 rounded-full bg-accent px-5 py-3 text-on-accent md:mx-8"
     >
       <span className="flex min-w-0 items-center gap-3">
-        <span className="h-2 w-2 shrink-0 rounded-full bg-[#fff] [animation:hs-pulse_1.6s_ease-in-out_infinite]" />
-        <span className="truncate text-[12px] font-semibold uppercase tracking-[1.5px]">
+        <span className="h-2 w-2 shrink-0 rounded-full bg-on-accent [animation:hs-pulse_1.6s_ease-in-out_infinite]" />
+        <span className="truncate text-[13px] font-medium">
           {t.comum.obraCodigo(registo.obraCodigo)} · {registo.etapa}
           {registo.atividade ? ` · ${registo.atividade}` : ''}
           {registo.elemento ? ` · ${registo.elemento}` : ''}

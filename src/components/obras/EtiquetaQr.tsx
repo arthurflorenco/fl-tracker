@@ -20,7 +20,7 @@ export function EtiquetaQr({
     >
       <div className="flex items-center justify-between gap-4">
         <Logo crop="full" theme="light" className="h-10 w-auto" />
-        <span className="text-[10px] font-semibold uppercase tracking-[1.5px] text-[#646464]">FL Tracker</span>
+        <span className="text-[10px] font-medium uppercase tracking-[1.2px] text-[#646464]">FL Tracker</span>
       </div>
       <div className="mx-auto w-full max-w-[280px]" dangerouslySetInnerHTML={{ __html: svg }} />
       <div>

@@ -60,13 +60,13 @@ export function SideNav({ itens, rotulo }: { itens: Item[]; rotulo: string }) {
             data-guia={`nav-${i.icone}`}
             aria-current={on ? 'page' : undefined}
             className={cn(
-              'group flex items-center gap-3 px-3 py-3 text-[12px] font-semibold uppercase tracking-[1.5px] transition-colors',
-              on ? 'bg-dark3 text-accent' : 'text-text-mid hover:text-white',
+              'group flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[14px] font-normal transition-colors',
+              on ? 'bg-dark2 text-white shadow-suave' : 'text-text-mid hover:bg-dark2/60 hover:text-white',
             )}
           >
             <Icone size={18} strokeWidth={1.5} />
             <span className="flex-1">{i.label}</span>
-            {!!i.contador && <span className="bg-accent px-1.5 text-[10px] text-[#fff]">{i.contador}</span>}
+            {!!i.contador && <span className="rounded-full bg-ink px-1.5 text-[10px] text-on-ink">{i.contador}</span>}
           </Link>
         )
       })}
@@ -84,9 +84,9 @@ export function BottomNav({ itens, rotulo, mais }: { itens: Item[]; rotulo: stri
   return (
     <>
       {aberto && resto.length > 0 && (
-        <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setAberto(false)}>
+        <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setAberto(false)}>
           <div
-            className="absolute inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] bg-dark2 p-4 card-premium"
+            className="absolute inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] rounded-[var(--radius-card)] bg-dark2 p-3 card-premium"
             onClick={(e) => e.stopPropagation()}
           >
             <SideNavLista itens={resto} pathname={pathname} onNavigate={() => setAberto(false)} />
@@ -95,7 +95,7 @@ export function BottomNav({ itens, rotulo, mais }: { itens: Item[]; rotulo: stri
       )}
       <nav
         aria-label={rotulo}
-        className="no-print fixed inset-x-0 bottom-0 z-50 grid border-t border-line bg-dark pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="no-print fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 grid gap-1 rounded-full bg-dark2/90 p-1.5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-xl lg:hidden"
         style={{ gridTemplateColumns: `repeat(${principais.length + (resto.length ? 1 : 0)}, minmax(0, 1fr))` }}
       >
         {principais.map((i) => {
@@ -108,11 +108,11 @@ export function BottomNav({ itens, rotulo, mais }: { itens: Item[]; rotulo: stri
               data-guia={`nav-${i.icone}`}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'flex h-16 flex-col items-center justify-center gap-1 text-[10px] font-semibold uppercase tracking-[1px]',
-                on ? 'text-accent' : 'text-text-mid',
+                'flex h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium',
+                on ? 'bg-ink text-on-ink' : 'text-text-mid',
               )}
             >
-              <Icone size={20} strokeWidth={1.5} />
+              <Icone size={19} strokeWidth={1.5} />
               {i.label}
             </Link>
           )
@@ -123,13 +123,13 @@ export function BottomNav({ itens, rotulo, mais }: { itens: Item[]; rotulo: stri
             onClick={() => setAberto((v) => !v)}
             aria-expanded={aberto}
             className={cn(
-              'relative flex h-16 flex-col items-center justify-center gap-1 text-[10px] font-semibold uppercase tracking-[1px]',
-              aberto ? 'text-accent' : 'text-text-mid',
+              'relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium',
+              aberto ? 'bg-ink text-on-ink' : 'text-text-mid',
             )}
           >
             {aberto ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
             {mais}
-            {resto.some((i) => i.contador) && <span className="absolute right-[30%] top-3 h-2 w-2 rounded-full bg-accent" />}
+            {resto.some((i) => i.contador) && <span className="absolute right-[30%] top-2.5 h-2 w-2 rounded-full bg-accent" />}
           </button>
         )}
       </nav>
@@ -150,13 +150,13 @@ function SideNavLista({ itens, pathname, onNavigate }: { itens: Item[]; pathname
             data-guia={`nav-${i.icone}`}
             onClick={onNavigate}
             className={cn(
-              'flex items-center gap-3 px-3 py-4 text-[12px] font-semibold uppercase tracking-[1.5px]',
-              on ? 'bg-dark3 text-accent' : 'text-text-mid',
+              'flex items-center gap-3 rounded-2xl px-3.5 py-3.5 text-[14px]',
+              on ? 'bg-ink text-on-ink' : 'text-text-mid hover:bg-dark3',
             )}
           >
             <Icone size={18} strokeWidth={1.5} />
             {i.label}
-            {!!i.contador && <span className="bg-accent px-1.5 text-[10px] text-[#fff]">{i.contador}</span>}
+            {!!i.contador && <span className="rounded-full bg-ink px-1.5 text-[10px] text-on-ink">{i.contador}</span>}
           </Link>
         )
       })}

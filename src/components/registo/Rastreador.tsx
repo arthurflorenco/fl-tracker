@@ -125,10 +125,10 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
       <button
         type="button"
         onClick={() => setAEscolher(true)}
-        className="flex w-full items-center justify-between gap-4 rounded-2xl bg-dark2 px-5 py-4 text-left shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--accent)]"
+        className="flex w-full items-center justify-between gap-4 rounded-[var(--radius-card)] bg-dark2 px-5 py-4 text-left shadow-suave hover:shadow-[inset_0_0_0_2px_var(--accent)]"
       >
         <span className="min-w-0">
-          <span className="block text-[11px] font-semibold uppercase tracking-[1.5px] text-text-dim">{t.rastreador.obraDoDia}</span>
+          <span className="block text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{t.rastreador.obraDoDia}</span>
           <span className="block truncate text-[18px] font-bold leading-tight">
             <span className="text-accent">{obra.codigo}</span> · {obra.titulo}
           </span>
@@ -149,7 +149,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
             }}
             className={cn(
               'shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold uppercase tracking-[1px] transition-colors',
-              d === dia ? 'bg-white text-dark' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
+              d === dia ? 'bg-ink text-on-ink' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
             )}
           >
             {rotuloDia(d, i)}
@@ -168,11 +168,11 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
           <span className="text-[12px] text-text-mid">
             {dia === hoje && !fimManual ? t.rastreador.aTrabalharDesde(inicio) : `${inicio}–${fim}`}
           </span>
-          <span className="text-[64px] font-bold leading-none tracking-[-2px] tabular-nums">{relogioTexto(duracao)}</span>
+          <span className="numero-pixel text-[64px] leading-none tabular-nums">{relogioTexto(duracao)}</span>
           <span className="mt-1 text-[12px] text-text-dim">{t.rastreador.totalDia(f.duracao(totalDia))}</span>
         </Relogio>
 
-        <div className="flex flex-col divide-y divide-line rounded-2xl bg-dark2 px-4 shadow-[inset_0_0_0_1px_var(--line)] [&>div]:py-3">
+        <div className="flex flex-col divide-y divide-line rounded-[var(--radius-card)] bg-dark2 px-4 shadow-suave [&>div]:py-3">
           <HoraQuartos
             name="inicio"
             label={t.rastreador.inicio}
@@ -194,7 +194,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
         </div>
 
         <div>
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid">{t.rastreador.tarefa}</p>
+          <p className="mb-3 text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid">{t.rastreador.tarefa}</p>
           <div className="flex flex-wrap gap-2">
             {tarefas.map((x) => (
               <button
@@ -204,7 +204,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
                 onClick={() => setTarefaId(x.id)}
                 className={cn(
                   'min-h-11 rounded-full px-4 text-[14px] transition-colors',
-                  x.id === tarefaId ? 'bg-accent text-[#fff]' : 'shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
+                  x.id === tarefaId ? 'bg-ink text-on-ink' : 'bg-dark2 shadow-suave hover:text-accent',
                 )}
               >
                 {x.nome}
@@ -215,7 +215,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
         </div>
 
         <details className="group">
-          <summary className="cursor-pointer text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent">
+          <summary className="cursor-pointer text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent">
             {t.rastreador.maisDetalhes}
           </summary>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -232,7 +232,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
         </details>
 
         {/* Sempre à mão: fica colado ao fundo do ecrã (acima da barra de navegação no telemóvel). */}
-        <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 lg:bottom-4">
+        <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 lg:bottom-4">
           <SubmitButton
             size="lg"
             disabled={!tarefa || duracao <= 0}
@@ -245,18 +245,20 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
 
       <div>
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+          <h2 className="text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">
             {dia === hoje ? t.registo.hoje : f.diaSemana(`${dia}T12:00:00Z`)}
           </h2>
           <span className="text-[14px] font-bold">{f.duracao(totalDia)}</span>
         </div>
         <div className="flex flex-col gap-2">
-          {doDia.length === 0 && <p className="rounded-2xl bg-dark2 p-5 text-[14px] text-text-dim">{t.rastreador.semRegistosDia}</p>}
+          {doDia.length === 0 && (
+            <p className="rounded-2xl bg-dark2 p-5 text-[14px] text-text-dim shadow-suave">{t.rastreador.semRegistosDia}</p>
+          )}
           {doDia.map((r) => (
             <Link
               key={r.id}
               href={`/admin/tempos/${r.id}`}
-              className="flex items-center justify-between gap-4 rounded-2xl bg-dark2 px-5 py-4 hover:bg-dark3"
+              className="flex items-center justify-between gap-4 rounded-2xl bg-dark2 px-5 py-4 shadow-suave hover:bg-dark3"
             >
               <span className="min-w-0">
                 <span className="block truncate text-[15px]">
@@ -307,7 +309,7 @@ function EscolherObra({
           <button
             type="button"
             onClick={onCancelar}
-            className="text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent"
+            className="text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent"
           >
             {t.rastreador.cancelar}
           </button>
@@ -332,8 +334,8 @@ function EscolherObra({
               type="button"
               onClick={() => onEscolher(o.id)}
               className={cn(
-                'flex w-full min-h-14 items-center gap-3 px-4 py-3 text-left shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
-                o.id === atual && 'shadow-[inset_0_0_0_1px_var(--accent)]',
+                'flex w-full min-h-14 items-center gap-3 rounded-2xl bg-dark3 px-4 py-3 text-left hover:text-accent',
+                o.id === atual && 'shadow-[inset_0_0_0_2px_var(--accent)]',
               )}
             >
               <span className="shrink-0 text-[12px] font-semibold tracking-[1px] text-accent">{o.codigo}</span>

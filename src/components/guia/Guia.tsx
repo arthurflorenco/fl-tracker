@@ -110,7 +110,7 @@ export function Guia({ perfilId }: { perfilId: string | null }) {
     )
   }
 
-  const pill = 'card-premium flex items-center gap-2 bg-dark2 px-4 py-3 text-[11px] font-semibold uppercase tracking-[1.5px]'
+  const pill = 'card-premium flex items-center gap-2 bg-dark2 px-4 py-3 text-[11px] font-medium uppercase tracking-[1.2px]'
   return (
     <div className="no-print fixed bottom-[calc(80px+env(safe-area-inset-bottom))] right-4 z-[90] flex flex-col items-end gap-2 lg:bottom-6 lg:right-6">
       {estado.ativo ? (

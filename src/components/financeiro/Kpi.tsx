@@ -7,13 +7,26 @@ import type { EstadoFinanceiro } from '@/modules/financeiro/calculos'
 import { getI18n } from '@/i18n/server'
 
 /** Indicador grande do painel (número em destaque). */
-export function Kpi({ label, valor, detalhe, tom }: { label: string; valor: string; detalhe?: ReactNode; tom?: 'perigo' | 'ok' }) {
+export function Kpi({
+  label,
+  valor,
+  detalhe,
+  tom,
+  destaque,
+}: {
+  label: string
+  valor: string
+  detalhe?: ReactNode
+  tom?: 'perigo' | 'ok'
+  /** Cartão laranja: o número principal do painel. */
+  destaque?: boolean
+}) {
   return (
-    <Card className="flex flex-col gap-2">
-      <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-text-dim">{label}</p>
+    <Card destaque={destaque} className="flex flex-col gap-2">
+      <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{label}</p>
       <p
         className={cn(
-          'text-[26px] font-bold leading-none tracking-[-1px] tabular-nums md:text-[30px]',
+          'text-[34px] font-light leading-none tracking-[-1.5px] tabular-nums md:text-[40px]',
           tom === 'perigo' && 'text-danger',
           tom === 'ok' && 'text-ok',
         )}
@@ -43,7 +56,7 @@ export function CartaoGrafico({
     <Card className={cn('flex min-w-0 flex-col gap-4', className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-[12px] font-semibold uppercase tracking-[1.5px]">{titulo}</h3>
+          <h3 className="text-[15px] font-medium tracking-[-0.2px]">{titulo}</h3>
           {subtitulo && <p className="mt-1 text-[12px] text-text-dim">{subtitulo}</p>}
         </div>
         {acoes}
@@ -69,7 +82,7 @@ export async function BadgeFinanceiro({ estado }: { estado: EstadoFinanceiro }) 
 export async function Segmentos({ opcoes, atual }: { opcoes: { id: string; label: string; href: string }[]; atual: string }) {
   const { t } = await getI18n()
   return (
-    <nav className="flex w-full overflow-x-auto shadow-[inset_0_0_0_1px_var(--line)] sm:w-auto" aria-label={t.financeiro.periodo}>
+    <nav className="flex w-full gap-1 overflow-x-auto rounded-full bg-dark2 p-1 shadow-suave sm:w-auto" aria-label={t.financeiro.periodo}>
       {opcoes.map((o) => (
         <Link
           key={o.id}
@@ -77,8 +90,8 @@ export async function Segmentos({ opcoes, atual }: { opcoes: { id: string; label
           scroll={false}
           aria-current={o.id === atual ? 'page' : undefined}
           className={cn(
-            'flex-1 whitespace-nowrap px-4 py-2.5 text-center text-[11px] font-semibold uppercase tracking-[1.5px] transition-colors sm:flex-none',
-            o.id === atual ? 'bg-accent text-[#fff]' : 'text-text-mid hover:text-white',
+            'flex-1 whitespace-nowrap rounded-full px-4 py-2 text-center text-[13px] font-medium transition-colors sm:flex-none',
+            o.id === atual ? 'bg-ink text-on-ink' : 'text-text-mid hover:text-white',
           )}
         >
           {o.label}
