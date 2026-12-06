@@ -9,13 +9,13 @@ Plataforma web multi-empresa (PWA, pensada para tablets e telemóveis) para empr
 **Entra:** multi-empresa (cada empresa só vê os seus dados), login individual, utilizadores/equipas/papéis, projetos em orçamento, conversão em obra, obra completa, vários responsáveis por obra, elementos, etapas configuráveis, QR Code da obra (QR de elemento opcional), registo individual de tempo, notas classificadas, fotografias, histórico, pedidos de correção, painel básico, PWA instalável, **dashboard de gestão só para a administração** (custo/hora com histórico, custos diretos simples, valor contratado, margem real e projetada, previsto vs. real, comparação de obras e funcionários), **fichas de pessoa e de equipa** com histórico de obras (`/admin/utilizadores/[id]`, `/admin/equipas/[id]`), **exportar CSV** (obras, registos de uma obra, utilizadores, registos de uma pessoa — só administração; `src/lib/csv.ts` + `modules/financeiro/exportar.ts`).
 
 **NÃO entra (não criar rotas, menus nem ecrãs):** portal do cliente, pós-venda, modo offline/sincronização, assistente de IA (texto/voz), integração com software de orçamentação, compras/materiais (os custos diretos manuais não são compras), relatórios PDF/automáticos (CSV já existe).
-Estas fases estão *preparadas* no modelo (ver "Preparado para o futuro"), mas não expostas.
+Estas fases estão _preparadas_ no modelo (ver "Preparado para o futuro"), mas não expostas.
 
 ## Regras
 
 - Interface **bilingue: inglês (padrão) e português de Portugal**. Os textos da interface vivem em `src/i18n/` (dicionários `en.ts` e `pt.ts`); nunca escrever texto visível diretamente num componente. O código, os comentários e os termos do domínio continuam em português (obra, elemento, etapa, atividade, orçamento, registo de tempo).
 - Usar os tokens de `src/app/globals.css` (destaque `accent`) e os componentes de `src/components/ui`. Não inventar cores. Ver `docs/design.md`.
-- Escuro por defeito; claro opcional (`data-theme` no `<html>`).
+- Claro por defeito; escuro opcional (`data-theme` no `<html>`). Cartões arredondados, pílulas, destaque laranja.
 - **Multi-empresa:** toda a linha tem `empresaId`. Toda a consulta de listas recebe `empresaId`; toda a ação que recebe um id verifica `mesmaEmpresa()`/`podeVerObra()`. No SQL: RLS restritiva `empresa_id = minha_empresa()` e chaves estrangeiras compostas (`0005_empresas.sql`).
 - Cada pessoa tem login próprio. Nunca contas partilhadas. Sessão de demonstração: cookie assinado (HMAC, `src/lib/assinatura.ts`, `SESSION_SECRET`).
 - Ninguém apaga definitivamente. A administração arquiva (`arquivado_em`).
@@ -50,6 +50,7 @@ supabase/migrations/      esquema Postgres + RLS + triggers de histórico
 ```
 
 Convenções:
+
 - **Toda a escrita passa por `modules/*/actions.ts`.** É o ponto único que o futuro assistente de IA vai chamar (nunca a base de dados diretamente).
 - Ações devolvem `Resultado` (`src/lib/acao.ts`) e usam-se com `<ActionForm>`; os erros por campo chegam aos `<Field>` por contexto.
 - Registos criados no dispositivo levam `clientId` (UUID) — idempotência para o modo offline.

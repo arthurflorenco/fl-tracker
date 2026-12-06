@@ -8,14 +8,39 @@ import type { Papel, Perfil } from '@/modules/utilizadores/schema'
 /** Janela em que um funcionário ainda pode alterar o próprio registo. */
 export const JANELA_EDICAO_MS = 24 * 60 * 60 * 1000
 
-export type Area = 'painel' | 'projetos' | 'obras' | 'registar' | 'analise' | 'equipas' | 'utilizadores' | 'definicoes' | 'historico'
+export type Area =
+  | 'painel'
+  | 'projetos'
+  | 'obras'
+  | 'registar'
+  | 'presenca'
+  | 'analise'
+  | 'dashboard'
+  | 'semana'
+  | 'equipas'
+  | 'utilizadores'
+  | 'definicoes'
+  | 'historico'
 
 const AREAS: Record<Papel, Area[]> = {
-  admin: ['painel', 'projetos', 'obras', 'registar', 'analise', 'equipas', 'utilizadores', 'definicoes', 'historico'],
-  orcamentacao: ['painel', 'projetos', 'obras', 'registar'],
-  compras: ['painel', 'obras', 'registar'],
-  fabricacao: ['painel', 'obras', 'registar'],
-  montagem: ['painel', 'obras', 'registar'],
+  admin: [
+    'painel',
+    'projetos',
+    'obras',
+    'registar',
+    'presenca',
+    'analise',
+    'dashboard',
+    'semana',
+    'equipas',
+    'utilizadores',
+    'definicoes',
+    'historico',
+  ],
+  orcamentacao: ['painel', 'projetos', 'obras', 'registar', 'presenca'],
+  compras: ['painel', 'obras', 'registar', 'presenca'],
+  fabricacao: ['painel', 'obras', 'registar', 'presenca'],
+  montagem: ['painel', 'obras', 'registar', 'presenca'],
   // Fase 2 — sem acesso à área interna.
   pos_venda: [],
   cliente: [],

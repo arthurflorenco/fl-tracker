@@ -4,7 +4,7 @@ import { getI18n } from '@/i18n/server'
 export async function FaixaDemo() {
   const { t } = await getI18n()
   return (
-    <div className="no-print border-b border-line bg-dark px-5 py-2 text-center text-[11px] font-semibold uppercase tracking-[1.5px] text-text-dim">
+    <div className="no-print border-b border-line bg-dark2 px-5 py-2 text-center text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">
       <span className="text-accent">{t.demo.faixa}</span> · {t.demo.faixaTexto}
     </div>
   )

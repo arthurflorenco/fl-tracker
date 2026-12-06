@@ -5,6 +5,8 @@
  */
 import type { Db } from './store'
 import { chaveDia } from '@/lib/format'
+import { MODULOS } from '@/modules/empresas/schema'
+import { minutosPresentes } from '@/modules/presencas/schema'
 
 /** PRNG determinístico: os dados fictícios são sempre iguais. */
 function prng(seed: number) {
@@ -159,7 +161,14 @@ export function criarSeed(agora: Date): Db {
   const tabelas = EMPRESAS.map((e) => daEmpresa(dadosEmpresa(agora, e.variante), e.id, e.prefixo))
   const juntar = <K extends Exclude<keyof Db, 'empresas'>>(k: K) => tabelas.flatMap((t) => t[k] as unknown[]) as Db[K]
   return {
-    empresas: EMPRESAS.map(({ id, nome }) => ({ id, nome, criadoEm: new Date(agora.getTime() - 400 * 24 * 3600e3).toISOString() })),
+    empresas: EMPRESAS.map(({ id, nome }) => ({
+      id,
+      nome,
+      // A demonstração mostra tudo; uma empresa real pode começar só com o rastreador (MODULOS_RASTREADOR).
+      modulos: [...MODULOS],
+      logoUrl: null,
+      criadoEm: new Date(agora.getTime() - 400 * 24 * 3600e3).toISOString(),
+    })),
     equipas: juntar('equipas'),
     perfis: juntar('perfis'),
     clientes: juntar('clientes'),
@@ -177,6 +186,7 @@ export function criarSeed(agora: Date): Db {
     historico: juntar('historico'),
     custosHora: juntar('custosHora'),
     custosDiretos: juntar('custosDiretos'),
+    presencas: juntar('presencas'),
   }
 }
 
@@ -608,6 +618,8 @@ function dadosEmpresa(agora: Date, v: Variante): Linhas {
       fim,
       duracaoMin,
       nota: null,
+      km: null,
+      vao: null,
       origem: 'manual' as const,
       estadoSync: 'sincronizado' as const,
       criadoEm: inicio,
@@ -802,5 +814,33 @@ function dadosEmpresa(agora: Date, v: Variante): Linhas {
     historico: [],
     custosHora,
     custosDiretos,
+    presencas: presencasFicticias(registosTempo),
   }
+}
+
+/**
+ * Presença fictícia: quem tem horas num dia útil esteve presente 08:00–12:30 e 13:30–17:30 (8,5 h),
+ * exceto às sextas, em que saiu às 17:00 — dá diferenças "presente vs. lançado" realistas.
+ */
+function presencasFicticias(registos: Linhas['registosTempo']): Linhas['presencas'] {
+  const vistos = new Map<string, Linhas['presencas'][number]>()
+  for (const r of registos) {
+    if (!r.fim) continue
+    const dia = chaveDia(r.inicio)
+    const k = `${r.perfilId}|${dia}`
+    if (vistos.has(k)) continue
+    const sexta = new Date(`${dia}T12:00:00Z`).getUTCDay() === 5
+    const horas = { entradaManha: '08:00', saidaManha: '12:30', entradaTarde: '13:30', saidaTarde: sexta ? '17:00' : '17:30' }
+    vistos.set(k, {
+      id: `pres-${vistos.size + 1}`,
+      perfilId: r.perfilId,
+      dia,
+      ...horas,
+      minutos: minutosPresentes(horas),
+      origem: 'manual',
+      criadoEm: r.fim,
+      alteradoEm: r.fim,
+    })
+  }
+  return [...vistos.values()]
 }

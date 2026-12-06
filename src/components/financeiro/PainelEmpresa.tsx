@@ -19,7 +19,7 @@ export async function PainelEmpresa({ empresaId, periodo }: { empresaId: string;
   return (
     <>
       <section data-guia="painel-empresa" className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-5">
-        <Kpi label={tf.valorObras} valor={f.euro(k.valorObras)} detalhe={tf.emCursoConcluidas(k.nAtivas, k.nConcluidas)} />
+        <Kpi destaque label={tf.valorObras} valor={f.euro(k.valorObras)} detalhe={tf.emCursoConcluidas(k.nAtivas, k.nConcluidas)} />
         <Kpi
           label={tf.margemReal}
           valor={f.pct(k.margemConcluidasPct)}
@@ -100,7 +100,7 @@ export async function PainelEmpresa({ empresaId, periodo }: { empresaId: string;
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.2fr_1fr]">
         <section>
           <SectionTitle>{tf.obrasAAcompanhar}</SectionTitle>
-          <Card className="divide-y divide-line p-0 md:p-0">
+          <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
             {alertas.length === 0 && <p className="p-5 text-[14px] text-text-dim">{tf.todasDentro}</p>}
             {alertas.map((o) => {
               const etapa = o.porEtapa.find((e) => e.risco || (e.excedida && e.estado !== 'concluida'))
@@ -131,14 +131,14 @@ export async function PainelEmpresa({ empresaId, periodo }: { empresaId: string;
         <section>
           <SectionTitle
             acoes={
-              <Link href="/admin/analise?tab=funcionarios" className="text-[11px] font-semibold uppercase tracking-[1.5px] text-accent">
+              <Link href="/admin/analise?tab=funcionarios" className="text-[11px] font-medium uppercase tracking-[1.2px] text-accent">
                 {tf.verEquipa}
               </Link>
             }
           >
             {tf.horasPorPessoa}
           </SectionTitle>
-          <Card className="divide-y divide-line p-0 md:p-0">
+          <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
             {r.pessoas.length === 0 && <p className="p-5 text-[14px] text-text-dim">{tf.semHorasPeriodo}</p>}
             {r.pessoas.slice(0, 6).map((p) => (
               <div key={p.perfilId} className="flex items-center justify-between gap-4 px-4 py-3 md:px-5">

@@ -54,3 +54,24 @@ export interface ObraEquipa {
   obraId: string
   equipaId: string
 }
+
+const opcional = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((v) => v || null)
+
+/** Obra criada diretamente (sem passar por projeto/orçamento) — rastreador de tempo. */
+export const novaObraSchema = z.object({
+  titulo: z.string().trim().min(2, 'Indique o nome da obra.').max(120),
+  cliente: opcional(120),
+  morada: opcional(200),
+  codigo: opcional(30),
+})
+
+export const estadoObraSchema = z.object({
+  obraId: z.string().min(1),
+  estado: z.enum(ESTADOS_OBRA),
+})

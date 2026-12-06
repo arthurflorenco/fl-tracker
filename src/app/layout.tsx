@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
-import { poppins } from './fonts'
+import { fontePixel, fonteSans } from './fonts'
 import { cn } from '@/lib/utils'
 import { ThemeProvider } from '@/lib/theme'
 import { MODO_DEMO } from '@/lib/demo'
@@ -22,15 +22,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#1C1C1E',
+  themeColor: '#ECEAE6',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
 }
 
-// Anti-flash: aplica o tema antes de o React hidratar. Escuro por defeito
+// Anti-flash: aplica o tema antes de o React hidratar. Claro por defeito
 // (não segue o tema do sistema); escolha manual guardada em `fl-theme`.
-const themeScript = `(function(){try{var s=localStorage.getItem('fl-theme');document.documentElement.setAttribute('data-theme',s==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})()`
+const themeScript = `(function(){try{var s=localStorage.getItem('fl-theme');document.documentElement.setAttribute('data-theme',s==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})()`
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const sessao = MODO_DEMO ? await getSessao() : null
@@ -38,8 +38,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html
       lang={idioma === 'pt' ? 'pt-PT' : 'en-GB'}
-      data-theme="dark"
-      className={cn('font-sans', poppins.variable)}
+      data-theme="light"
+      className={cn('font-sans', fonteSans.variable, fontePixel.variable)}
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>

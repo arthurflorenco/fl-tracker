@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card'
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
 import { Tabs } from '@/components/ui/Tabs'
 import { buttonClass } from '@/components/ui/Button'
+import { exigirModulo } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
 import { cn } from '@/lib/utils'
 import { comparacaoFuncionarios, comparacaoPorEtapa, financeiroDasObras, porFuncionario } from '@/modules/financeiro/queries'
@@ -18,6 +19,7 @@ const lista = (v: string | string[] | undefined) => (Array.isArray(v) ? v : v ? 
 
 export default async function AnalisePage(props: PageProps<'/admin/analise'>) {
   const eu = await exigirArea('analise')
+  exigirModulo(eu, 'financeiro')
   const { t } = await getI18n()
   const ta = t.analise
   const sp = await props.searchParams
@@ -60,7 +62,7 @@ async function Obras({ empresaId, selecionadas }: { empresaId: string; seleciona
         <input type="hidden" name="tab" value="obras" />
         <Card data-guia="analise-obras" className="overflow-x-auto p-0 md:p-0">
           <table className="w-full min-w-[980px] text-left text-[13px]">
-            <thead className="text-[10px] font-semibold uppercase tracking-[1.5px] text-text-dim">
+            <thead className="text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
               <tr className="border-b border-line">
                 <th className="w-10 px-5 py-3" aria-label={ta.comparar} />
                 <th className="px-3 py-3 font-semibold">{ta.colObra}</th>
@@ -243,9 +245,9 @@ async function Funcionarios({ empresaId, periodo, selecionadas }: { empresaId: s
       <form action="/admin/analise" className="flex flex-col gap-4">
         <input type="hidden" name="tab" value="funcionarios" />
         <input type="hidden" name="periodo" value={periodo} />
-        <Card className="overflow-x-auto p-0 md:p-0">
+        <Card className="overflow-hidden overflow-x-auto p-0 md:p-0">
           <table className="w-full min-w-[800px] text-left text-[13px]">
-            <thead className="text-[10px] font-semibold uppercase tracking-[1.5px] text-text-dim">
+            <thead className="text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
               <tr className="border-b border-line">
                 <th className="w-10 px-5 py-3" aria-label={ta.comparar} />
                 <th className="px-3 py-3 font-semibold">{ta.colPessoa}</th>
@@ -332,9 +334,9 @@ async function ComparacaoPessoas({ comp, periodo }: { comp: ReturnType<typeof co
   return (
     <section className="flex flex-col gap-4">
       <SectionTitle>{ta.comparacaoPeriodo(t.rotulos.periodo[periodo])}</SectionTitle>
-      <Card className="overflow-x-auto p-0 md:p-0">
+      <Card className="overflow-hidden overflow-x-auto p-0 md:p-0">
         <table className="w-full min-w-[560px] text-left text-[13px]">
-          <thead className="text-[10px] font-semibold uppercase tracking-[1.5px] text-text-dim">
+          <thead className="text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
             <tr className="border-b border-line">
               <th className="px-5 py-3 font-semibold" />
               {comp.pessoas.map((p, i) => (

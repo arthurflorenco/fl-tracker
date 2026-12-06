@@ -17,10 +17,11 @@ import { tomEtapa } from '@/components/obras/estadoTom'
 import { NotaRapida } from '@/components/registo/NotaRapida'
 import { FotoRapida } from '@/components/registo/FotoRapida'
 import { exigirArea } from '@/lib/session'
+import { temModulo, type Modulo, destinoRegistoObra, usaQrObras } from '@/lib/modulos'
 import { eAdmin, podeEditarRegisto, podeGerirObra, podeVerFinanceiro } from '@/lib/permissions'
 import { ResumoObra } from '@/components/financeiro/ResumoObra'
 import { obraParaPerfil, responsaveisDaObra } from '@/modules/obras/queries'
-import { adicionarResponsavel, removerResponsavel } from '@/modules/obras/actions'
+import { adicionarResponsavel, alterarEstadoObra, removerResponsavel } from '@/modules/obras/actions'
 import { etapasDaObra } from '@/modules/etapas/queries'
 import { alterarEstadoEtapa } from '@/modules/etapas/actions'
 import { elementosDaObra } from '@/modules/elementos/queries'
@@ -48,10 +49,14 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
   const obra = obraParaPerfil(id, eu)
   if (!obra) notFound()
 
-  const financeiro = podeVerFinanceiro(eu)
-  const pedido = TABS.includes(sp.tab as Tab) ? (sp.tab as Tab) : null
+  const mod = (m: Modulo) => temModulo(eu, m)
+  const financeiro = podeVerFinanceiro(eu) && mod('financeiro')
+  // Separadores de módulos desligados para esta empresa não existem.
+  const tabLigado = (x: Tab) =>
+    (x !== 'elementos' || mod('elementos')) && (x !== 'notas' || mod('notas')) && (x !== 'fotografias' || mod('fotografias'))
+  const pedido = TABS.includes(sp.tab as Tab) && tabLigado(sp.tab as Tab) ? (sp.tab as Tab) : null
   // O separador financeiro só existe para a administração (e é o primeiro para ela).
-  const tab: Tab = pedido && (pedido !== 'resumo' || financeiro) ? pedido : financeiro ? 'resumo' : 'etapas'
+  const tab: Tab = pedido && (pedido !== 'resumo' || financeiro) ? pedido : financeiro ? 'resumo' : mod('elementos') ? 'etapas' : 'tempos'
   const etapas = etapasDaObra(obra.id)
   const elementos = elementosDaObra(obra.id)
   const registos = registosDaObra(obra.id)
@@ -84,10 +89,20 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
         }
         acoes={
           <>
-            <Link href={`${base}/registar`} data-guia="obra-registar" className={buttonClass()}>
+            <Link href={destinoRegistoObra(eu, obra.id)} data-guia="obra-registar" className={buttonClass()}>
               <Timer size={16} strokeWidth={1.5} /> {to.registar}
             </Link>
-            {gestor && (
+            {eAdmin(eu) && (
+              <SelectEstado
+                action={alterarEstadoObra}
+                campoId="obraId"
+                id={obra.id}
+                valor={obra.estado}
+                opcoes={t.rotulos.estadoObra}
+                label={to.estadoDaObra}
+              />
+            )}
+            {gestor && usaQrObras(eu) && (
               <Link href={`${base}/qr`} className={buttonClass({ variant: 'secondary' })}>
                 <QrCode size={16} strokeWidth={1.5} /> {to.qr}
               </Link>
@@ -108,7 +123,7 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
         <Info label={to.fimPrevisto} valor={f.data(obra.dataPrevistaFim)} destaque />
         <Info label={to.tempoRegistado} valor={f.duracao(registos.reduce((s, r) => s + (r.duracaoMin ?? 0), 0))} destaque />
         <div className="flex flex-col gap-3 border-t border-line pt-5 sm:col-span-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-dim">{to.responsaveis}</p>
+          <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{to.responsaveis}</p>
           <ul className="flex flex-wrap gap-2">
             {responsaveis.length === 0 && <li className="text-[13px] text-text-dim">{to.semResponsaveis}</li>}
             {responsaveis.map((r) => (
@@ -151,10 +166,10 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
         tabs={[
           ...(financeiro ? [{ id: 'resumo', label: to.tabs.resumo }] : []),
           { id: 'etapas', label: to.tabs.etapas },
-          { id: 'elementos', label: to.tabs.elementos, contador: elementos.length },
+          ...(mod('elementos') ? [{ id: 'elementos', label: to.tabs.elementos, contador: elementos.length }] : []),
           { id: 'tempos', label: to.tabs.tempos, contador: registos.length },
-          { id: 'notas', label: to.tabs.notas, contador: notas.length },
-          { id: 'fotografias', label: to.tabs.fotografias, contador: fotos.length },
+          ...(mod('notas') ? [{ id: 'notas', label: to.tabs.notas, contador: notas.length }] : []),
+          ...(mod('fotografias') ? [{ id: 'fotografias', label: to.tabs.fotografias, contador: fotos.length }] : []),
           { id: 'historico', label: to.tabs.historico },
         ]}
       />
@@ -162,7 +177,7 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
       {tab === 'resumo' && financeiro && <ResumoObra empresaId={eu.empresaId} obraId={obra.id} etapas={etapas} />}
 
       {tab === 'etapas' && (
-        <Card className="divide-y divide-line p-0 md:p-0">
+        <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
           {(() => {
             const minutos = minutosPorEtapa(obra.id)
             return etapas.map((e) => (
@@ -203,7 +218,7 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
             {elementos.length === 0 ? (
               <EmptyState titulo={to.semElementos} texto={to.semElementosTexto} />
             ) : (
-              <Card className="divide-y divide-line p-0 md:p-0">
+              <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
                 {elementos.map((el) => (
                   <div key={el.id} className="flex flex-wrap items-center justify-between gap-3 p-4 md:px-6">
                     <div className="flex min-w-0 items-center gap-4">
@@ -222,7 +237,7 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
                         <form action={alternarQrElemento.bind(null, el.id)}>
                           <button
                             type="submit"
-                            className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent"
+                            className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent"
                           >
                             {el.qrAtivo ? to.desativarQr : to.ativarQr}
                           </button>
@@ -286,12 +301,12 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
               </a>
             </div>
           )}
-          <Card className="overflow-x-auto p-0 md:p-0">
+          <Card className="overflow-hidden overflow-x-auto p-0 md:p-0">
             {registos.length === 0 ? (
               <p className="p-5 text-[14px] text-text-dim">{to.semTempo}</p>
             ) : (
               <table className="w-full min-w-[640px] text-left text-[13px]">
-                <thead className="text-[10px] font-semibold uppercase tracking-[1.5px] text-text-dim">
+                <thead className="text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
                   <tr className="border-b border-line">
                     <th className="px-5 py-3 font-semibold">{to.colPessoa}</th>
                     <th className="px-3 py-3 font-semibold">{to.colEtapa}</th>
@@ -320,7 +335,7 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
                         {r.fim && (r.perfilId === eu.id || eAdmin(eu)) && (
                           <Link
                             href={`/admin/tempos/${r.id}`}
-                            className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent"
+                            className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent"
                           >
                             {podeEditarRegisto(eu, r) ? to.corrigir : t.comum.ver}
                           </Link>
@@ -360,7 +375,7 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
                   </span>
                   {TIPOS_NOTA_ALERTA.includes(n.tipo) && (
                     <form action={marcarNotaResolvida.bind(null, n.id)}>
-                      <button type="submit" className="text-[11px] font-semibold uppercase tracking-[1.5px] text-accent">
+                      <button type="submit" className="text-[11px] font-medium uppercase tracking-[1.2px] text-accent">
                         {n.resolvida ? to.reabrir : to.marcarResolvida}
                       </button>
                     </form>

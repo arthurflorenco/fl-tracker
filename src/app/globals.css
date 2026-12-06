@@ -1,50 +1,80 @@
 @import "tailwindcss";
 
 /* Tokens de design do FL Tracker. Não inventar cores novas: usar estes tokens.
-   Escuro por defeito; claro com data-theme="light" no <html>. Ver docs/design.md. */
+   Vidro "à Apple": fundo de cor suave (manchas fixas em body::before) e superfícies translúcidas
+   com um fio de luz no contorno; blocos "tinta" sólidos para contraste; destaque laranja.
+   Claro por defeito; escuro com data-theme="dark" no <html>. Ver docs/design.md.
+   Os nomes vêm da versão escura original: --dark = fundo, --dark2 = cartão, --dark3 = campo,
+   --white = texto. */
 :root {
-  --accent:    #3CC2B0;
-  --accent-dk: #2A9A8B;
+  --accent:    #F4511E;
+  --accent-dk: #D8400F;
+  /* Superfície "tinta": pílula ativa (preta no claro, quase branca no escuro). */
+  --ink:       #151515;
+  --on-ink:    #FFFFFF;
+  --on-accent: #FFFFFF;
   --cream:     #F5F0E3;
-  --gradient-start: #ffffff;
-  --dark:      #1C1C1E;
-  --dark2:     #252527;
-  --dark3:     #2C2C2E;
-  --line:      rgba(255, 255, 255, 0.08);
-  --text-dim:  rgba(255, 255, 255, 0.40);
-  --text-mid:  rgba(255, 255, 255, 0.65);
-  --white:     #FFFFFF;
+  --gradient-start: #151515;
+  --dark:      #EFE6DD;
+  /* Vidro: cartão e campo translúcidos; --solido para o que tem de ser opaco (tooltips, menus). */
+  --dark2:     rgba(255, 255, 255, 0.42);
+  --dark3:     rgba(255, 255, 255, 0.55);
+  --solido:    #FBF8F5;
+  --vidro-borda: rgba(255, 255, 255, 0.75);
+  --line:      rgba(60, 40, 30, 0.08);
+  --text-dim:  rgba(21, 21, 21, 0.5);
+  --text-mid:  rgba(21, 21, 21, 0.68);
+  /* Manchas do fundo. */
+  --mancha-1:  #F7C9A9;
+  --mancha-2:  #F3B9C4;
+  --mancha-3:  #FFB27A;
+  --mancha-4:  #E9DCCF;
+  --white:     #151515;
   /* Estados (sincronização, problemas). Usados com parcimónia. */
-  --ok:        #7FB77E;
-  --danger:    #E5484D;
-  /* Segunda série dos gráficos: creme no escuro, quase preto no claro (contraste). */
-  --serie-2:   var(--cream);
-  color-scheme: dark;
+  --ok:        #2F8F4E;
+  --danger:    #D92D20;
+  /* Segunda série dos gráficos: tinta (contraste com o laranja). */
+  --serie-2:   #3A3A3C;
+  /* Contorno de vidro: fio de luz em cima + contorno fino + sombra muito suave. */
+  --sombra:    inset 0 1px 0 var(--vidro-borda), inset 0 0 0 1px var(--line), 0 10px 30px rgba(80, 40, 20, 0.07);
+  color-scheme: light;
 }
 
-[data-theme="light"] {
-  /* Destaque mais escuro no claro: mantém o contraste do texto sobre fundo claro. */
-  --accent:    #12806F;
-  --accent-dk: #0E6A5C;
-  --gradient-start: #1a1a1a;
-  --dark:      #DEDEDE;
-  --dark2:     #D2D2D2;
-  --dark3:     #C6C6C6;
-  --line:      rgba(0, 0, 0, 0.10);
-  --text-dim:  rgba(0, 0, 0, 0.38);
-  --text-mid:  rgba(0, 0, 0, 0.62);
-  --white:     #111111;
-  --ok:        #3F7A3E;
-  --danger:    #C2272D;
-  --serie-2:   var(--gradient-start);
-  color-scheme: light;
+[data-theme="dark"] {
+  --accent:    #FF6A3D;
+  --accent-dk: #F4511E;
+  --ink:       #F5F5F5;
+  --on-ink:    #111111;
+  --gradient-start: #ffffff;
+  --dark:      #0E0C0B;
+  --dark2:     rgba(36, 32, 30, 0.5);
+  --dark3:     rgba(255, 255, 255, 0.08);
+  --solido:    #1E1B1A;
+  --vidro-borda: rgba(255, 255, 255, 0.14);
+  --line:      rgba(255, 255, 255, 0.08);
+  --mancha-1:  #7A2A0C;
+  --mancha-2:  #C2410C;
+  --mancha-3:  #5B3A12;
+  --mancha-4:  #2A1A14;
+  --text-dim:  rgba(255, 255, 255, 0.42);
+  --text-mid:  rgba(255, 255, 255, 0.66);
+  --white:     #F5F5F5;
+  --ok:        #5FC27E;
+  --danger:    #FF5A4F;
+  --serie-2:   var(--cream);
+  --sombra:    inset 0 1px 0 var(--vidro-borda), inset 0 0 0 1px var(--line), 0 10px 30px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-accent: var(--accent);
   --color-accent-dk: var(--accent-dk);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-on-accent: var(--on-accent);
   --color-cream: var(--cream);
   --color-dark: var(--dark);
+  --color-solido: var(--solido);
   --color-dark2: var(--dark2);
   --color-dark3: var(--dark3);
   --color-line: var(--line);
@@ -53,11 +83,15 @@
   --color-text-mid: var(--text-mid);
   --color-ok: var(--ok);
   --color-danger: var(--danger);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-geist-sans);
+  --font-pixel: var(--font-geist-pixel-circle);
+  --shadow-suave: var(--sombra);
+  --radius-card: 28px;
+  --radius-ctl: 16px;
 
   /* Nomes que os componentes shadcn (src/components/ui/shadcn) esperam,
      apontados para os tokens do projeto. Não são cores novas. */
-  --color-background: var(--dark2);
+  --color-background: var(--solido);
   --color-foreground: var(--white);
   --color-border: var(--line);
   --color-muted: var(--dark3);
@@ -75,8 +109,8 @@ html {
 }
 
 body {
-  font-family: var(--font-sans), system-ui, sans-serif;
-  background: var(--dark);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: transparent;
   color: var(--white);
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
@@ -84,12 +118,12 @@ body {
 }
 
 p {
-  font-weight: 200;
+  font-weight: 300;
 }
 
-::-webkit-scrollbar { width: 4px; height: 4px; }
-::-webkit-scrollbar-track { background: var(--dark); }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
 
 /* ── Utilitários ── */
 .text-gradient {
@@ -99,57 +133,45 @@ p {
   background-clip: text;
 }
 
-.card-premium {
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 0 40px rgba(246, 137, 33, 0.06);
-  transition: box-shadow 0.3s ease;
-}
-.card-premium:hover {
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 0 60px rgba(246, 137, 33, 0.1);
-}
-[data-theme="light"] .card-premium {
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 0 40px rgba(246, 137, 33, 0.06);
-}
-
-/* Grão de fundo */
-body::after {
+/* Cartão: superfície com sombra suave, sem contorno. */
+/* Fundo vivo: manchas de cor grandes e suaves, fixas (não se mexem: poupa bateria). */
+body::before {
   content: '';
   position: fixed;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  z-index: 9998;
+  inset: 0;
+  z-index: -1;
   pointer-events: none;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 256px 256px;
-  animation: grain 8s steps(10) infinite;
+  background:
+    radial-gradient(60vmax 50vmax at 12% 8%, var(--mancha-1) 0%, transparent 60%),
+    radial-gradient(55vmax 45vmax at 92% 18%, var(--mancha-2) 0%, transparent 62%),
+    radial-gradient(60vmax 50vmax at 75% 95%, var(--mancha-3) 0%, transparent 60%),
+    radial-gradient(50vmax 40vmax at 10% 90%, var(--mancha-4) 0%, transparent 65%),
+    var(--dark);
 }
 
-@keyframes grain {
-  0%, 100% { transform: translate(0, 0); }
-  10% { transform: translate(-2%, -3%); }
-  20% { transform: translate(3%, 1%); }
-  30% { transform: translate(-1%, 4%); }
-  40% { transform: translate(4%, -2%); }
-  50% { transform: translate(-3%, 3%); }
-  60% { transform: translate(2%, -4%); }
-  70% { transform: translate(-4%, 1%); }
-  80% { transform: translate(1%, -2%); }
-  90% { transform: translate(3%, 4%); }
+/* Cartão de vidro: translúcido com o fio de luz (o fundo já é suave; o desfoque fica para o que
+   passa por cima de conteúdo — barras, gavetas: .vidro). */
+.card-premium {
+  box-shadow: var(--sombra);
+  transition: box-shadow 0.3s ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  body::after { animation: none; }
+/* Vidro fosco com desfoque: barras de navegação, topo, gavetas, botões colados ao fundo. */
+.vidro {
+  background: var(--dark2);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--sombra);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vidro { background: var(--solido); }
+}
+
+/* Número grande de destaque, em pontos (como os mostradores de LED). */
+.numero-pixel {
+  font-family: var(--font-geist-pixel-circle), ui-monospace, monospace;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 @keyframes hs-pulse {
@@ -161,7 +183,7 @@ body::after {
 .guia-anel { animation: guia-anel 1.6s ease-in-out infinite; }
 @keyframes guia-anel {
   0%, 100% { outline-offset: 0; outline-color: var(--accent); }
-  50%       { outline-offset: 4px; outline-color: rgba(246, 137, 33, 0.5); }
+  50%       { outline-offset: 4px; outline-color: color-mix(in srgb, var(--accent) 50%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
   .guia-anel { animation: none; }
@@ -174,7 +196,7 @@ body::after {
 
 /* Impressão do QR Code: só a folha de impressão */
 @media print {
-  body::after { display: none; }
+  body::before { display: none; }
   .no-print { display: none !important; }
   body, html { background: #fff !important; color: #111 !important; }
 }

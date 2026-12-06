@@ -7,3 +7,6 @@ next-env.d.ts
 
 # Local Netlify folder
 .netlify
+
+# Ficheiros locais de um cliente (logo, etc.) — nunca no repositório
+public/local/

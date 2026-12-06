@@ -172,7 +172,7 @@ export async function ResumoObra({ empresaId, obraId, etapas }: { empresaId: str
       <div className="mt-6 grid gap-8 lg:grid-cols-[1.6fr_1fr]">
         <section>
           <SectionTitle>{tr.custosDiretos}</SectionTitle>
-          <Card className="divide-y divide-line p-0 md:p-0">
+          <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
             {custos.length === 0 && <p className="p-5 text-[14px] text-text-dim">{tr.semCustosLancados}</p>}
             {custos.map((c) => (
               <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 p-4 md:px-6">
@@ -185,7 +185,7 @@ export async function ResumoObra({ empresaId, obraId, etapas }: { empresaId: str
                 <div className="flex items-center gap-4">
                   <span className="text-[15px] font-bold tabular-nums">{f.euro(c.valor, { cent: true })}</span>
                   <form action={arquivarCustoDireto.bind(null, c.id)}>
-                    <button type="submit" className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent">
+                    <button type="submit" className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent">
                       {tr.arquivar}
                     </button>
                   </form>

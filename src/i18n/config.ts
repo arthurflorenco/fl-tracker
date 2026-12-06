@@ -1,7 +1,10 @@
-/** Idiomas da interface. O inglês é o padrão; a escolha fica num cookie (1 ano). */
+/**
+ * Idiomas da interface. A escolha de cada pessoa fica num cookie (1 ano).
+ * Padrão: inglês (demo do portfólio); o site de produção usa NEXT_PUBLIC_IDIOMA_PADRAO=pt.
+ */
 export const IDIOMAS = ['en', 'pt'] as const
 export type Idioma = (typeof IDIOMAS)[number]
-export const IDIOMA_PADRAO: Idioma = 'en'
+export const IDIOMA_PADRAO: Idioma = process.env.NEXT_PUBLIC_IDIOMA_PADRAO === 'pt' ? 'pt' : 'en'
 export const COOKIE_IDIOMA = 'fl-idioma'
 
 export const eIdioma = (v: unknown): v is Idioma => (IDIOMAS as readonly unknown[]).includes(v)

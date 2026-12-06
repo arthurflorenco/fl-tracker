@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { EtiquetaQr } from '@/components/obras/EtiquetaQr'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PrintButton } from '@/components/ui/PrintButton'
+import { usaQrObras } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
 import { podeGerirObra } from '@/lib/permissions'
 import { obraParaPerfil } from '@/modules/obras/queries'
@@ -14,7 +15,7 @@ export const generateMetadata = tituloDaPagina('qr')
 
 export default async function QrObraPage(props: PageProps<'/admin/obras/[id]/qr'>) {
   const eu = await exigirArea('obras')
-  if (!podeGerirObra(eu)) notFound()
+  if (!usaQrObras(eu) || !podeGerirObra(eu)) notFound()
   const { t } = await getI18n()
   const { id } = await props.params
   const obra = obraParaPerfil(id, eu)

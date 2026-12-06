@@ -5,6 +5,7 @@ import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
 import { Card } from '@/components/ui/Card'
 import { Field, Input } from '@/components/ui/Field'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { exigirModulo } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
 import { podeGerirProjetos } from '@/lib/permissions'
 import { criarProjeto } from '@/modules/projetos/actions'
@@ -13,6 +14,7 @@ export const generateMetadata = tituloDaPagina('novoProjeto')
 
 export default async function NovoProjetoPage() {
   const eu = await exigirArea('projetos')
+  exigirModulo(eu, 'projetos')
   if (!podeGerirProjetos(eu)) notFound()
   const { t } = await getI18n()
   const tp = t.projetos

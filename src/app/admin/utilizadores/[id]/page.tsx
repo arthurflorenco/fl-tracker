@@ -160,7 +160,7 @@ export default async function PessoaPage(props: PageProps<'/admin/utilizadores/[
 
       <section className="mt-10">
         <SectionTitle>{tf.ultimosRegistos}</SectionTitle>
-        <Card className="divide-y divide-line p-0 md:p-0">
+        <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
           {registos.length === 0 && <p className="p-5 text-[14px] text-text-dim">{tf.semRegistos}</p>}
           {registos.map((r) => (
             <Link key={r.id} href={`/admin/tempos/${r.id}`} className="flex items-center justify-between gap-4 p-4 hover:bg-dark3 md:px-5">

@@ -1,26 +1,26 @@
 import type { ButtonHTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
-// Botões: retangulares, maiúsculas, tracking 1.5px, destaque.
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+// Botões em pílula. Primário laranja; "ink" preto (como as pílulas ativas).
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ink'
 type Size = 'sm' | 'md' | 'lg'
 
 const base =
-  'inline-flex items-center justify-center gap-2 font-sans font-semibold uppercase tracking-[1.5px] transition-colors duration-200 cursor-pointer select-none disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+  'inline-flex items-center justify-center gap-2 rounded-full font-sans font-medium transition-colors duration-200 cursor-pointer select-none disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-accent text-[#fff] hover:bg-accent-dk',
-  secondary:
-    'bg-transparent text-white shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--accent)] hover:text-accent',
+  primary: 'bg-accent text-on-accent hover:bg-accent-dk',
+  secondary: 'bg-dark2 text-white shadow-suave hover:text-accent',
   ghost: 'bg-transparent text-text-mid hover:text-accent',
-  danger: 'bg-transparent text-danger shadow-[inset_0_0_0_1px_currentColor] hover:bg-danger hover:text-[#fff]',
+  danger: 'bg-transparent text-danger shadow-[inset_0_0_0_1px_currentColor] hover:bg-danger hover:text-on-accent',
+  ink: 'bg-ink text-on-ink hover:opacity-90',
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'text-[11px] px-4 py-2.5',
-  md: 'text-[12px] px-6 py-3.5',
+  sm: 'text-[13px] px-4 py-2',
+  md: 'text-[14px] px-5 py-3',
   // Modo registo (tablet com luvas): alvos grandes.
-  lg: 'text-[14px] px-8 py-6 min-h-[72px] w-full',
+  lg: 'text-[16px] px-8 py-4 min-h-[60px] w-full',
 }
 
 export function buttonClass({ variant = 'primary', size = 'md', className }: { variant?: Variant; size?: Size; className?: string } = {}) {

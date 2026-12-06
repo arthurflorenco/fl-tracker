@@ -9,6 +9,7 @@ import { Info } from '@/components/ui/Info'
 import { Field, Input, Select } from '@/components/ui/Field'
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
 import { tomProjeto } from '@/components/obras/tomProjeto'
+import { exigirModulo } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
 import { podeGerirProjetos } from '@/lib/permissions'
 import { projetoDetalhe } from '@/modules/projetos/queries'
@@ -23,6 +24,7 @@ export const generateMetadata = tituloDaPagina('projeto')
 
 export default async function ProjetoPage(props: PageProps<'/admin/projetos/[id]'>) {
   const eu = await exigirArea('projetos')
+  exigirModulo(eu, 'projetos')
   const { t, f } = await getI18n()
   const tp = t.projetos
   const { id } = await props.params
@@ -66,7 +68,7 @@ export default async function ProjetoPage(props: PageProps<'/admin/projetos/[id]
 
           <section>
             <SectionTitle>{tp.historico}</SectionTitle>
-            <Card className="divide-y divide-line p-0 md:p-0">
+            <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
               {historico.length === 0 && <p className="p-5 text-[14px] text-text-dim">{tp.semHistorico}</p>}
               {historico.map((h) => (
                 <div key={h.id} className="p-4 md:px-6">
@@ -113,7 +115,7 @@ export default async function ProjetoPage(props: PageProps<'/admin/projetos/[id]
                   <ActionForm action={converterEmObra} resetOnSuccess={false} className="flex flex-col gap-4">
                     <input type="hidden" name="projetoId" value={p.id} />
                     <fieldset>
-                      <legend className="mb-2 text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid">{tp.equipas}</legend>
+                      <legend className="mb-2 text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid">{tp.equipas}</legend>
                       <div className="flex flex-col gap-2">
                         {equipas.map((e) => (
                           <label key={e.id} className="flex items-center gap-3 text-[14px] font-light">
@@ -127,7 +129,7 @@ export default async function ProjetoPage(props: PageProps<'/admin/projetos/[id]
                       <Input type="date" name="dataPrevistaFim" />
                     </Field>
                     <details className="group">
-                      <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent">
+                      <summary className="cursor-pointer text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent">
                         {tp.horasPrevistas}
                       </summary>
                       <p className="mt-2 text-[12px] text-text-dim">{tp.horasPrevistasTexto}</p>

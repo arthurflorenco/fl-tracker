@@ -31,6 +31,15 @@ export interface Perfil {
   equipaId: string | null
   ativo: boolean
   criadoEm: string
+  /**
+   * Convite (fase sem Supabase): link de uso único /convite/<token>, válido 7 dias.
+   * Com Supabase Auth, o convite passa a ser o email do próprio Auth e estes campos saem.
+   */
+  conviteToken?: string | null
+  /** Conta no Supabase Auth (produção): a palavra-passe vive lá, nunca na app. */
+  authId?: string | null
+  conviteExpiraEm?: string | null
+  conviteAceiteEm?: string | null
 }
 
 export const novoUtilizadorSchema = z.object({
@@ -42,3 +51,21 @@ export const novoUtilizadorSchema = z.object({
     .optional()
     .transform((v) => v || null),
 })
+
+export const convidarSchema = z.object({
+  perfilId: z.string().min(1),
+  email: z.email('Email inválido.'),
+})
+
+export const alterarPessoaSchema = z.object({
+  perfilId: z.string().min(1),
+  nome: z.string().trim().min(2, 'Indique o nome.'),
+  email: z.email('Email inválido.'),
+  papel: z.enum(PAPEIS_FASE1),
+})
+
+/** Validade de um convite. */
+export const CONVITE_DIAS = 7
+
+/** Email que ainda não é verdadeiro (pessoas importadas das folhas, sem email). */
+export const semEmail = (email: string) => email.endsWith('@local.invalid')

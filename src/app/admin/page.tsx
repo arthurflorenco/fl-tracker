@@ -7,8 +7,10 @@ import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
 import { Badge } from '@/components/ui/Badge'
+import { redirect } from 'next/navigation'
+import { temModulo } from '@/lib/modulos'
 import { exigirSessao } from '@/lib/session'
-import { podeGerirProjetos, podeVerFinanceiro } from '@/lib/permissions'
+import { eAdmin, podeGerirProjetos, podeVerFinanceiro } from '@/lib/permissions'
 import { PainelEmpresa } from '@/components/financeiro/PainelEmpresa'
 import { Segmentos } from '@/components/financeiro/Kpi'
 import { PERIODOS, type Periodo } from '@/modules/financeiro/schema'
@@ -22,6 +24,9 @@ export const generateMetadata = tituloDaPagina('painel')
 
 export default async function Painel(props: PageProps<'/admin'>) {
   const eu = await exigirSessao()
+  // Sem o módulo "painel" (ex.: só rastreador): administração → dashboard de horas; restantes → registar.
+  if (!temModulo(eu, 'painel'))
+    redirect(eAdmin(eu) && temModulo(eu, 'dashboard') ? '/admin/dashboard' : eAdmin(eu) ? '/admin/obras' : '/admin/registar')
   const { t, f } = await getI18n()
   const financeiro = podeVerFinanceiro(eu)
   const sp = await props.searchParams
@@ -73,10 +78,12 @@ export default async function Painel(props: PageProps<'/admin'>) {
 
       {!financeiro && (
         <section className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-          {kpis.map((k) => (
-            <Card key={k.label} className="flex flex-col gap-2">
-              <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-text-dim">{k.label}</p>
-              <p className={`text-[32px] font-bold leading-none tracking-[-1px] md:text-[40px] ${k.alerta ? 'text-danger' : ''}`}>
+          {kpis.map((k, i) => (
+            <Card key={k.label} destaque={i === 0} className="flex flex-col gap-2">
+              <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{k.label}</p>
+              <p
+                className={`text-[36px] font-light leading-none tracking-[-1.5px] tabular-nums md:text-[44px] ${k.alerta ? 'text-danger' : ''}`}
+              >
                 {k.valor}
               </p>
             </Card>
@@ -87,7 +94,7 @@ export default async function Painel(props: PageProps<'/admin'>) {
       <section className="mt-12" data-guia="painel-obras">
         <SectionTitle
           acoes={
-            <Link href="/admin/obras" className="text-[11px] font-semibold uppercase tracking-[1.5px] text-accent">
+            <Link href="/admin/obras" className="text-[13px] font-medium text-accent">
               {t.painel.verTodas}
             </Link>
           }
@@ -108,7 +115,7 @@ export default async function Painel(props: PageProps<'/admin'>) {
       <div className="mt-12 grid gap-10 lg:grid-cols-2">
         <section>
           <SectionTitle>{t.painel.aTrabalharAgora}</SectionTitle>
-          <Card className="divide-y divide-line p-0 md:p-0">
+          <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
             {emCurso.length === 0 && <p className="p-5 text-[14px] text-text-dim">{t.painel.ninguemATrabalhar}</p>}
             {emCurso.map((r) => (
               <Link
@@ -131,7 +138,7 @@ export default async function Painel(props: PageProps<'/admin'>) {
 
         <section>
           <SectionTitle>{t.painel.problemasEmAberto}</SectionTitle>
-          <Card className="divide-y divide-line p-0 md:p-0">
+          <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
             {alertas.length === 0 && <p className="p-5 text-[14px] text-text-dim">{t.painel.semProblemas}</p>}
             {alertas.slice(0, 6).map((n) => (
               <Link key={n.id} href={`/admin/obras/${n.obraId}?tab=notas`} className="flex flex-col gap-2 p-4 hover:bg-dark3 md:px-5">

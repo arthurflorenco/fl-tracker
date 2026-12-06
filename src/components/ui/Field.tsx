@@ -5,11 +5,11 @@ import { useErrosForm } from './ActionForm'
 import { useI18n } from '@/i18n/client'
 
 const controlo =
-  'w-full bg-dark3 px-4 py-3 text-[15px] font-light text-white placeholder:text-text-dim shadow-[inset_0_0_0_1px_var(--line)] outline-none transition-shadow focus:shadow-[inset_0_0_0_1px_var(--accent)] disabled:opacity-50'
+  'w-full rounded-[var(--radius-ctl)] bg-dark3 px-4 py-3 text-[15px] font-normal text-white placeholder:text-text-dim outline-none transition-shadow focus:shadow-[inset_0_0_0_2px_var(--accent)] disabled:opacity-50'
 
 export function Label({ children, htmlFor }: { children: ReactNode; htmlFor?: string }) {
   return (
-    <label htmlFor={htmlFor} className="mb-2 block text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid">
+    <label htmlFor={htmlFor} className="mb-2 block text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">
       {children}
     </label>
   )
@@ -51,7 +51,7 @@ export function Select({ className, children, ...p }: SelectHTMLAttributes<HTMLS
       className={cn(controlo, 'appearance-none bg-[length:12px] bg-[right_1rem_center] bg-no-repeat pr-10', className)}
       style={{
         backgroundImage:
-          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%233CC2B0' stroke-width='1.5' fill='none'/%3E%3C/svg%3E\")",
+          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E\")",
       }}
       {...p}
     >

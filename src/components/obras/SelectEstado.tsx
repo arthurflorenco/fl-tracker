@@ -34,7 +34,7 @@ export function SelectEstado({
         aria-label={label}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
         className={cn(
-          'bg-dark3 px-3 py-2 text-[12px] font-normal text-white shadow-[inset_0_0_0_1px_var(--line)] outline-none focus:shadow-[inset_0_0_0_1px_var(--accent)] disabled:opacity-50',
+          'rounded-full bg-dark3 px-3 py-2 text-[12px] font-normal text-white outline-none focus:shadow-[inset_0_0_0_2px_var(--accent)] disabled:opacity-50',
         )}
       >
         {Object.entries(opcoes).map(([k, v]) => (

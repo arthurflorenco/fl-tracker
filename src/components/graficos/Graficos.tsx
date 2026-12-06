@@ -80,7 +80,7 @@ export function GraficoArea({
   return (
     <ChartContainer config={config(series)} className={cn('aspect-auto w-full', className)} style={{ height: altura }}>
       <AreaChart data={dados} margin={{ left: 4, right: 12, top: 8 }} accessibilityLayer>
-        <CartesianGrid vertical={false} />
+        <CartesianGrid vertical={false} strokeDasharray="3 4" />
         <XAxis dataKey={x} {...eixo} minTickGap={24} tickFormatter={fmtX(formatoX)} />
         <YAxis {...eixo} width={formato === 'euro' ? 76 : 56} tickFormatter={fmtEixo(fm, formato)} />
         <ChartTooltip
@@ -165,7 +165,7 @@ export function GraficoBarras({
   return (
     <ChartContainer config={config(efetivas)} className={cn('aspect-auto w-full', className)} style={{ height: h }}>
       <BarChart data={linhas} layout={horizontal ? 'vertical' : 'horizontal'} margin={{ left: 4, right: 12, top: 8 }} accessibilityLayer>
-        <CartesianGrid vertical={horizontal} horizontal={!horizontal} />
+        <CartesianGrid vertical={horizontal} horizontal={!horizontal} strokeDasharray="3 4" />
         {horizontal ? (
           <>
             <XAxis type="number" {...eixo} tickFormatter={fmtEixo(fm, formato)} />
@@ -187,6 +187,8 @@ export function GraficoBarras({
             fill={`var(--color-${s.chave})`}
             stackId={empilhado || sinal ? 'a' : undefined}
             maxBarSize={horizontal ? 18 : 36}
+            // Cantos arredondados (só quando não empilhado: nas pilhas ficariam "dentes" entre séries).
+            radius={empilhado || sinal ? 0 : horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0]}
           />
         ))}
       </BarChart>
