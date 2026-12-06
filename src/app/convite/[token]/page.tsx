@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { BotaoEnviar } from '@/components/ui/BotaoEnviar'
 import { getSessao } from '@/lib/session'
 import { getI18n } from '@/i18n/server'
-import Logo from '@/components/ui/Logo'
+import { EcraEntrada } from '@/components/entrada/EcraEntrada'
 import { IdiomaSwitch } from '@/components/ui/IdiomaSwitch'
 import { sincronizarDb } from '@/lib/mock/store'
 import { usaSupabase } from '@/lib/mock/supabase-loja'
@@ -28,13 +28,12 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
     'w-full rounded-[var(--radius-ctl)] bg-dark3 px-4 py-3 text-[15px] font-normal normal-case tracking-normal text-white focus:outline-none focus:shadow-[inset_0_0_0_2px_var(--accent)]'
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-5 py-12">
-      <div className="mb-10 flex items-center justify-between">
-        <Logo crop="full" className="h-16 w-auto" title="FL Tracker" />
-        <IdiomaSwitch />
-      </div>
+    <EcraEntrada topo={<IdiomaSwitch />}>
       {pessoa ? (
-        <form action={aceitarConvite} className="card-premium flex flex-col gap-6 rounded-[var(--radius-card)] bg-dark2 p-6">
+        <form
+          action={aceitarConvite}
+          className="card-premium flex flex-col gap-6 rounded-[var(--radius-card)] bg-dark2 p-6 lg:bg-transparent lg:p-0 lg:shadow-none"
+        >
           <input type="hidden" name="token" value={token} />
           <h1 className="text-[32px] font-medium leading-[1.05] tracking-[-1px]">{t.convite.ola(pessoa.nome)}</h1>
           <p className="text-[14px] text-text-mid">{real ? t.convite.textoReal : t.convite.texto}</p>
@@ -78,7 +77,7 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
           </BotaoEnviar>
         </form>
       ) : (
-        <div className="card-premium flex flex-col gap-4 rounded-[var(--radius-card)] bg-dark2 p-6">
+        <div className="card-premium flex flex-col gap-4 rounded-[var(--radius-card)] bg-dark2 p-6 lg:bg-transparent lg:p-0 lg:shadow-none">
           <h1 className="text-[28px] font-medium leading-[1.05] tracking-[-1px]">{t.convite.invalido}</h1>
           <p className="text-[14px] text-text-mid">{t.convite.invalidoTexto}</p>
           <Link href="/entrar" className="text-[13px] text-accent">
@@ -86,6 +85,6 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
           </Link>
         </div>
       )}
-    </main>
+    </EcraEntrada>
   )
 }

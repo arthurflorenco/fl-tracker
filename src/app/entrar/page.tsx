@@ -1,4 +1,4 @@
-import Logo from '@/components/ui/Logo'
+import { EcraEntrada } from '@/components/entrada/EcraEntrada'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { IdiomaSwitch } from '@/components/ui/IdiomaSwitch'
 import ThemeSwitch from '@/components/ui/ThemeSwitch'
@@ -22,14 +22,15 @@ export default async function EntrarPage(props: PageProps<'/entrar'>) {
   const empresas = listarEmpresas().map((e) => ({ ...e, perfis: perfis.filter((p) => p.empresaId === e.id) }))
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col justify-center px-5 py-12">
-      <div className="mb-10 flex items-center justify-between">
-        <Logo crop="full" className="h-16 w-auto" title="FL Tracker" />
-        <div className="flex items-center gap-3">
+    <EcraEntrada
+      largo={!real}
+      topo={
+        <div className="flex items-center gap-2">
           <IdiomaSwitch />
           <ThemeSwitch />
         </div>
-      </div>
+      }
+    >
       <p className="text-[12px] font-medium uppercase tracking-[1.2px] text-text-dim">FL Tracker</p>
       <h1 className="mt-2 text-[36px] font-medium leading-[1.05] tracking-[-1px] md:text-[44px]">{t.entrar.titulo}</h1>
       <p className="mt-4 text-[14px] text-text-mid">{real ? t.entrar.textoReal : t.entrar.texto}</p>
@@ -38,7 +39,7 @@ export default async function EntrarPage(props: PageProps<'/entrar'>) {
         <ActionForm
           action={entrarComEmail}
           resetOnSuccess={false}
-          className="card-premium mt-8 flex flex-col gap-4 rounded-[var(--radius-card)] bg-dark2 p-6"
+          className="card-premium mt-8 flex flex-col gap-4 rounded-[var(--radius-card)] bg-dark2 p-6 lg:bg-transparent lg:p-0 lg:shadow-none"
         >
           <input type="hidden" name="destino" value={typeof destino === 'string' ? destino : '/admin'} />
           <Field label={t.entrar.email} name="email">
@@ -84,6 +85,6 @@ export default async function EntrarPage(props: PageProps<'/entrar'>) {
             </ul>
           </section>
         ))}
-    </main>
+    </EcraEntrada>
   )
 }

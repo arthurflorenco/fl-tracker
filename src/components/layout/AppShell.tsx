@@ -13,7 +13,7 @@ import { empresaPorId } from '@/modules/empresas/queries'
 import { registoAtivo } from '@/modules/tempos/queries'
 import { moduloLigado } from '@/lib/modulos-regra'
 import { NAV } from './nav'
-import { BottomNav, SideNav, type Item } from './NavLinks'
+import { MenuMovel, SideNav, type Item } from './NavLinks'
 import { TrabalhoEmCurso } from './TrabalhoEmCurso'
 
 export async function AppShell({ perfil, children }: { perfil: Perfil; children: React.ReactNode }) {
@@ -50,23 +50,18 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 bg-dark2 px-5 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl lg:hidden">
-          <Link href="/admin" className="flex min-w-0 items-center gap-3" aria-label={t.nav.marca}>
+        <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 px-4 pb-2 pt-[calc(0.6rem+env(safe-area-inset-top))] lg:hidden">
+          <Link href="/admin" className="flex min-w-0 items-center gap-2.5" aria-label={t.nav.marca}>
             <Logo crop="icon" className="h-7 w-auto" />
-            <span className="truncate text-[12px] font-medium uppercase tracking-[1.5px] text-text-mid">
-              {empresa?.nome ?? 'FL Tracker'}
-            </span>
           </Link>
-          <div className="flex items-center gap-2">
-            <IdiomaSwitch />
-            <ThemeSwitch />
-            <Avatar nome={perfil.nome} imagem={empresa?.logoUrl} tamanho={32} />
-            <form action={sair}>
-              <button type="submit" className="p-1.5 text-text-mid hover:text-accent" aria-label={t.comum.sairDe(perfil.nome)}>
-                <LogOut size={18} strokeWidth={1.5} />
-              </button>
-            </form>
-          </div>
+          <MenuMovel
+            itens={itens}
+            rotulo={t.nav.principal}
+            nome={perfil.nome}
+            papel={t.rotulos.papel[perfil.papel]}
+            imagem={empresa?.logoUrl}
+            textos={{ abrir: t.nav.abrirMenu, fechar: t.nav.fecharMenu, sair: t.comum.sair }}
+          />
         </header>
 
         {ativo && (
@@ -84,10 +79,8 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
           />
         )}
 
-        <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 pb-32 pt-5 md:px-8 lg:pb-16 lg:pt-10">{children}</main>
+        <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 pb-12 pt-3 md:px-8 lg:pb-16 lg:pt-10">{children}</main>
       </div>
-
-      <BottomNav itens={itens} rotulo={t.nav.principal} mais={t.nav.mais} />
     </div>
   )
 }

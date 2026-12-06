@@ -72,10 +72,50 @@ export function esquecerCarregado() {
   s.__sbFoto = undefined
 }
 
-/** Aplica ao Db as linhas que mudaram no Supabase desde a última vez. Devolve quantas. */
-export async function carregarAlteracoes(dados: Db): Promise<number> {
+type Linha = { tabela: Tabela; id: string; dados: Registo; versao: number }
+const PAGINA = 1000
+/** Arranque a frio: as linhas lêem-se em tantos intervalos de versão, em paralelo. */
+const INTERVALOS = 6
+
+/** Linhas com versão em ]de, ate] (ou > de, sem limite), página a página. */
+async function lerIntervalo(de: number, ate: number | null): Promise<Linha[]> {
   const sb = await cliente()
+  const out: Linha[] = []
+  let ultima = de
+  for (;;) {
+    let q = sb.from('dados_app').select('tabela, id, dados, versao').gt('versao', ultima)
+    if (ate != null) q = q.lte('versao', ate)
+    const { data, error } = await q.order('versao').limit(PAGINA)
+    if (error) throw new Error(`Supabase (ler): ${error.message}`)
+    const linhas = data as Linha[]
+    for (const l of linhas) ultima = Math.max(ultima, Number(l.versao))
+    out.push(...linhas)
+    if (linhas.length < PAGINA) return out
+  }
+}
+
+/**
+ * Aplica ao Db as linhas que mudaram no Supabase desde a última vez. Devolve quantas.
+ * Arranque a frio (nada carregado): lê a versão mais alta e divide [0, máx] em intervalos lidos em
+ * paralelo — uma linha alterada durante a leitura sobe acima do máximo e vem na consulta seguinte.
+ */
+export async function carregarAlteracoes(dados: Db): Promise<number> {
   const desde = s.__sbVersao ?? 0
+  let linhas: Linha[]
+  let ultima = desde
+  if (desde === 0) {
+    const sb = await cliente()
+    const { data, error } = await sb.from('dados_app').select('versao').order('versao', { ascending: false }).limit(1)
+    if (error) throw new Error(`Supabase (ler): ${error.message}`)
+    const max = Number((data as { versao: number }[])[0]?.versao ?? 0)
+    const passo = Math.ceil(max / INTERVALOS)
+    const partes = await Promise.all(
+      Array.from({ length: INTERVALOS }, (_, i) => lerIntervalo(i * passo, i === INTERVALOS - 1 ? max : (i + 1) * passo)),
+    )
+    linhas = partes.flat()
+    ultima = max
+  } else linhas = await lerIntervalo(desde, null)
+
   const indices = new Map<Tabela, Map<string, number>>()
   const indice = (t: Tabela) => {
     let m = indices.get(t)
@@ -86,30 +126,18 @@ export async function carregarAlteracoes(dados: Db): Promise<number> {
     return m
   }
   let total = 0
-  let ultima = desde
-  const PAGINA = 1000
-  for (;;) {
-    const { data, error } = await sb
-      .from('dados_app')
-      .select('tabela, id, dados, versao')
-      .gt('versao', ultima)
-      .order('versao')
-      .limit(PAGINA)
-    if (error) throw new Error(`Supabase (ler): ${error.message}`)
-    for (const l of data as { tabela: Tabela; id: string; dados: Registo; versao: number }[]) {
-      ultima = Math.max(ultima, Number(l.versao))
-      if (!TABELAS.includes(l.tabela)) continue
-      const registos = lista(dados, l.tabela)
-      const m = indice(l.tabela)
-      const i = m.get(l.id)
-      if (i === undefined) {
-        m.set(l.id, registos.length)
-        registos.push(l.dados)
-      } else registos[i] = l.dados
-      foto().set(chave(l.tabela, l.id), JSON.stringify(l.dados))
-      total++
-    }
-    if (data.length < PAGINA) break
+  for (const l of linhas) {
+    ultima = Math.max(ultima, Number(l.versao))
+    if (!TABELAS.includes(l.tabela)) continue
+    const registos = lista(dados, l.tabela)
+    const m = indice(l.tabela)
+    const i = m.get(l.id)
+    if (i === undefined) {
+      m.set(l.id, registos.length)
+      registos.push(l.dados)
+    } else registos[i] = l.dados
+    foto().set(chave(l.tabela, l.id), JSON.stringify(l.dados))
+    total++
   }
   s.__sbVersao = ultima
   // O histórico mostra-se do mais recente para o mais antigo (como em registarHistorico).

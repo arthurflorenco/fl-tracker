@@ -63,3 +63,9 @@ shadcn/ui chart (Recharts) em `src/components/ui/shadcn/chart.tsx` — instalado
 - Mobile-first: barra inferior flutuante em pílula no telemóvel/tablet vertical; lateral flutuante a partir de `lg`.
 - No computador os ecrãs usam a largura toda (até 1600px): o registo e a presença passam a duas colunas. Alvos de toque grandes no modo registo (luvas).
 - Etiquetas QR sempre preto sobre branco para impressão.
+
+## Imagens
+
+- `public/login.webp` (metade direita das páginas de entrada no computador): "Fachada geométrica refletindo um céu
+  alaranjado ao pôr do sol", de **Yue WU** no Unsplash — https://unsplash.com/photos/u9Qs6QBI5_M (Licença Unsplash).
+  Reduzida a 1200px e convertida para webp (~75 KB).

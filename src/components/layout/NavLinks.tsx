@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   CalendarCheck,
   CalendarRange,
@@ -11,6 +11,7 @@ import {
   FolderKanban,
   History,
   LayoutGrid,
+  LogOut,
   Menu,
   Settings2,
   Timer,
@@ -19,6 +20,10 @@ import {
   X,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { sair } from '@/app/entrar/actions'
+import { Avatar } from '@/components/ui/Avatar'
+import { IdiomaSwitch } from '@/components/ui/IdiomaSwitch'
+import ThemeSwitch from '@/components/ui/ThemeSwitch'
 
 const ICONES = {
   painel: LayoutGrid,
@@ -74,92 +79,122 @@ export function SideNav({ itens, rotulo }: { itens: Item[]; rotulo: string }) {
   )
 }
 
-/** Barra inferior em telemóvel/tablet vertical: 4 principais + menu. */
-export function BottomNav({ itens, rotulo, mais }: { itens: Item[]; rotulo: string; mais: string }) {
+/**
+ * Telemóvel e tablet: no topo só a pílula da pessoa e o hambúrguer. O hambúrguer abre um menu de vidro
+ * com todas as páginas e, em baixo, o idioma, o tema e sair.
+ */
+export function MenuMovel({
+  itens,
+  rotulo,
+  nome,
+  papel,
+  imagem,
+  textos,
+}: {
+  itens: Item[]
+  rotulo: string
+  nome: string
+  papel: string
+  imagem?: string | null
+  textos: { abrir: string; fechar: string; sair: string }
+}) {
   const pathname = usePathname()
   const [aberto, setAberto] = useState(false)
-  const principais = itens.filter((i) => i.principal).slice(0, 4)
-  const resto = itens.filter((i) => !principais.includes(i))
+  // Fecha com Esc (e ao tocar num link); enquanto aberto, a página por trás não rola.
+  useEffect(() => {
+    if (!aberto) return
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setAberto(false)
+    window.addEventListener('keydown', esc)
+    const antes = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', esc)
+      document.body.style.overflow = antes
+    }
+  }, [aberto])
+  const primeiro = nome.split(' ')[0]
 
   return (
     <>
-      {aberto && resto.length > 0 && (
-        <div className="fixed inset-0 z-40 bg-black/20 lg:hidden" onClick={() => setAberto(false)}>
+      <div className="flex items-center gap-2">
+        <span className="vidro flex items-center gap-2 rounded-full py-1 pl-1 pr-3">
+          <Avatar nome={nome} imagem={imagem} tamanho={32} />
+          <span className="max-w-[9rem] truncate text-[13px] font-medium">{primeiro}</span>
+        </span>
+        <button
+          type="button"
+          onClick={() => setAberto(true)}
+          aria-expanded={aberto}
+          aria-label={textos.abrir}
+          className="vidro grid size-10 place-items-center rounded-full"
+        >
+          <Menu size={19} strokeWidth={1.75} />
+        </button>
+      </div>
+
+      {aberto && (
+        <div className="fixed inset-0 z-[70] bg-black/25 lg:hidden" onClick={() => setAberto(false)}>
           <div
-            className="absolute inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] vidro rounded-[var(--radius-card)] p-3"
+            role="dialog"
+            aria-modal="true"
+            aria-label={rotulo}
             onClick={(e) => e.stopPropagation()}
+            className="vidro absolute inset-2 flex flex-col rounded-[var(--radius-card)] p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
           >
-            <SideNavLista itens={resto} pathname={pathname} onNavigate={() => setAberto(false)} />
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <span className="flex min-w-0 items-center gap-3">
+                <Avatar nome={nome} imagem={imagem} tamanho={44} />
+                <span className="min-w-0">
+                  <span className="block truncate text-[16px] font-medium">{nome}</span>
+                  <span className="block text-[12px] text-text-dim">{papel}</span>
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setAberto(false)}
+                aria-label={textos.fechar}
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-on-ink"
+              >
+                <X size={19} strokeWidth={1.75} />
+              </button>
+            </div>
+            <nav aria-label={rotulo} className="flex flex-1 flex-col gap-1 overflow-y-auto">
+              {itens.map((i) => {
+                const Icone = ICONES[i.icone]
+                const on = ativo(pathname, i.href)
+                return (
+                  <Link
+                    key={i.href}
+                    href={i.href}
+                    data-guia={`nav-${i.icone}`}
+                    aria-current={on ? 'page' : undefined}
+                    onClick={() => setAberto(false)}
+                    className={cn(
+                      'flex items-center gap-4 rounded-2xl px-4 py-3.5 text-[18px] tracking-[-0.3px] transition-colors',
+                      on ? 'bg-ink text-on-ink' : 'hover:bg-dark3',
+                    )}
+                  >
+                    <Icone size={20} strokeWidth={1.5} />
+                    <span className="flex-1">{i.label}</span>
+                    {!!i.contador && <span className="rounded-full bg-accent px-2 text-[11px] text-on-accent">{i.contador}</span>}
+                  </Link>
+                )
+              })}
+            </nav>
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
+              <div className="flex items-center gap-2">
+                <ThemeSwitch />
+                <IdiomaSwitch />
+              </div>
+              <form action={sair}>
+                <button type="submit" className="flex items-center gap-2 rounded-full bg-dark3 px-4 py-2.5 text-[14px] font-medium">
+                  <LogOut size={16} strokeWidth={1.5} /> {textos.sair}
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       )}
-      <nav
-        aria-label={rotulo}
-        className="no-print fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 grid gap-1 vidro rounded-full p-1.5 lg:hidden"
-        style={{ gridTemplateColumns: `repeat(${principais.length + (resto.length ? 1 : 0)}, minmax(0, 1fr))` }}
-      >
-        {principais.map((i) => {
-          const Icone = ICONES[i.icone]
-          const on = ativo(pathname, i.href)
-          return (
-            <Link
-              key={i.href}
-              href={i.href}
-              data-guia={`nav-${i.icone}`}
-              aria-current={on ? 'page' : undefined}
-              className={cn(
-                'flex h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium',
-                on ? 'bg-ink text-on-ink' : 'text-text-mid',
-              )}
-            >
-              <Icone size={19} strokeWidth={1.5} />
-              {i.label}
-            </Link>
-          )
-        })}
-        {resto.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setAberto((v) => !v)}
-            aria-expanded={aberto}
-            className={cn(
-              'relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium',
-              aberto ? 'bg-ink text-on-ink' : 'text-text-mid',
-            )}
-          >
-            {aberto ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
-            {mais}
-            {resto.some((i) => i.contador) && <span className="absolute right-[30%] top-2.5 h-2 w-2 rounded-full bg-accent" />}
-          </button>
-        )}
-      </nav>
     </>
-  )
-}
-
-function SideNavLista({ itens, pathname, onNavigate }: { itens: Item[]; pathname: string; onNavigate: () => void }) {
-  return (
-    <div className="grid grid-cols-2 gap-1">
-      {itens.map((i) => {
-        const Icone = ICONES[i.icone]
-        const on = ativo(pathname, i.href)
-        return (
-          <Link
-            key={i.href}
-            href={i.href}
-            data-guia={`nav-${i.icone}`}
-            onClick={onNavigate}
-            className={cn(
-              'flex items-center gap-3 rounded-2xl px-3.5 py-3.5 text-[14px]',
-              on ? 'bg-ink text-on-ink' : 'text-text-mid hover:bg-dark3',
-            )}
-          >
-            <Icone size={18} strokeWidth={1.5} />
-            {i.label}
-            {!!i.contador && <span className="rounded-full bg-ink px-1.5 text-[10px] text-on-ink">{i.contador}</span>}
-          </Link>
-        )
-      })}
-    </div>
   )
 }

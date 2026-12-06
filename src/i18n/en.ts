@@ -39,6 +39,8 @@ export const en: Dicionario = {
     descricao: 'Job tracking for window and glazing companies: time, stages, notes and photos.',
   },
   nav: {
+    abrirMenu: 'Open menu',
+    fecharMenu: 'Close menu',
     principal: 'Main navigation',
     mais: 'More',
     painel: 'Dashboard',

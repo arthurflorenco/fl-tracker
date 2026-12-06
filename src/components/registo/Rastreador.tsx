@@ -279,7 +279,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
           </details>
 
           {/* Sempre à mão: fica colado ao fundo do ecrã (acima da barra de navegação no telemóvel). */}
-          <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 lg:static">
+          <div className="sticky bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 lg:static">
             <SubmitButton
               size="lg"
               disabled={!tarefa || duracao <= 0}
