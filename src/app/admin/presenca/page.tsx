@@ -10,13 +10,17 @@ import { diasPermitidos } from '@/lib/quartos'
 import { exigirArea } from '@/lib/session'
 import { cn } from '@/lib/utils'
 import { presencaDoDia, presencasDoDia, presencasDoPerfilDesde } from '@/modules/presencas/queries'
-import { HORARIO_HABITUAL } from '@/modules/presencas/schema'
+import { HORARIO_HABITUAL, periodoUnico } from '@/modules/presencas/schema'
 import { minutosPorPessoaDia } from '@/modules/tempos/queries'
 import { listarPerfis } from '@/modules/utilizadores/queries'
 
 export const generateMetadata = tituloDaPagina('presenca')
 
-const periodo = (a: string | null, b: string | null) => (a && b ? `${a}–${b}` : '—')
+/** "08:30–17:15": primeira entrada e última saída (sem almoço). */
+const periodo = (p: Parameters<typeof periodoUnico>[0]) => {
+  const { entrada, saida } = periodoUnico(p)
+  return entrada && saida ? `${entrada}–${saida}` : '—'
+}
 
 export default async function PresencaPage(props: PageProps<'/admin/presenca'>) {
   const eu = await exigirArea('presenca')
@@ -53,14 +57,14 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
     <>
       <PageHeader eyebrow={t.nav.presenca} titulo={tp.titulo} descricao={tp.descricao} />
 
-      <nav className="mb-4 flex flex-wrap gap-2" aria-label={t.registo.dia}>
+      <nav className="-mx-1 mb-4 flex max-w-[480px] gap-2 overflow-x-auto px-1 pb-1" aria-label={t.registo.dia}>
         {dias.map((d) => (
           <Link
             key={d}
             href={`/admin/presenca?dia=${d}`}
             className={cn(
-              'px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[1px] shadow-[inset_0_0_0_1px_var(--line)]',
-              d === dia ? 'bg-accent text-[#fff] shadow-none' : 'text-text-mid hover:text-accent',
+              'shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold uppercase tracking-[1px]',
+              d === dia ? 'bg-white text-dark' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
             )}
           >
             {rotuloDia(d)}
@@ -69,13 +73,16 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
       </nav>
 
       <div className="flex flex-col gap-8">
-        <PresencaDia
-          key={`${dia}-${atual?.alteradoEm ?? 'nova'}`}
-          dia={dia}
-          atual={atual}
-          habitual={HORARIO_HABITUAL}
-          titulo={tp.doDia(rotuloDia(dia))}
-        />
+        <div className="w-full max-w-[480px]">
+          <PresencaDia
+            key={`${dia}-${atual?.alteradoEm ?? 'nova'}`}
+            dia={dia}
+            hoje={dia === dias[0]}
+            atual={atual}
+            habitual={HORARIO_HABITUAL}
+            titulo={tp.doDia(rotuloDia(dia))}
+          />
+        </div>
 
         {admin && (
           <section>
@@ -84,12 +91,11 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
               {emFalta > 0 && <span className="ml-3 text-danger">{tp.emFalta(emFalta)}</span>}
             </h2>
             <Card className="overflow-x-auto p-0 md:p-0">
-              <table className="w-full min-w-[560px] text-[14px]">
+              <table className="w-full min-w-[480px] text-[14px]">
                 <thead>
                   <tr className="text-left text-[10px] font-semibold uppercase tracking-[1.5px] text-text-dim">
                     <th className="px-4 py-3 font-semibold">{tp.pessoa}</th>
-                    <th className="px-4 py-3 font-semibold">{tp.manha}</th>
-                    <th className="px-4 py-3 font-semibold">{tp.tarde}</th>
+                    <th className="px-4 py-3 font-semibold">{tp.entradaSaida}</th>
                     <th className="px-4 py-3 text-right font-semibold">{tp.presente}</th>
                     <th className="px-4 py-3 text-right font-semibold">{tp.lancado}</th>
                     <th className="px-4 py-3 text-right font-semibold">{tp.porLancar}</th>
@@ -103,12 +109,11 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
                         <td className="px-4 py-2.5">{perfil.nome}</td>
                         {presenca ? (
                           <>
-                            <td className="px-4 py-2.5 tabular-nums">{periodo(presenca.entradaManha, presenca.saidaManha)}</td>
-                            <td className="px-4 py-2.5 tabular-nums">{periodo(presenca.entradaTarde, presenca.saidaTarde)}</td>
+                            <td className="px-4 py-2.5 tabular-nums">{periodo(presenca)}</td>
                             <td className="px-4 py-2.5 text-right font-bold tabular-nums">{f.duracao(presenca.minutos)}</td>
                           </>
                         ) : (
-                          <td colSpan={3} className="px-4 py-2.5 text-danger">
+                          <td colSpan={2} className="px-4 py-2.5 text-danger">
                             {tp.semPresenca}
                           </td>
                         )}
@@ -136,9 +141,7 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
                 <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4 md:px-5">
                   <span>
                     <span className="block text-[14px]">{f.diaSemana(`${p.dia}T12:00:00Z`)}</span>
-                    <span className="block text-[12px] tabular-nums text-text-mid">
-                      {periodo(p.entradaManha, p.saidaManha)} · {periodo(p.entradaTarde, p.saidaTarde)}
-                    </span>
+                    <span className="block text-[12px] tabular-nums text-text-mid">{periodo(p)}</span>
                   </span>
                   <span className="text-right text-[13px] tabular-nums">
                     <span className="block font-bold">{f.duracao(p.minutos)}</span>

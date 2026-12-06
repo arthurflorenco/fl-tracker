@@ -6,15 +6,16 @@
  */
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import { Search } from 'lucide-react'
+import { ChevronDown, Search } from 'lucide-react'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
 import { Card } from '@/components/ui/Card'
-import { Field, Input, Select, Textarea } from '@/components/ui/Field'
+import { Field, Input, Textarea } from '@/components/ui/Field'
+import { agoraParaCima, HoraQuartos } from '@/components/ui/HoraQuartos'
 import { useI18n } from '@/i18n/client'
 import { COOKIE_OBRA_DO_DIA } from '@/lib/obra-do-dia'
-import { opcoesHoras } from '@/lib/quartos'
 import { cn } from '@/lib/utils'
 import { registarHoras } from '@/modules/tempos/actions'
+import { Relogio } from './Relogio'
 
 export interface ObraRastreador {
   id: string
@@ -61,20 +62,10 @@ interface Props {
   registos: RegistoDoDia[]
 }
 
-const grande = 'py-4 text-[17px]'
-const INICIOS = opcoesHoras('00:00', '23:45')
-const FINS = opcoesHoras('00:15', '24:00')
 const min = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5))
+/** Duração no relógio: "1:45". */
+const relogioTexto = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
-
-/** Hora de Lisboa agora, arredondada ao quarto seguinte ("HH:MM"). */
-function agoraParaCima() {
-  const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-    .format(new Date())
-    .split(':')
-    .map(Number)
-  return hhmm(Math.min(24 * 60, Math.ceil((h * 60 + m) / 15) * 15))
-}
 
 export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, dias, ultimoFim, entrada, registos }: Props) {
   const { t, f } = useI18n()
@@ -125,121 +116,132 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
       />
     )
 
-  const porEtapa = tarefas.reduce<Record<string, TarefaRastreador[]>>((acc, x) => ((acc[x.etapaNome] ??= []).push(x), acc), {})
   const rotuloDia = (valor: string, i: number) => (i === 0 ? t.registo.hoje : i === 1 ? t.registo.ontem : f.diaSemana(`${valor}T12:00:00Z`))
+  const duracao = Math.max(0, min(fim) - min(inicio))
+  const limiteFim = dia === hoje ? agora : '24:00'
 
   return (
-    <div className="flex flex-col gap-6">
-      <Card className="flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-dim">{t.rastreador.obraDoDia}</p>
-          <p className="truncate text-[20px] font-bold leading-tight">
+    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-5">
+      <button
+        type="button"
+        onClick={() => setAEscolher(true)}
+        className="flex w-full items-center justify-between gap-4 rounded-2xl bg-dark2 px-5 py-4 text-left shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--accent)]"
+      >
+        <span className="min-w-0">
+          <span className="block text-[11px] font-semibold uppercase tracking-[1.5px] text-text-dim">{t.rastreador.obraDoDia}</span>
+          <span className="block truncate text-[18px] font-bold leading-tight">
             <span className="text-accent">{obra.codigo}</span> · {obra.titulo}
-          </p>
+          </span>
+        </span>
+        <ChevronDown size={20} strokeWidth={1.5} className="shrink-0 text-text-mid" aria-label={t.rastreador.mudarObra} />
+      </button>
+
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label={t.registo.dia}>
+        {dias.map((d, i) => (
+          <button
+            key={d}
+            type="button"
+            aria-pressed={d === dia}
+            onClick={() => {
+              setDia(d)
+              setInicioManual(null)
+              setFimManual(null)
+            }}
+            className={cn(
+              'shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold uppercase tracking-[1px] transition-colors',
+              d === dia ? 'bg-white text-dark' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
+            )}
+          >
+            {rotuloDia(d, i)}
+          </button>
+        ))}
+      </div>
+
+      <ActionForm action={registarHoras} resetOnSuccess={false} onSuccess={depoisDeEnviar} className="flex flex-col gap-6">
+        <input type="hidden" name="clientId" value={clientId} />
+        <input type="hidden" name="obraId" value={obra.id} />
+        <input type="hidden" name="obraEtapaId" value={tarefa ? (obra.etapas[tarefa.etapaModeloId] ?? '') : ''} />
+        <input type="hidden" name="atividadeId" value={tarefa?.id ?? ''} />
+        <input type="hidden" name="data" value={dia} />
+
+        <Relogio minutos={duracao}>
+          <span className="text-[12px] text-text-mid">
+            {dia === hoje && !fimManual ? t.rastreador.aTrabalharDesde(inicio) : `${inicio}–${fim}`}
+          </span>
+          <span className="text-[64px] font-bold leading-none tracking-[-2px] tabular-nums">{relogioTexto(duracao)}</span>
+          <span className="mt-1 text-[12px] text-text-dim">{t.rastreador.totalDia(f.duracao(totalDia))}</span>
+        </Relogio>
+
+        <div className="flex flex-col divide-y divide-line rounded-2xl bg-dark2 px-4 shadow-[inset_0_0_0_1px_var(--line)] [&>div]:py-3">
+          <HoraQuartos
+            name="inicio"
+            label={t.rastreador.inicio}
+            value={inicio}
+            onChange={(h) => {
+              setInicioManual(h)
+              if (min(fim) <= min(h)) setFimManual(hhmm(min(h) + 15))
+            }}
+            max={hhmm(Math.max(0, min(limiteFim) - 15))}
+          />
+          <HoraQuartos
+            name="fim"
+            label={t.rastreador.fim}
+            value={fim}
+            onChange={setFimManual}
+            min={hhmm(min(inicio) + 15)}
+            max={limiteFim}
+          />
         </div>
-        <button
-          type="button"
-          onClick={() => setAEscolher(true)}
-          className="text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent"
-        >
-          {t.rastreador.mudarObra}
-        </button>
-      </Card>
 
-      <Card>
-        <ActionForm action={registarHoras} resetOnSuccess={false} onSuccess={depoisDeEnviar} className="flex flex-col gap-5">
-          <input type="hidden" name="clientId" value={clientId} />
-          <input type="hidden" name="obraId" value={obra.id} />
-          <input type="hidden" name="obraEtapaId" value={tarefa ? (obra.etapas[tarefa.etapaModeloId] ?? '') : ''} />
-          <input type="hidden" name="atividadeId" value={tarefa?.id ?? ''} />
-
-          <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid">{t.rastreador.tarefa}</p>
-            <div className="flex flex-col gap-3">
-              {Object.entries(porEtapa).map(([etapa, lista]) => (
-                <div key={etapa} className="flex flex-wrap items-center gap-2">
-                  <span className="w-24 shrink-0 text-[11px] uppercase tracking-[1px] text-text-dim">{etapa}</span>
-                  {lista.map((x) => (
-                    <button
-                      key={x.id}
-                      type="button"
-                      aria-pressed={x.id === tarefaId}
-                      onClick={() => setTarefaId(x.id)}
-                      className={cn(
-                        'min-h-11 px-4 py-2 text-[15px] shadow-[inset_0_0_0_1px_var(--line)] transition-colors',
-                        x.id === tarefaId ? 'bg-accent text-[#fff] shadow-none' : 'hover:text-accent',
-                      )}
-                    >
-                      {x.nome}
-                    </button>
-                  ))}
-                </div>
-              ))}
-            </div>
-            {!tarefa && <p className="mt-2 text-[12px] text-text-dim">{t.rastreador.escolhaTarefa}</p>}
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <Field label={t.registo.dia} name="data">
-              <Select
-                name="data"
-                value={dia}
-                onChange={(e) => {
-                  setDia(e.target.value)
-                  setInicioManual(null)
-                  setFimManual(null)
-                }}
-                className={grande}
+        <div>
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[1.5px] text-text-mid">{t.rastreador.tarefa}</p>
+          <div className="flex flex-wrap gap-2">
+            {tarefas.map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                aria-pressed={x.id === tarefaId}
+                onClick={() => setTarefaId(x.id)}
+                className={cn(
+                  'min-h-11 rounded-full px-4 text-[14px] transition-colors',
+                  x.id === tarefaId ? 'bg-accent text-[#fff]' : 'shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
+                )}
               >
-                {dias.map((d, i) => (
-                  <option key={d} value={d}>
-                    {rotuloDia(d, i)}
-                  </option>
-                ))}
-              </Select>
+                {x.nome}
+              </button>
+            ))}
+          </div>
+          {!tarefa && <p className="mt-2 text-[12px] text-text-dim">{t.rastreador.escolhaTarefa}</p>}
+        </div>
+
+        <details className="group">
+          <summary className="cursor-pointer text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent">
+            {t.rastreador.maisDetalhes}
+          </summary>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <Field label={t.rastreador.km} name="km">
+              <Input key={`km-${clientId}`} name="km" inputMode="decimal" placeholder="0" />
             </Field>
-            <Field label={t.registo.das} name="inicio">
-              <Select name="inicio" value={inicio} onChange={(e) => setInicioManual(e.target.value)} className={cn(grande, 'tabular-nums')}>
-                {INICIOS.map((h) => (
-                  <option key={h} value={h}>
-                    {h}
-                  </option>
-                ))}
-              </Select>
+            <Field label={t.rastreador.vao} name="vao">
+              <Input key={`vao-${clientId}`} name="vao" placeholder={t.rastreador.vaoExemplo} />
             </Field>
-            <Field label={t.registo.as} name="fim">
-              <Select name="fim" value={fim} onChange={(e) => setFimManual(e.target.value)} className={cn(grande, 'tabular-nums')}>
-                {FINS.filter((h) => h > inicio).map((h) => (
-                  <option key={h} value={h}>
-                    {h}
-                  </option>
-                ))}
-              </Select>
+            <Field label={t.registo.notaOpcional} name="nota" className="sm:col-span-2">
+              <Textarea key={`nota-${clientId}`} name="nota" rows={2} placeholder={t.registo.oQueFicouFeito} />
             </Field>
           </div>
+        </details>
 
-          <details className="group">
-            <summary className="cursor-pointer text-[12px] font-semibold uppercase tracking-[1.5px] text-text-mid hover:text-accent">
-              {t.rastreador.maisDetalhes}
-            </summary>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <Field label={t.rastreador.km} name="km">
-                <Input key={`km-${clientId}`} name="km" inputMode="decimal" placeholder="0" />
-              </Field>
-              <Field label={t.rastreador.vao} name="vao">
-                <Input key={`vao-${clientId}`} name="vao" placeholder={t.rastreador.vaoExemplo} />
-              </Field>
-              <Field label={t.registo.notaOpcional} name="nota" className="sm:col-span-2">
-                <Textarea key={`nota-${clientId}`} name="nota" rows={2} placeholder={t.registo.oQueFicouFeito} />
-              </Field>
-            </div>
-          </details>
-
-          <SubmitButton size="lg" disabled={!tarefa}>
-            {tarefa ? t.rastreador.enviar(tarefa.nome, inicio, fim) : t.rastreador.enviarSemTarefa}
+        {/* Sempre à mão: fica colado ao fundo do ecrã (acima da barra de navegação no telemóvel). */}
+        <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 lg:bottom-4">
+          <SubmitButton
+            size="lg"
+            disabled={!tarefa || duracao <= 0}
+            className="min-h-[60px] rounded-full py-4 text-[16px] normal-case tracking-normal shadow-[0_8px_24px_rgba(0,0,0,0.35)] disabled:opacity-100 disabled:bg-dark3 disabled:text-text-mid"
+          >
+            {tarefa ? t.rastreador.gravar(tarefa.nome) : t.rastreador.enviarSemTarefa}
           </SubmitButton>
-        </ActionForm>
-      </Card>
+        </div>
+      </ActionForm>
 
       <div>
         <div className="mb-3 flex items-baseline justify-between">
@@ -248,12 +250,16 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
           </h2>
           <span className="text-[14px] font-bold">{f.duracao(totalDia)}</span>
         </div>
-        <Card className="divide-y divide-line p-0 md:p-0">
-          {doDia.length === 0 && <p className="p-5 text-[14px] text-text-dim">{t.rastreador.semRegistosDia}</p>}
+        <div className="flex flex-col gap-2">
+          {doDia.length === 0 && <p className="rounded-2xl bg-dark2 p-5 text-[14px] text-text-dim">{t.rastreador.semRegistosDia}</p>}
           {doDia.map((r) => (
-            <Link key={r.id} href={`/admin/tempos/${r.id}`} className="flex items-center justify-between gap-4 p-4 hover:bg-dark3 md:px-5">
+            <Link
+              key={r.id}
+              href={`/admin/tempos/${r.id}`}
+              className="flex items-center justify-between gap-4 rounded-2xl bg-dark2 px-5 py-4 hover:bg-dark3"
+            >
               <span className="min-w-0">
-                <span className="block truncate text-[14px]">
+                <span className="block truncate text-[15px]">
                   <span className="tabular-nums">
                     {r.inicio}–{r.fim}
                   </span>{' '}
@@ -261,10 +267,10 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
                 </span>
                 <span className="block truncate text-[12px] text-text-mid">{r.obraCodigo}</span>
               </span>
-              <span className="shrink-0 text-[14px] font-bold">{f.duracao(r.minutos)}</span>
+              <span className="shrink-0 text-[15px] font-bold tabular-nums">{relogioTexto(r.minutos)}</span>
             </Link>
           ))}
-        </Card>
+        </div>
       </div>
     </div>
   )

@@ -8,6 +8,7 @@ import {
   fimSugerido,
   inicioSugerido,
   isoDe,
+  ajustarHora,
   opcoesHoras,
   sobrepoe,
 } from './quartos'
@@ -30,6 +31,14 @@ describe('quartos de hora (a favor do funcionário)', () => {
   it('opções de 15 em 15 min', () => {
     expect(opcoesHoras('07:30', '08:15')).toEqual(['07:30', '07:45', '08:00', '08:15'])
     expect(opcoesHoras()).toHaveLength(96)
+  })
+
+  it('−15 / +15 respeita os limites', () => {
+    expect(ajustarHora('08:45', 15)).toBe('09:00')
+    expect(ajustarHora('08:45', -15)).toBe('08:30')
+    expect(ajustarHora('08:45', 15, '00:00', '08:45')).toBe('08:45')
+    expect(ajustarHora('08:00', -15, '08:00')).toBe('08:00')
+    expect(ajustarHora('23:45', 15)).toBe('24:00')
   })
 
   it('deteta sobreposição, incluindo registos em curso', () => {

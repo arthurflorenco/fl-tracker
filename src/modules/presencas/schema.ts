@@ -26,8 +26,14 @@ export interface Presenca {
   planilhaEnviadoEm?: string | null
 }
 
-/** Horário habitual, para pré-preencher. */
-export const HORARIO_HABITUAL = { entradaManha: '08:30', saidaManha: '12:30', entradaTarde: '13:30', saidaTarde: '17:30' } as const
+/** A presença como um só período (sem almoço): primeira entrada e última saída. */
+export const periodoUnico = (p: Pick<Presenca, 'entradaManha' | 'saidaManha' | 'entradaTarde' | 'saidaTarde'>) => ({
+  entrada: p.entradaManha ?? p.entradaTarde,
+  saida: p.saidaTarde ?? p.saidaManha,
+})
+
+/** Horário habitual, para pré-preencher (um só período: entrada e saída). */
+export const HORARIO_HABITUAL = { entrada: '08:30', saida: '17:30' } as const
 
 const hora = z.preprocess(
   (v) => (v === '' || v == null ? null : v),

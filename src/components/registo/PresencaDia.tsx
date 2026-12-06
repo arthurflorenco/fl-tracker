@@ -1,14 +1,15 @@
 'use client'
 /**
- * Presença do dia (entrada/saída da manhã e da tarde), preenchida uma vez por dia.
- * Vem com o horário habitual; depois de gravada mostra só o resumo (com "Alterar").
+ * Presença do dia: só entrada e saída, em quartos de hora (sem saída/entrada de almoço).
+ * Grava-se no período da manhã (entradaManha/saidaManha); a tarde fica vazia.
+ * Presenças antigas com dois períodos mostram-se juntas: a primeira entrada e a última saída.
  */
 import { useState } from 'react'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
-import { Card } from '@/components/ui/Card'
-import { Field, Input } from '@/components/ui/Field'
+import { agoraParaCima, HoraQuartos } from '@/components/ui/HoraQuartos'
 import { useI18n } from '@/i18n/client'
 import { registarPresenca } from '@/modules/presencas/actions'
+import { periodoUnico } from '@/modules/presencas/schema'
 
 export interface HorasPresenca {
   entradaManha: string | null
@@ -18,29 +19,46 @@ export interface HorasPresenca {
   minutos?: number
 }
 
+/** "08:07" → "08:00" (a presença trabalha em quartos). */
+const quarto = (h: string) => `${h.slice(0, 3)}${String(Math.floor(Number(h.slice(3, 5)) / 15) * 15).padStart(2, '0')}`
+const QUINZE_MIN = (h: string) => {
+  const m = Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5)) + 15
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+}
+
 export function PresencaDia({
   dia,
+  hoje,
   atual,
   habitual,
   titulo,
 }: {
   dia: string
+  /** É o dia de hoje? (a saída sugerida é "agora", até à habitual) */
+  hoje: boolean
   atual: HorasPresenca | null
-  habitual: HorasPresenca
+  habitual: { entrada: string; saida: string }
   titulo?: string
 }) {
   const { t, f } = useI18n()
   const [aEditar, setAEditar] = useState(!atual)
-  const valores = atual ?? habitual
-  const periodo = (a: string | null, b: string | null) => (a && b ? `${a}–${b}` : '—')
+  const unico = atual ? periodoUnico(atual) : null
+  const [entrada, setEntrada] = useState(quarto(unico?.entrada ?? habitual.entrada))
+  const [saida, setSaida] = useState(() => {
+    if (unico?.saida) return quarto(unico.saida)
+    if (!hoje) return habitual.saida
+    const agora = agoraParaCima()
+    return agora > entrada && agora < habitual.saida ? agora : habitual.saida
+  })
+  const rotulo = <p className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-dim">{titulo ?? t.rastreador.presencaHoje}</p>
 
-  if (!aEditar && atual)
+  if (!aEditar && atual && unico)
     return (
-      <Card className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-dark2 px-5 py-4 shadow-[inset_0_0_0_1px_var(--line)]">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-dim">{titulo ?? t.rastreador.presencaHoje}</p>
-          <p className="text-[15px] tabular-nums">
-            {periodo(atual.entradaManha, atual.saidaManha)} · {periodo(atual.entradaTarde, atual.saidaTarde)}
+          {rotulo}
+          <p className="text-[17px] tabular-nums">
+            {unico.entrada ?? '—'}–{unico.saida ?? '—'}
             <span className="ml-3 font-bold">{f.duracao(atual.minutos ?? 0)}</span>
           </p>
         </div>
@@ -51,30 +69,33 @@ export function PresencaDia({
         >
           {t.rastreador.alterar}
         </button>
-      </Card>
+      </div>
     )
 
   return (
-    <Card>
-      <ActionForm action={registarPresenca} resetOnSuccess={false} onSuccess={() => setAEditar(false)} className="flex flex-col gap-4">
+    <div className="rounded-2xl bg-dark2 p-5 shadow-[inset_0_0_0_1px_var(--line)]">
+      <ActionForm action={registarPresenca} resetOnSuccess={false} onSuccess={() => setAEditar(false)} className="flex flex-col gap-5">
         <input type="hidden" name="dia" value={dia} />
-        <p className="text-[11px] font-semibold uppercase tracking-[1.5px] text-text-dim">{titulo ?? t.rastreador.presencaHoje}</p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {(
-            [
-              ['entradaManha', t.rastreador.entradaManha],
-              ['saidaManha', t.rastreador.saidaManha],
-              ['entradaTarde', t.rastreador.entradaTarde],
-              ['saidaTarde', t.rastreador.saidaTarde],
-            ] as const
-          ).map(([nome, label]) => (
-            <Field key={nome} label={label} name={nome}>
-              <Input type="time" name={nome} step={300} defaultValue={valores[nome] ?? ''} className="py-3.5 text-[17px] tabular-nums" />
-            </Field>
-          ))}
+        <input type="hidden" name="entradaTarde" value="" />
+        <input type="hidden" name="saidaTarde" value="" />
+        {rotulo}
+        <div className="flex flex-col divide-y divide-line [&>div]:py-3">
+          <HoraQuartos
+            name="entradaManha"
+            label={t.presenca.entrada}
+            value={entrada}
+            onChange={(h) => {
+              setEntrada(h)
+              if (saida <= h) setSaida(QUINZE_MIN(h))
+            }}
+            max="23:30"
+          />
+          <HoraQuartos name="saidaManha" label={t.presenca.saida} value={saida} onChange={setSaida} min={QUINZE_MIN(entrada)} max="23:45" />
         </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <SubmitButton>{t.rastreador.guardarPresenca}</SubmitButton>
+        <div className="flex flex-col items-center gap-3">
+          <SubmitButton size="lg" className="rounded-full text-[16px] normal-case tracking-normal">
+            {t.rastreador.guardarPresenca}
+          </SubmitButton>
           {atual && (
             <button type="button" onClick={() => setAEditar(false)} className="text-[12px] text-text-mid hover:text-accent">
               {t.rastreador.cancelar}
@@ -82,6 +103,6 @@ export function PresencaDia({
           )}
         </div>
       </ActionForm>
-    </Card>
+    </div>
   )
 }

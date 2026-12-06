@@ -53,6 +53,16 @@ export function opcoesHoras(de = '00:00', ate = '23:45') {
   return out
 }
 
+/** "HH:MM" → minutos desde as 00:00 ("24:00" → 1440). */
+export const minutosDe = minutos
+/** Minutos → "HH:MM" (1440 → "24:00"). */
+export const horaDeMinutos = hhmm
+
+/** Soma `delta` minutos a uma hora, presa entre `min` e `max` (ex.: botões −15 / +15). */
+export function ajustarHora(h: string, delta: number, min = '00:00', max = '24:00') {
+  return hhmm(Math.min(minutos(max), Math.max(minutos(min), minutos(h) + delta)))
+}
+
 /** Duração em minutos entre dois quartos (sempre múltiplo de 15). */
 export const duracaoMin = (inicio: string, fim: string) => Math.round((ms(fim) - ms(inicio)) / 60_000)
 
