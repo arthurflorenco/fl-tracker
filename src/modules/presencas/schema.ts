@@ -21,6 +21,9 @@ export interface Presenca {
   origem: Origem
   criadoEm: string
   alteradoEm: string
+  /** Último envio para a planilha da empresa (modules/planilhas/enviar.ts). */
+  planilhaHash?: string | null
+  planilhaEnviadoEm?: string | null
 }
 
 /** Horário habitual, para pré-preencher. */

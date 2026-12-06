@@ -12,6 +12,11 @@ export interface Empresa {
   /** Logótipo da empresa (URL público), mostrado ao lado de "FL Tracker". */
   logoUrl: string | null
   criadoEm: string
+  /**
+   * Planilhas Google da empresa (Apps Script em docs/planilhas/): para onde vão as horas e presenças
+   * lançadas na app. Só no servidor (o segredo nunca vai para o browser).
+   */
+  planilhas?: { url: string; segredo: string } | null
 }
 
 /**

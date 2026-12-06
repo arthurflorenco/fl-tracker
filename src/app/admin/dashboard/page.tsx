@@ -8,6 +8,9 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { exigirModulo } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
+import { db } from '@/lib/mock/store'
+import { SincronizarPlanilha } from '@/components/planilhas/SincronizarPlanilha'
+import { pendentes } from '@/modules/planilhas/enviar'
 import { cn } from '@/lib/utils'
 import { dadosDashboard, lerFiltros, PERIODOS_DASHBOARD, type FiltrosDashboard } from '@/modules/tempos/dashboard'
 
@@ -47,6 +50,11 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
     ][],
   )}`
 
+  // Planilhas Google ligadas (só no servidor; o segredo nunca sai daqui).
+  const comPlanilhas = !!db().empresas.find((e) => e.id === eu.empresaId)?.planilhas
+  const pend = comPlanilhas ? pendentes(eu.empresaId) : null
+  const porEnviar = pend ? pend.horas.length + pend.presencas.length : 0
+
   return (
     <>
       <PageHeader
@@ -54,9 +62,12 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
         titulo={td.titulo}
         descricao={td.periodoDe(f.data(`${fl.de}T12:00:00Z`), f.data(`${fl.ate}T12:00:00Z`))}
         acoes={
-          <a href={exportar} className={buttonClass({ variant: 'secondary' })}>
-            <Download size={16} strokeWidth={1.5} /> {td.exportar}
-          </a>
+          <>
+            {comPlanilhas && <SincronizarPlanilha pendentes={porEnviar} />}
+            <a href={exportar} className={buttonClass({ variant: 'secondary' })}>
+              <Download size={16} strokeWidth={1.5} /> {td.exportar}
+            </a>
+          </>
         }
       />
 

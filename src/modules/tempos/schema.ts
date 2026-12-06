@@ -30,6 +30,9 @@ export interface RegistoTempo {
   estadoSync: EstadoSync
   criadoEm: string
   arquivadoEm: string | null
+  /** Último envio para a planilha da empresa (modules/planilhas/enviar.ts). */
+  planilhaHash?: string | null
+  planilhaEnviadoEm?: string | null
 }
 
 /** "HH:MM" em quartos de hora ("24:00" = fim do dia). Ver src/lib/quartos.ts. */

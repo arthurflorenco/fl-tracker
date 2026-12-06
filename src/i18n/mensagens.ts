@@ -100,6 +100,8 @@ export const MENSAGENS_EN: Record<string, string> = {
   'Equipa criada.': 'Team created.',
   'Já existe um utilizador com este email.': 'A user with this email already exists.',
   'Email ou palavra-passe errados.': 'Wrong email or password.',
+  'A planilha já está em dia.': 'The spreadsheet is already up to date.',
+  'Não foi possível enviar para a planilha. Tente de novo daqui a pouco.': 'Could not send to the spreadsheet. Please try again shortly.',
   'Demasiadas tentativas. Espere 15 minutos e tente de novo.': 'Too many attempts. Wait 15 minutes and try again.',
   'Código errado. Use o código que está agora na app do autenticador.':
     'Wrong code. Use the code currently shown in your authenticator app.',

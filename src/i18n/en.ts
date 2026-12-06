@@ -404,6 +404,11 @@ export const en: Dicionario = {
     pessoas: (n) => (n === 1 ? '1 person' : `${n} people`),
     csv: { pessoa: 'Person', dia: 'Day', presente: 'Hours present', lancado: 'Hours logged', porLancar: 'Not logged' },
   },
+  planilhas: {
+    sincronizar: 'Send to spreadsheet',
+    emDia: 'Spreadsheet up to date',
+    pendentes: (n) => (n === 1 ? '1 row waiting to be sent' : `${n} rows waiting to be sent`),
+  },
   autenticador: {
     codigoTitulo: 'Authenticator code',
     codigoTexto: 'Open the authenticator app on your phone and enter the 6-digit FL Tracker code.',

@@ -70,13 +70,15 @@ function doFormularioNovo(l: string[]): string[] {
   return [carimbo, departamento, tarefaMan, nome, iniMan, fimMan, '', '', obsMan, data]
 }
 
+/** Linhas escritas pela própria app (coluna "Origem"): já estão na app, não se importam outra vez. */
+const daApp = (l: string[]) => l.some((c) => c.trim() === 'App FL Tracker')
 const novoCaminho = path.join(pasta, 'diario-novo.csv')
-const diarioNovo = fs.existsSync(novoCaminho) ? ler('diario-novo.csv').filter((l) => l.length >= 10 && l[0]) : []
+const diarioNovo = fs.existsSync(novoCaminho) ? ler('diario-novo.csv').filter((l) => l.length >= 10 && l[0] && !daApp(l)) : []
 /** Linha na folha de origem ("12" no diário antigo, "novo 3" no formulário novo; 1 = cabeçalho). */
 const diarioAntigo = ler('diario.csv').filter((l) => l.length >= 6 && l[0])
 const diario = [...diarioAntigo, ...diarioNovo.map(doFormularioNovo)]
 const linhaDoDiario = (i: number) => (i < diarioAntigo.length ? String(i + 2) : `novo ${i - diarioAntigo.length + 2}`)
-const presenca = ler('presenca.csv').filter((l) => l.length >= 3 && l[0])
+const presenca = ler('presenca.csv').filter((l) => l.length >= 3 && l[0] && !daApp(l))
 
 /** Junta o agrupamento automático com o que já foi revisto à mão (coluna 2 do ficheiro existente). */
 function comRevisao(ficheiro: string, automatico: Agrupamento[]) {

@@ -415,6 +415,11 @@ export const pt = {
     pessoas: (n: number) => (n === 1 ? '1 pessoa' : `${n} pessoas`),
     csv: { pessoa: 'Pessoa', dia: 'Dia', presente: 'Horas presentes', lancado: 'Horas lançadas', porLancar: 'Por lançar' },
   },
+  planilhas: {
+    sincronizar: 'Enviar para a planilha',
+    emDia: 'Planilha em dia',
+    pendentes: (n: number) => (n === 1 ? '1 linha por enviar à planilha' : `${n} linhas por enviar à planilha`),
+  },
   autenticador: {
     codigoTitulo: 'Código do autenticador',
     codigoTexto: 'Abra a app do autenticador no telemóvel e escreva o código de 6 dígitos do FL Tracker.',

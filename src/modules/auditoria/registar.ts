@@ -1,6 +1,7 @@
 import 'server-only'
 import { after } from 'next/server'
 import { agendarGravacao, db, novoId } from '@/lib/mock/store'
+import { sincronizarPlanilhas } from '@/modules/planilhas/enviar'
 import type { EntradaHistorico, Origem } from './schema'
 
 type Nova = Omit<EntradaHistorico, 'id' | 'empresaId' | 'criadoEm' | 'origem' | 'motivo' | 'antes' | 'depois' | 'obraId'> & {
@@ -37,8 +38,14 @@ export function registarHistorico(e: Nova) {
   // Toda a escrita passa por aqui: grava os dados partilhados (demonstração no Netlify) e
   // mantém o servidor vivo até a gravação acabar, mesmo depois de a resposta sair.
   const gravacao = agendarGravacao()
+  // Empresas com planilhas Google ligadas: depois de gravar, envia o que mudou (horas e presenças).
+  const comPlanilhas = !!db().empresas.find((x) => x.id === entrada.empresaId)?.planilhas
   try {
-    if (gravacao) after(() => gravacao)
+    if (gravacao || comPlanilhas)
+      after(async () => {
+        await gravacao
+        if (comPlanilhas) await sincronizarPlanilhas(entrada.empresaId).catch((erro) => console.error('[planilhas] envio falhou:', erro))
+      })
   } catch {
     // Fora de um pedido (ex.: testes): não há resposta a prolongar.
   }
