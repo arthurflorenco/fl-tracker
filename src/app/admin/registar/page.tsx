@@ -7,7 +7,7 @@ import { Rastreador, type ObraRastreador, type RegistoDoDia, type TarefaRastread
 import { chaveDia } from '@/lib/format'
 import { COOKIE_OBRA_DO_DIA } from '@/lib/obra-do-dia'
 import { temModulo } from '@/lib/modulos'
-import { diasPermitidos, horaDe } from '@/lib/quartos'
+import { diasPermitidos, ePossivelFolga, horaDe } from '@/lib/quartos'
 import { exigirArea } from '@/lib/session'
 import { atividadesDe, etapasModelo, obraEtapasDasObras } from '@/modules/etapas/queries'
 import { obrasVisiveis } from '@/modules/obras/queries'
@@ -87,7 +87,7 @@ export default async function RegistarPage(props: PageProps<'/admin/registar'>) 
       <PageHeader eyebrow={t.nav.registar} titulo={t.rastreador.titulo} descricao={t.rastreador.descricao} />
 
       <div className="flex flex-col gap-6">
-        {comPresenca && !presencaHoje && (
+        {comPresenca && !presencaHoje && !ePossivelFolga(hoje) && (
           <Link href="/admin/presenca" className="block text-[13px] text-text-mid hover:text-accent">
             {t.presenca.lembrete} <span className="text-accent">{t.presenca.registarAgora} →</span>
           </Link>

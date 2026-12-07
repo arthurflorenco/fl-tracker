@@ -15,6 +15,10 @@ import {
   verificarPalavraPasse,
 } from '@/lib/supabase/auth'
 import { seguirParaAutenticador, usaAutenticador } from '@/lib/supabase/mfa'
+import { enviarEmail } from '@/lib/email'
+import { IDIOMA_PADRAO } from '@/i18n/config'
+import { urlBase } from '@/modules/qr/qr'
+import { emailConvite } from './email-convite'
 import { perfilDoConvite } from './queries'
 import { alterarPessoaSchema, CONVITE_DIAS, convidarSchema, novoUtilizadorSchema, semEmail } from './schema'
 
@@ -107,8 +111,9 @@ export async function alterarPessoa(_: Resultado | null, formData: FormData): Pr
 }
 
 /**
- * Convida a pessoa: grava o email e gera um link de uso único (/convite/<token>, 7 dias), que a
- * administração envia por WhatsApp ou email. Com Supabase: `auth.admin.inviteUserByEmail`.
+ * Convida a pessoa: grava o email, gera um link de uso único (/convite/<token>, 7 dias) e envia-o
+ * por email (lib/email.ts). O link fica também visível para copiar (ex.: WhatsApp) — e é o caminho
+ * quando o email não sai (sem configuração ou erro do serviço).
  */
 export async function convidarPessoa(_: Resultado | null, formData: FormData): Promise<Resultado> {
   const eu = await exigirSessao()
@@ -124,16 +129,29 @@ export async function convidarPessoa(_: Resultado | null, formData: FormData): P
   p.conviteToken = Buffer.from(bytes).toString('base64url')
   p.conviteExpiraEm = new Date(Date.now() + CONVITE_DIAS * 86_400_000).toISOString()
   p.conviteAceiteEm = null
+  const empresa = db().empresas.find((e) => e.id === eu.empresaId)?.nome ?? ''
+  const conteudo = emailConvite({
+    idioma: IDIOMA_PADRAO,
+    nome: p.nome,
+    quem: eu.nome,
+    empresa,
+    link: `${await urlBase()}/convite/${p.conviteToken}`,
+    dias: CONVITE_DIAS,
+  })
+  const envio = await enviarEmail({ para: p.email, ...conteudo, responderPara: semEmail(eu.email) ? null : eu.email })
+  if (!envio.enviado) console.error('[convite] email não enviado:', envio.erro)
   registarHistorico({
     entidade: 'perfis',
     entidadeId: p.id,
     acao: 'alterar',
-    resumo: `Convidou ${p.nome} (${p.email})`,
-    depois: { email: p.email, conviteExpiraEm: p.conviteExpiraEm },
+    resumo: `Convidou ${p.nome} (${p.email})${envio.enviado ? ' — email enviado' : ' — email não enviado'}`,
+    depois: { email: p.email, conviteExpiraEm: p.conviteExpiraEm, emailEnviado: envio.enviado },
     autorId: eu.id,
   })
   revalidatePath('/admin/utilizadores')
-  return { ok: true, mensagem: 'Convite criado. Copie o link e envie-o à pessoa.' }
+  return envio.enviado
+    ? { ok: true, mensagem: 'Convite enviado por email.' }
+    : { ok: true, mensagem: 'Convite criado, mas o email não foi enviado. Copie o link e envie-o à pessoa.' }
 }
 
 /**

@@ -382,6 +382,8 @@ export const pt = {
     fotografia: 'Fotografia',
   },
   presenca: {
+    folga: 'Folga',
+    trabalheiNesteDia: 'Trabalhei neste dia',
     titulo: 'Presença',
     descricao: 'A que horas entrou e saiu. Uma vez por dia — depois é só lançar as horas nas obras.',
     doDia: (dia: string) => `Presença · ${dia}`,
@@ -403,6 +405,7 @@ export const pt = {
     registarAgora: 'Registar',
   },
   semana: {
+    folga: 'folga',
     titulo: 'Resumo semanal',
     de: (de: string, ate: string) => `De ${de} a ${ate}`,
     exportar: 'Exportar CSV',

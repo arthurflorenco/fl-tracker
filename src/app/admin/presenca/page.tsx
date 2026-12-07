@@ -6,7 +6,8 @@ import { PresencaDia } from '@/components/registo/PresencaDia'
 import { chaveDia } from '@/lib/format'
 import { exigirModulo } from '@/lib/modulos'
 import { eAdmin } from '@/lib/permissions'
-import { diasPermitidos } from '@/lib/quartos'
+import { diasPermitidos, ePossivelFolga } from '@/lib/quartos'
+import { Badge } from '@/components/ui/Badge'
 import { exigirArea } from '@/lib/session'
 import { cn } from '@/lib/utils'
 import { presencaDoDia, presencasDoDia, presencasDoPerfilDesde } from '@/modules/presencas/queries'
@@ -51,7 +52,9 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
           .sort((a, b) => Number(!!a.presenca) - Number(!!b.presenca) || a.perfil.nome.localeCompare(b.perfil.nome, 'pt'))
       })()
     : []
-  const emFalta = equipa.filter((x) => !x.presenca).length
+  // Ao fim de semana, sem presença = folga (não conta como em falta).
+  const folgaDoDia = ePossivelFolga(dia)
+  const emFalta = folgaDoDia ? 0 : equipa.filter((x) => !x.presenca).length
 
   return (
     <>
@@ -75,6 +78,7 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <div className="w-full max-w-[480px] lg:max-w-none">
           <PresencaDia
+            folga={folgaDoDia}
             key={`${dia}-${atual?.alteradoEm ?? 'nova'}`}
             dia={dia}
             hoje={dia === dias[0]}
@@ -113,8 +117,8 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
                             <td className="px-4 py-2.5 text-right font-bold tabular-nums">{f.duracao(presenca.minutos)}</td>
                           </>
                         ) : (
-                          <td colSpan={2} className="px-4 py-2.5 text-danger">
-                            {tp.semPresenca}
+                          <td colSpan={2} className={cn('px-4 py-2.5', !folgaDoDia && 'text-danger')}>
+                            {folgaDoDia ? <Badge tom="apagado">{tp.folga}</Badge> : tp.semPresenca}
                           </td>
                         )}
                         <td className="px-4 py-2.5 text-right tabular-nums">{lancado ? f.duracao(lancado) : '—'}</td>

@@ -213,7 +213,8 @@ describe('registo de horas', () => {
     expect((await horas('2026-10-14', '08:00', '08:45')).ok).toBe(true) // encostado: ok
     expect((await horas('2026-10-01', '08:00', '09:00')).ok).toBe(false) // mais de 7 dias
     expect((await horas('2026-10-14', '07:10', '08:00')).ok).toBe(false) // não é quarto de hora
-    expect((await horas('2026-10-14', '11:00', '12:00')).ok).toBe(false) // no futuro
+    expect((await horas('2026-10-14', '11:00', '12:00')).ok).toBe(true) // mais tarde hoje: pode
+    expect((await horas('2026-10-15', '08:00', '09:00')).ok).toBe(false) // dia futuro
   })
 
   it('recusa um elemento de outra obra', async () => {

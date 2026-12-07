@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { exigirModulo } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
 import { cn } from '@/lib/utils'
+import { ePossivelFolga } from '@/lib/quartos'
 import { dadosSemana } from '@/modules/tempos/dashboard'
 import { outraSemana } from '@/modules/tempos/semana'
 
@@ -85,7 +86,11 @@ export default async function ResumoSemanalPage(props: PageProps<'/admin/resumo-
                       const falta = c.presente != null && c.presente > c.lancado
                       return (
                         <td key={i} className="px-2 py-2.5 text-right tabular-nums">
-                          <span className={cn('block', c.lancado ? 'font-bold' : 'text-text-dim')}>{dur(c.lancado)}</span>
+                          {!c.lancado && c.presente == null && ePossivelFolga(s.dias[i]) ? (
+                            <span className="block text-[11px] text-text-dim">{ts.folga}</span>
+                          ) : (
+                            <span className={cn('block', c.lancado ? 'font-bold' : 'text-text-dim')}>{dur(c.lancado)}</span>
+                          )}
                           {c.presente != null && (
                             <span className={cn('block text-[11px]', falta ? 'text-danger' : 'text-text-dim')}>
                               {ts.presente(f.duracao(c.presente))}

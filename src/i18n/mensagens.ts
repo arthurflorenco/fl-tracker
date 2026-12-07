@@ -72,6 +72,9 @@ export const MENSAGENS_EN: Record<string, string> = {
   'Pessoa atualizada.': 'Person updated.',
   'Não pode tirar-se a si próprio da administração.': 'You cannot remove yourself from management.',
   'Convite criado. Copie o link e envie-o à pessoa.': 'Invite created. Copy the link and send it to the person.',
+  'Convite enviado por email.': 'Invite sent by email.',
+  'Convite criado, mas o email não foi enviado. Copie o link e envie-o à pessoa.':
+    'Invite created, but the email was not sent. Copy the link and send it to the person.',
   'Só pode registar a presença dos últimos 7 dias.': 'You can only record attendance for the last 7 days.',
   'Presença guardada.': 'Attendance saved.',
   'Hora inválida.': 'Invalid time.',

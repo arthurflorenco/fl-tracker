@@ -31,6 +31,15 @@ export function agoraParaCima() {
   return horaDeMinutos(Math.min(24 * 60, Math.ceil((h * 60 + m) / QUARTO_MIN) * QUARTO_MIN))
 }
 
+/** Hora de Lisboa agora, arredondada ao quarto anterior ("HH:MM"). */
+export function agoraParaBaixo() {
+  const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .format(new Date())
+    .split(':')
+    .map(Number)
+  return horaDeMinutos(Math.floor((h * 60 + m) / QUARTO_MIN) * QUARTO_MIN)
+}
+
 const redondo =
   'grid size-12 shrink-0 place-items-center rounded-full bg-dark3 transition-colors hover:text-accent active:bg-line disabled:opacity-30'
 

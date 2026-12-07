@@ -371,6 +371,8 @@ export const en: Dicionario = {
     fotografia: 'Photo',
   },
   presenca: {
+    folga: 'Day off',
+    trabalheiNesteDia: 'I worked this day',
     titulo: 'Attendance',
     descricao: 'When you came in and left. Once a day — then just log hours on projects.',
     doDia: (dia) => `Attendance · ${dia}`,
@@ -392,6 +394,7 @@ export const en: Dicionario = {
     registarAgora: 'Record',
   },
   semana: {
+    folga: 'day off',
     titulo: 'Weekly summary',
     de: (de, ate) => `From ${de} to ${ate}`,
     exportar: 'Export CSV',

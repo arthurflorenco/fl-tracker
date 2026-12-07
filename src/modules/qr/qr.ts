@@ -4,8 +4,12 @@ import { headers } from 'next/headers'
 
 /** URL absoluto do QR: NEXT_PUBLIC_APP_URL (produção: https://app.example.com) ou o host do pedido. */
 export async function urlDoToken(token: string) {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? (await origemDoPedido())
-  return `${base.replace(/\/$/, '')}/q/${token}`
+  return `${await urlBase()}/q/${token}`
+}
+
+/** Endereço da app sem barra final: NEXT_PUBLIC_APP_URL ou o host do pedido (também usado nos emails). */
+export async function urlBase() {
+  return (process.env.NEXT_PUBLIC_APP_URL || (await origemDoPedido())).replace(/\/$/, '')
 }
 
 async function origemDoPedido() {
