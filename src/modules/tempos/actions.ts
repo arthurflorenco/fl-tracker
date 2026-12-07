@@ -170,7 +170,7 @@ export async function registarHoras(_: Resultado | null, formData: FormData): Pr
     }
   const inicio = isoDe(v.data.data, v.data.inicio)
   const fim = isoDe(v.data.data, v.data.fim)
-  if (fim > arredondarFim(agora)) return { ok: false, erro: 'Não pode lançar horas no futuro.', campos: { fim: ['No futuro.'] } }
+  // Qualquer hora do dia escolhido (também mais tarde do que agora); dias futuros já ficam de fora acima.
   if (sobrepoe({ inicio, fim }, registosDe(eu.id))) return { ok: false, erro: SOBREPOSTO, campos: { inicio: [SOBREPOSTO] } }
 
   const registo = {
@@ -227,7 +227,8 @@ export async function corrigirTempo(_: Resultado | null, formData: FormData): Pr
   // Sempre em quartos de hora: início para baixo, fim para cima.
   const inicio = arredondarInicio(inputLisboaParaIso(v.data.inicio))
   const fim = arredondarFim(inputLisboaParaIso(v.data.fim))
-  if (fim > arredondarFim(new Date()))
+  // Pode acabar mais tarde hoje, mas não num dia futuro.
+  if (fim > isoDe(diasPermitidos(new Date())[0], '24:00'))
     return { ok: false, erro: 'O fim não pode ser no futuro.', campos: { fim: ['O fim não pode ser no futuro.'] } }
   // Um registo ainda em curso só a administração fecha por aqui (o próprio termina no ecrã de registo).
   const emCurso = r.fim == null

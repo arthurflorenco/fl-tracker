@@ -19,6 +19,7 @@ export const mockHeaders = {
     set: (nome: string, valor: string) => void cookiesDoPedido.set(nome, valor),
     delete: (nome: string) => void cookiesDoPedido.delete(nome),
   }),
+  headers: async () => new Headers({ host: 'localhost:3000' }),
 }
 
 /** `redirect('/x')` lança `Redirecionado('/x')`; `notFound()` lança `NaoEncontrado`. */

@@ -156,7 +156,8 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
 
   const rotuloDia = (valor: string, i: number) => (i === 0 ? t.registo.hoje : i === 1 ? t.registo.ontem : f.diaSemana(`${valor}T12:00:00Z`))
   const duracao = Math.max(0, min(fim) - min(inicio))
-  const limiteFim = dia === hoje ? agora : '24:00'
+  // Abre com a hora atual, mas pode escolher-se qualquer hora do dia (também mais tarde do que agora).
+  const limiteFim = '24:00'
 
   return (
     <div className="mx-auto flex w-full max-w-[480px] flex-col gap-5 lg:grid lg:max-w-none lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-6">

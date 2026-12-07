@@ -9,6 +9,7 @@ import {
   inicioSugerido,
   isoDe,
   ajustarHora,
+  ePossivelFolga,
   opcoesHoras,
   sobrepoe,
 } from './quartos'
@@ -31,6 +32,13 @@ describe('quartos de hora (a favor do funcionário)', () => {
   it('opções de 15 em 15 min', () => {
     expect(opcoesHoras('07:30', '08:15')).toEqual(['07:30', '07:45', '08:00', '08:15'])
     expect(opcoesHoras()).toHaveLength(96)
+  })
+
+  it('sábado e domingo são folga possível', () => {
+    expect(ePossivelFolga('2026-12-05')).toBe(true) // sábado
+    expect(ePossivelFolga('2026-12-06')).toBe(true) // domingo
+    expect(ePossivelFolga('2026-12-07')).toBe(false) // segunda
+    expect(ePossivelFolga('2026-12-04')).toBe(false) // sexta
   })
 
   it('−15 / +15 respeita os limites', () => {

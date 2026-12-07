@@ -6,7 +6,8 @@
  */
 import { useState } from 'react'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
-import { agoraParaCima, HoraQuartos } from '@/components/ui/HoraQuartos'
+import { agoraParaBaixo, HoraQuartos } from '@/components/ui/HoraQuartos'
+import { ajustarHora } from '@/lib/quartos'
 import { useI18n } from '@/i18n/client'
 import { registarPresenca } from '@/modules/presencas/actions'
 import { periodoUnico } from '@/modules/presencas/schema'
@@ -32,8 +33,11 @@ export function PresencaDia({
   atual,
   habitual,
   titulo,
+  folga,
 }: {
   dia: string
+  /** Sábado/domingo sem registo: aparece como "Folga" (trabalhar ao fim de semana é opcional). */
+  folga?: boolean
   /** É o dia de hoje? (a saída sugerida é "agora", até à habitual) */
   hoje: boolean
   atual: HorasPresenca | null
@@ -41,16 +45,32 @@ export function PresencaDia({
   titulo?: string
 }) {
   const { t, f } = useI18n()
-  const [aEditar, setAEditar] = useState(!atual)
+  const [aEditar, setAEditar] = useState(!atual && !folga)
   const unico = atual ? periodoUnico(atual) : null
-  const [entrada, setEntrada] = useState(quarto(unico?.entrada ?? habitual.entrada))
+  // Hoje, sem registo, abre com a hora atual; pode escolher-se qualquer hora.
+  const [entrada, setEntrada] = useState(() => quarto(unico?.entrada ?? (hoje ? agoraParaBaixo() : habitual.entrada)))
   const [saida, setSaida] = useState(() => {
     if (unico?.saida) return quarto(unico.saida)
-    if (!hoje) return habitual.saida
-    const agora = agoraParaCima()
-    return agora > entrada && agora < habitual.saida ? agora : habitual.saida
+    return habitual.saida > entrada ? habitual.saida : ajustarHora(entrada, 15, '00:00', '23:45')
   })
   const rotulo = <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{titulo ?? t.rastreador.presencaHoje}</p>
+
+  if (!aEditar && !atual && folga)
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] bg-dark2 px-5 py-4 shadow-suave">
+        <div>
+          {rotulo}
+          <p className="text-[17px]">{t.presenca.folga}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setAEditar(true)}
+          className="rounded-full bg-ink px-4 py-2.5 text-[13px] font-medium text-on-ink hover:opacity-90"
+        >
+          {t.presenca.trabalheiNesteDia}
+        </button>
+      </div>
+    )
 
   if (!aEditar && atual && unico)
     return (
@@ -96,7 +116,7 @@ export function PresencaDia({
           <SubmitButton size="lg" className="rounded-full text-[16px] normal-case tracking-normal">
             {t.rastreador.guardarPresenca}
           </SubmitButton>
-          {atual && (
+          {(atual || folga) && (
             <button type="button" onClick={() => setAEditar(false)} className="text-[12px] text-text-mid hover:text-accent">
               {t.rastreador.cancelar}
             </button>

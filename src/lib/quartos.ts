@@ -63,6 +63,12 @@ export function ajustarHora(h: string, delta: number, min = '00:00', max = '24:0
   return hhmm(Math.min(minutos(max), Math.max(minutos(min), minutos(h) + delta)))
 }
 
+/**
+ * Sábado ou domingo ("AAAA-MM-DD", dia de Lisboa): trabalhar é opcional — sem registo, é folga
+ * (não aparece como "em falta").
+ */
+export const ePossivelFolga = (dia: string) => [0, 6].includes(new Date(`${dia}T12:00:00Z`).getUTCDay())
+
 /** Duração em minutos entre dois quartos (sempre múltiplo de 15). */
 export const duracaoMin = (inicio: string, fim: string) => Math.round((ms(fim) - ms(inicio)) / 60_000)
 
