@@ -1,22 +1,21 @@
 /**
  * Logótipo (provisório): o símbolo F/ da Florenço's Studio — um F de barras e uma barra inclinada.
  * Desenhado numa grelha de 113×100 a partir de florencostudio/public/images/icon.png.
- * Cores da marca: a barra de cima do F em verde; o resto em tinta (escuro no claro, branco no escuro).
+ * Cores: a barra de cima do F em laranja (o destaque da app); o resto em tinta (escuro no claro, branco no escuro).
  * O ícone da app (src/app/icon.svg e apple-icon.png) é gerado por scripts/gerar-icone.py com as mesmas formas.
  */
 
-/** Barra de cima do F (verde da marca). */
+/** Barra de cima do F (destaque laranja da app). */
 const VERDE_PATHS = ['M0 0H62.4V22.4H0Z']
 /** Resto do F e a barra inclinada (tinta). */
 const BASE_PATHS = ['M0 45.9H58.8V67H22.4V100H0Z', 'M91 0H113L93.5 100H71Z']
 
-const VERDE = '#94DA3A'
 const ICON_VIEWBOX = '0 0 113 100'
 const FULL_VIEWBOX = '0 0 420 100'
 
 const THEME_FILLS = {
-  dark: { base: '#FFFFFF', verde: VERDE }, // data-theme="dark"
-  light: { base: '#212D22', verde: VERDE }, // data-theme="light"
+  dark: { base: '#FFFFFF', verde: '#FF6A3D' }, // data-theme="dark"
+  light: { base: '#151515', verde: '#F4511E' }, // data-theme="light"
 } as const
 
 function Marca({ base, verde, crop }: { base: string; verde: string; crop: 'icon' | 'full' }) {

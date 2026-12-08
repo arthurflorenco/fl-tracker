@@ -51,7 +51,7 @@ export interface Item {
 const ativo = (pathname: string, href: string) => (href === '/admin' ? pathname === '/admin' : pathname.startsWith(href))
 
 /** Lateral em desktop/tablet horizontal. */
-export function SideNav({ itens, rotulo }: { itens: Item[]; rotulo: string }) {
+export function SideNav({ itens, rotulo, recolhida }: { itens: Item[]; rotulo: string; recolhida?: boolean }) {
   const pathname = usePathname()
   return (
     <nav className="flex flex-col gap-1" aria-label={rotulo}>
@@ -64,14 +64,17 @@ export function SideNav({ itens, rotulo }: { itens: Item[]; rotulo: string }) {
             href={i.href}
             data-guia={`nav-${i.icone}`}
             aria-current={on ? 'page' : undefined}
+            aria-label={recolhida ? i.label : undefined}
+            title={recolhida ? i.label : undefined}
             className={cn(
-              'group flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[14px] font-normal transition-colors',
+              'group flex items-center gap-3 rounded-2xl py-2.5 text-[14px] font-normal transition-colors',
+              recolhida ? 'justify-center px-0' : 'px-3.5',
               on ? 'bg-dark2 text-white shadow-suave' : 'text-text-mid hover:bg-dark2/60 hover:text-white',
             )}
           >
             <Icone size={18} strokeWidth={1.5} />
-            <span className="flex-1">{i.label}</span>
-            {!!i.contador && <span className="rounded-full bg-ink px-1.5 text-[10px] text-on-ink">{i.contador}</span>}
+            {!recolhida && <span className="flex-1">{i.label}</span>}
+            {!recolhida && !!i.contador && <span className="rounded-full bg-ink px-1.5 text-[10px] text-on-ink">{i.contador}</span>}
           </Link>
         )
       })}

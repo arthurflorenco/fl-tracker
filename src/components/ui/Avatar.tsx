@@ -36,7 +36,7 @@ export function Avatar({
         // eslint-disable-next-line @next/next/no-img-element
         <img src={imagem} alt="" className="h-[72%] w-[72%] object-contain" />
       ) : (
-        <span className="text-[12px] font-semibold text-[#212D22]">{iniciais(nome)}</span>
+        <span className="text-[12px] font-semibold text-[#151515]">{iniciais(nome)}</span>
       )}
     </span>
   )
