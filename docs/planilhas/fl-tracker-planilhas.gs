@@ -7,7 +7,8 @@
  * Instalação (uma vez, na conta Google dona das planilhas):
  *  1. script.google.com → Novo projeto → colar este ficheiro.
  *  2. ⚙ Definições do projeto → Fuso horário: o da empresa (ex.: Europe/Lisbon).
- *     Propriedades do script → adicionar:
+ *     Configuração — em CONFIG (abaixo, só na cópia privada do projeto, nunca no repositório) ou nas
+ *     Propriedades do script (têm prioridade):
  *       SEGREDO           (dado pela app; o mesmo fica configurado na app)
  *       PLANILHA_HORAS    (ID da planilha das horas: o texto entre /d/ e /edit no endereço)
  *       PLANILHA_PRESENCA (ID da planilha das presenças)
@@ -18,24 +19,29 @@
  * - Escreve por NOME de coluna (lê a 1.ª linha). Colunas que não existam são ignoradas.
  * - Acrescenta no fim as colunas "ID FL Tracker" e "Origem" (se ainda não existirem).
  * - Se o ID já estiver na planilha, ATUALIZA essa linha (correções feitas na app); senão acrescenta uma linha.
- * - Valores "AAAA-MM-DD" → data; "HH:MM" → hora; "AAAA-MM-DDTHH:MM…Z" → data e hora.
+ * - Valores "AAAA-MM-DD" → data; "HH:MM" → hora; "AAAA-MM-DDTHH:MM…Z" → data e hora (como texto, ver converter).
  */
+var CONFIG = { SEGREDO: '', PLANILHA_HORAS: '', PLANILHA_PRESENCA: '' }
 var COL_ID = 'ID FL Tracker'
 var COL_ORIGEM = 'Origem'
 var ORIGEM = 'App FL Tracker'
 // Coluna que identifica o separador certo dentro de cada planilha (o das respostas do formulário).
 var MARCA = { horas: 'Hora inicio montagem', presenca: 'entrada manha' }
 
+/** Propriedade do script ou, se não existir, o valor em CONFIG. */
+function cfg(nome) {
+  return PropertiesService.getScriptProperties().getProperty(nome) || CONFIG[nome] || ''
+}
+
 function doPost(e) {
-  var props = PropertiesService.getScriptProperties()
   var pedido
   try {
     pedido = JSON.parse(e.postData.contents)
   } catch (err) {
     return resposta({ ok: false, erro: 'JSON inválido' })
   }
-  if (!pedido || pedido.segredo !== props.getProperty('SEGREDO')) return resposta({ ok: false, erro: 'Sem autorização' })
-  var idPlanilha = props.getProperty(pedido.folha === 'presenca' ? 'PLANILHA_PRESENCA' : 'PLANILHA_HORAS')
+  if (!pedido || !cfg('SEGREDO') || pedido.segredo !== cfg('SEGREDO')) return resposta({ ok: false, erro: 'Sem autorização' })
+  var idPlanilha = cfg(pedido.folha === 'presenca' ? 'PLANILHA_PRESENCA' : 'PLANILHA_HORAS')
   if (!idPlanilha) return resposta({ ok: false, erro: 'Planilha não configurada' })
 
   var lock = LockService.getScriptLock()
@@ -84,13 +90,7 @@ function doPost(e) {
 
 /** Para testar no browser: abrir o URL da aplicação Web mostra se está configurada (sem dados). */
 function doGet() {
-  var p = PropertiesService.getScriptProperties()
-  return resposta({
-    ok: true,
-    horas: !!p.getProperty('PLANILHA_HORAS'),
-    presenca: !!p.getProperty('PLANILHA_PRESENCA'),
-    segredo: !!p.getProperty('SEGREDO'),
-  })
+  return resposta({ ok: true, horas: !!cfg('PLANILHA_HORAS'), presenca: !!cfg('PLANILHA_PRESENCA'), segredo: !!cfg('SEGREDO') })
 }
 
 function separador(planilha, marca) {
@@ -118,14 +118,19 @@ function cabecalhos(folha) {
   return cab
 }
 
+/**
+ * Datas e horas vão como TEXTO no formato das respostas do formulário ("2026/12/04",
+ * "2026/12/07 13:00:03", "08:30:00"): a planilha converte-os como se fossem escritos à mão.
+ * (Um objeto Date não é gravado em linhas escondidas por um filtro da tabela — ficava vazio.)
+ */
 function converter(v) {
   if (typeof v !== 'string') return v
   var m
-  if ((m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/))) return new Date(+m[1], +m[2] - 1, +m[3])
+  if ((m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/))) return m[1] + '/' + m[2] + '/' + m[3]
   // Horas como texto "HH:MM:00": a planilha converte-as como se fossem escritas à mão (um Date de 1899
   // ficaria desviado pelo fuso histórico de Lisboa).
   if ((m = v.match(/^(\d{2}):(\d{2})$/))) return v + ':00'
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) return new Date(v)
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) return Utilities.formatDate(new Date(v), Session.getScriptTimeZone(), 'yyyy/MM/dd HH:mm:ss')
   return v
 }
 

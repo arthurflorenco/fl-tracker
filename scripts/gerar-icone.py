@@ -8,10 +8,10 @@ import struct
 import zlib
 from pathlib import Path
 
-FUNDO = (0x21, 0x2D, 0x22)  # verde-escuro da marca
-VERDE = (0x94, 0xDA, 0x3A)  # verde da marca
+FUNDO = (0x15, 0x15, 0x15)  # quase preto
+VERDE = (0xF4, 0x51, 0x1E)  # laranja (destaque da app)
 
-# Polígonos (pontos, cor) na grelha 113×100 — tudo em verde sobre o fundo escuro, como o ícone da marca.
+# Polígonos (pontos, cor) na grelha 113×100 — F/ em laranja sobre fundo quase preto.
 POLIGONOS = [
     ([(0, 0), (62.4, 0), (62.4, 22.4), (0, 22.4)], VERDE),
     ([(0, 45.9), (58.8, 45.9), (58.8, 67), (22.4, 67), (22.4, 100), (0, 100)], VERDE),

@@ -1,20 +1,16 @@
 import Link from 'next/link'
-import { LogOut } from 'lucide-react'
+import { cookies } from 'next/headers'
 import Logo from '@/components/ui/Logo'
-import { Avatar } from '@/components/ui/Avatar'
-import ThemeSwitch from '@/components/ui/ThemeSwitch'
-import { IdiomaSwitch } from '@/components/ui/IdiomaSwitch'
 import { getI18n } from '@/i18n/server'
-import type { Dicionario } from '@/i18n'
 import { podeVerArea } from '@/lib/permissions'
-import { sair } from '@/app/entrar/actions'
 import type { Perfil } from '@/modules/utilizadores/schema'
 import { empresaPorId } from '@/modules/empresas/queries'
 import { registoAtivo } from '@/modules/tempos/queries'
 import { moduloLigado } from '@/lib/modulos-regra'
 import { NAV } from './nav'
-import { MenuMovel, SideNav, type Item } from './NavLinks'
+import { MenuMovel, type Item } from './NavLinks'
 import { TrabalhoEmCurso } from './TrabalhoEmCurso'
+import { BarraLateral, COOKIE_LATERAL } from './BarraLateral'
 
 export async function AppShell({ perfil, children }: { perfil: Perfil; children: React.ReactNode }) {
   const { t } = await getI18n()
@@ -28,26 +24,17 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
   const ativo = registoAtivo(perfil.id)
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr]">
-      <aside className="no-print sticky top-0 hidden h-dvh p-3 lg:block">
-        <div className="flex h-full flex-col gap-7 vidro rounded-[var(--radius-card)] px-3 py-5">
-          <Link href="/admin" className="flex items-center gap-3 px-2" aria-label={t.nav.marca}>
-            <Logo crop="icon" className="h-8 w-auto" />
-            <span className="min-w-0">
-              <span className="block text-[15px] font-semibold tracking-[-0.3px]">FL Tracker</span>
-              {empresa && <span className="block truncate text-[11px] text-text-dim">{empresa.nome}</span>}
-            </span>
-          </Link>
-          <SideNav itens={itens} rotulo={t.nav.principal} />
-          <div className="mt-auto flex flex-col gap-3">
-            <Utilizador perfil={perfil} t={t} imagem={empresa?.logoUrl} />
-            <div className="flex items-center justify-between gap-3">
-              <ThemeSwitch />
-              <IdiomaSwitch />
-            </div>
-          </div>
-        </div>
-      </aside>
+    <div className="min-h-dvh lg:grid lg:grid-cols-[auto_1fr]">
+      <BarraLateral
+        itens={itens}
+        rotulo={t.nav.principal}
+        empresa={empresa?.nome ?? null}
+        nome={perfil.nome}
+        papel={t.rotulos.papel[perfil.papel]}
+        imagem={empresa?.logoUrl}
+        recolhidaInicial={(await cookies()).get(COOKIE_LATERAL)?.value === 'recolhida'}
+        textos={{ marca: t.nav.marca, recolher: t.nav.recolherMenu, expandir: t.nav.expandirMenu, sair: t.comum.sair }}
+      />
 
       <div className="flex min-w-0 flex-col">
         <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 px-4 pb-2 pt-[calc(0.6rem+env(safe-area-inset-top))] lg:hidden">
@@ -81,23 +68,6 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
 
         <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 pb-12 pt-3 md:px-8 lg:pb-16 lg:pt-10">{children}</main>
       </div>
-    </div>
-  )
-}
-
-function Utilizador({ perfil, t, imagem }: { perfil: Perfil; t: Dicionario; imagem?: string | null }) {
-  return (
-    <div className="flex items-center gap-3 rounded-2xl bg-dark2 py-2 pl-2 pr-1 shadow-suave">
-      <Avatar nome={perfil.nome} imagem={imagem} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[14px] font-medium">{perfil.nome}</p>
-        <p className="text-[11px] text-text-dim">{t.rotulos.papel[perfil.papel]}</p>
-      </div>
-      <form action={sair}>
-        <button type="submit" className="p-2 text-text-mid hover:text-accent" aria-label={t.comum.sair}>
-          <LogOut size={16} strokeWidth={1.5} />
-        </button>
-      </form>
     </div>
   )
 }

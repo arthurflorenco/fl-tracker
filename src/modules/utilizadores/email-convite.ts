@@ -46,7 +46,7 @@ export function emailConvite(o: { idioma: Idioma; nome: string; quem: string; em
   const html = `<!doctype html><html><body style="margin:0;background:#EFE6DD;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#151515">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFE6DD;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:24px;padding:36px 32px">
-<tr><td style="font-size:22px;font-weight:600;letter-spacing:-0.5px;padding-bottom:24px"><span style="color:#94DA3A">F</span>/ FL Tracker</td></tr>
+<tr><td style="font-size:22px;font-weight:600;letter-spacing:-0.5px;padding-bottom:24px"><span style="color:#F4511E">F</span>/ FL Tracker</td></tr>
 <tr><td style="font-size:16px;line-height:1.55;padding-bottom:8px">${esc(t.ola(primeiro))}</td></tr>
 <tr><td style="font-size:16px;line-height:1.55;padding-bottom:8px">${esc(t.corpo(o.quem, o.empresa))}</td></tr>
 <tr><td style="font-size:16px;line-height:1.55;padding-bottom:28px">${esc(t.passo)}</td></tr>

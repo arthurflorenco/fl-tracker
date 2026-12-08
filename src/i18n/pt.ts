@@ -50,6 +50,8 @@ export const pt = {
     descricao: 'Acompanhamento de obras para empresas de caixilharia: tempo, etapas, notas e fotografias.',
   },
   nav: {
+    recolherMenu: 'Recolher menu',
+    expandirMenu: 'Abrir menu lateral',
     abrirMenu: 'Abrir menu',
     fecharMenu: 'Fechar menu',
     principal: 'Navegação principal',
