@@ -200,3 +200,47 @@ body::before {
   .no-print { display: none !important; }
   body, html { background: #fff !important; color: #111 !important; }
 }
+
+/* Avisos (components/ui/Aviso.tsx): entra a deslizar de baixo; o visto desenha-se; o erro abana. */
+.aviso-entra { animation: aviso-entra 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes aviso-entra {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+.aviso-visto { stroke-dasharray: 24; stroke-dashoffset: 24; animation: aviso-visto 0.4s 0.15s ease-out forwards; }
+@keyframes aviso-visto { to { stroke-dashoffset: 0; } }
+.aviso-abana { animation: aviso-abana 0.4s 0.1s ease-in-out; }
+@keyframes aviso-abana {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+/* Ecrã de carregamento (components/ui/Carregamento.tsx): aparece só depois de 150 ms (sem piscar). */
+.carregamento-aparece { animation: carregamento-aparece 0.3s 0.15s ease-out both; }
+@keyframes carregamento-aparece {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+.carregamento-logo { animation: carregamento-logo 1.8s ease-in-out infinite; }
+@keyframes carregamento-logo {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%       { transform: scale(0.94); opacity: 0.75; }
+}
+/* Barra: avança depressa até ~85 % e depois devagar (o tempo real não se conhece). */
+.carregamento-barra { animation: carregamento-barra 9s cubic-bezier(0.1, 0.7, 0.2, 1) forwards; }
+@keyframes carregamento-barra {
+  0%   { width: 4%; }
+  30%  { width: 70%; }
+  100% { width: 94%; }
+}
+.carregamento-frase { animation: carregamento-frase 0.35s ease-out both; }
+@keyframes carregamento-frase {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-entra, .aviso-abana, .carregamento-logo, .carregamento-frase { animation: none; }
+  .aviso-visto { animation: none; stroke-dashoffset: 0; }
+}

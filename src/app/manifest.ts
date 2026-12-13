@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'FL Tracker',
     short_name: 'FL Tracker',
     description: 'Acompanhamento de obras para empresas de caixilharia: tempo, etapas, notas e fotografias.',
-    start_url: '/admin',
+    start_url: '/admin/registar',
     scope: '/',
     display: 'standalone',
     orientation: 'any',

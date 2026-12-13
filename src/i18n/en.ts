@@ -830,6 +830,22 @@ export const en: Dicionario = {
     sim: 'Yes',
     nao: 'No',
   },
+  aviso: {
+    enviado: 'Sent',
+    naoEnviado: 'Could not send',
+    semLigacao: 'No internet connection or the server did not respond. Please try again.',
+    fechar: 'Close notice',
+  },
+  carregamento: {
+    titulo: 'Loading',
+    frases: [
+      'Reading your data…',
+      'Getting everything ready for you…',
+      'Organising the jobs…',
+      'Counting the quarter hours…',
+      'Almost there…',
+    ],
+  },
   rotulos: {
     papel: {
       admin: 'Management',

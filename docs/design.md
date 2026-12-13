@@ -69,3 +69,7 @@ shadcn/ui chart (Recharts) em `src/components/ui/shadcn/chart.tsx` — instalado
 - `public/login.webp` (metade direita das páginas de entrada no computador): "Fachada geométrica refletindo um céu
   alaranjado ao pôr do sol", de **Yue WU** no Unsplash — https://unsplash.com/photos/u9Qs6QBI5_M (Licença Unsplash).
   Reduzida a 1200px e convertida para webp (~75 KB).
+
+## Avisos e carregamento
+- **Avisos** (`components/ui/Aviso.tsx`): pílula de vidro em baixo. Visto verde + "Enviado" quando a ação corre bem; "!" vermelho + "Não foi possível enviar" e o motivo quando falha (também sem rede). Todos os `<ActionForm>` mostram-no sozinhos; desliga-se com `aviso={false}` (login).
+- **Carregamento** (`components/ui/Carregamento.tsx`, usado em `app/loading.tsx` e `app/admin/loading.tsx`): F/ a pulsar, frases que mudam (`t.carregamento.frases`) e barra laranja. Só aparece depois de 150 ms.

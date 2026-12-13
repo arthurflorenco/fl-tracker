@@ -23,7 +23,7 @@ export default async function CodigoPage() {
       </div>
       <h1 className="text-[32px] font-medium leading-[1.05] tracking-[-1px]">{a.codigoTitulo}</h1>
       <p className="mt-4 text-[14px] text-text-mid">{a.codigoTexto}</p>
-      <ActionForm action={entrarComCodigo} resetOnSuccess={false} className="mt-8 flex flex-col gap-4">
+      <ActionForm aviso={false} action={entrarComCodigo} resetOnSuccess={false} className="mt-8 flex flex-col gap-4">
         <Field label={a.codigo} name="codigo">
           <Input
             name="codigo"

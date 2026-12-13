@@ -840,6 +840,22 @@ export const pt = {
     sim: 'Sim',
     nao: 'Não',
   },
+  aviso: {
+    enviado: 'Enviado',
+    naoEnviado: 'Não foi possível enviar',
+    semLigacao: 'Sem ligação à internet ou o servidor não respondeu. Tente de novo.',
+    fechar: 'Fechar aviso',
+  },
+  carregamento: {
+    titulo: 'A carregar',
+    frases: [
+      'Estamos a ler os dados…',
+      'A preparar o melhor ambiente para si…',
+      'A organizar as obras…',
+      'A contar os quartos de hora…',
+      'Quase pronto…',
+    ],
+  },
   rotulos: {
     papel: PAPEL_LABEL,
     tipoEquipa: TIPO_EQUIPA_LABEL,
