@@ -51,7 +51,7 @@ export default async function AtivarAutenticadorPage() {
       <img src={data.totp.qr_code} alt="QR" className="mt-6 h-56 w-56 self-center rounded-2xl bg-[#fff] p-3" />
       <p className="mt-4 text-[13px] text-text-mid">{a.semCamara}</p>
       <code className="mt-2 select-all break-all bg-dark2 px-3 py-2 text-[14px] tracking-[1px]">{data.totp.secret}</code>
-      <ActionForm action={ativarAutenticador} resetOnSuccess={false} className="mt-6 flex flex-col gap-4">
+      <ActionForm aviso={false} action={ativarAutenticador} resetOnSuccess={false} className="mt-6 flex flex-col gap-4">
         <input type="hidden" name="factorId" value={data.id} />
         <Field label={t.autenticador.codigo} name="codigo">
           <Input

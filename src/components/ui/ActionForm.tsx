@@ -4,6 +4,7 @@ import type { Resultado } from '@/lib/acao'
 import { cn } from '@/lib/utils'
 import { Button } from './Button'
 import { useI18n } from '@/i18n/client'
+import { useAviso } from './Aviso'
 
 type Acao = (estado: Resultado | null, formData: FormData) => Promise<Resultado>
 
@@ -22,15 +23,34 @@ export function ActionForm({
   className,
   resetOnSuccess = true,
   onSuccess,
+  aviso = true,
 }: {
   action: Acao
   children: ReactNode
   className?: string
   resetOnSuccess?: boolean
   onSuccess?: (r: Extract<Resultado, { ok: true }>) => void
+  /** Mostra o aviso em baixo ("Enviado" / "Não foi possível enviar" + motivo). Desligar em formulários que mudam de página. */
+  aviso?: boolean
 }) {
+  const avisos = useAviso()
+  const { t, msg } = useI18n()
   const [estado, formAction, pendente] = useActionState(async (anterior: Resultado | null, formData: FormData) => {
-    const r = await action(anterior, formData)
+    let r: Resultado
+    try {
+      r = await action(anterior, formData)
+    } catch (e) {
+      // Um redirect() da ação não é um erro: deixa passar.
+      if (e && typeof e === 'object' && 'digest' in e && String((e as { digest: unknown }).digest).startsWith('NEXT_REDIRECT')) throw e
+      // Sem rede ou servidor em baixo: avisa em vez de não acontecer nada.
+      r = { ok: false, erro: t.aviso.semLigacao }
+    }
+    // Ação que mudou de página (redirect): não há resultado a mostrar.
+    if (!r || typeof r !== 'object') return anterior
+    if (aviso) {
+      if (r.ok) avisos.ok(r.mensagem ? msg(r.mensagem) : undefined)
+      else avisos.erro(msg(r.erro))
+    }
     if (r.ok) onSuccess?.(r)
     return r
   }, null)
@@ -57,7 +77,7 @@ export function ActionForm({
           }}
         >
           {children}
-          <Mensagem estado={estado} />
+          {!aviso && <Mensagem estado={estado} />}
         </form>
       </PendenteContext.Provider>
     </ErrosContext.Provider>
@@ -79,8 +99,15 @@ export function SubmitButton({ children, pendente, ...props }: React.ComponentPr
   const pending = useContext(PendenteContext)
   const { t } = useI18n()
   return (
-    <Button type="submit" disabled={pending || props.disabled} {...props}>
-      {pending ? (pendente ?? t.comum.aGuardar) : children}
+    <Button type="submit" disabled={pending || props.disabled} aria-busy={pending || undefined} {...props}>
+      {pending ? (
+        <>
+          <span aria-hidden className="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          {pendente ?? t.comum.aGuardar}
+        </>
+      ) : (
+        children
+      )}
     </Button>
   )
 }

@@ -36,7 +36,7 @@ export default async function EntrarPage(props: PageProps<'/entrar'>) {
       <p className="mt-4 text-[14px] text-text-mid">{real ? t.entrar.textoReal : t.entrar.texto}</p>
 
       {real && (
-        <ActionForm
+        <ActionForm aviso={false}
           action={entrarComEmail}
           resetOnSuccess={false}
           className="card-premium mt-8 flex flex-col gap-4 rounded-[var(--radius-card)] bg-dark2 p-6 lg:bg-transparent lg:p-0 lg:shadow-none"

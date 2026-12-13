@@ -8,6 +8,7 @@ import { getSessao } from '@/lib/session'
 import { FaixaDemo } from '@/components/guia/FaixaDemo'
 import { Guia } from '@/components/guia/Guia'
 import { IdiomaProvider } from '@/i18n/client'
+import { AvisoProvider } from '@/components/ui/Aviso'
 import { getI18n } from '@/i18n/server'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -46,9 +47,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <IdiomaProvider idioma={idioma}>
           <ThemeProvider>
-            {MODO_DEMO && <FaixaDemo />}
-            {children}
-            {MODO_DEMO && <Guia perfilId={sessao?.id ?? null} />}
+            <AvisoProvider>
+              {MODO_DEMO && <FaixaDemo />}
+              {children}
+              {MODO_DEMO && <Guia perfilId={sessao?.id ?? null} />}
+            </AvisoProvider>
           </ThemeProvider>
         </IdiomaProvider>
       </body>

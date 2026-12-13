@@ -1,4 +1,5 @@
 'use client'
+import { useAviso } from '@/components/ui/Aviso'
 import { useI18n } from '@/i18n/client'
 import { useRef, useState, useTransition } from 'react'
 import { Camera } from 'lucide-react'
@@ -24,6 +25,7 @@ export function FotoRapida({
   const [estado, setEstado] = useState<Resultado | null>(null)
   const { t, msg } = useI18n()
   const [pendente, startTransition] = useTransition()
+  const aviso = useAviso()
 
   async function enviar(ficheiro: File) {
     setEstado(null)
@@ -32,6 +34,7 @@ export function FotoRapida({
       dataUrl = await comprimirImagem(ficheiro, FOTO_MAX_BYTES)
     } catch {
       setEstado({ ok: false, erro: t.foto.ilegivel })
+      aviso.erro(t.foto.ilegivel)
       return
     }
     const fd = new FormData()
@@ -42,9 +45,17 @@ export function FotoRapida({
     fd.set('legenda', legenda)
     fd.set('dataUrl', dataUrl)
     startTransition(async () => {
-      const r = await carregarFotografia(null, fd)
+      let r: Resultado
+      try {
+        r = await carregarFotografia(null, fd)
+      } catch {
+        r = { ok: false, erro: t.aviso.semLigacao }
+      }
       setEstado(r)
-      if (r.ok) setLegenda('')
+      if (r.ok) {
+        setLegenda('')
+        aviso.ok(r.mensagem ? msg(r.mensagem) : undefined)
+      } else aviso.erro(msg(r.erro))
     })
   }
 
@@ -67,9 +78,9 @@ export function FotoRapida({
         <Camera size={16} strokeWidth={1.5} />
         {pendente ? t.foto.aEnviar : t.foto.tirar}
       </button>
-      {estado && (
+      {estado && !estado.ok && (
         <p role="status" className={`text-[13px] ${estado.ok ? 'text-ok' : 'text-danger'}`}>
-          {msg((estado.ok ? estado.mensagem : estado.erro) ?? '')}
+          {msg(estado.erro)}
         </p>
       )}
     </div>
