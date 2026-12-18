@@ -91,6 +91,11 @@ export const registarHorasSchema = z
 export const corrigirTempoSchema = z
   .object({
     registoId: z.string().min(1),
+    /** Tarefa (atividade) certa; vazio = fica a mesma. A etapa deduz-se da tarefa. */
+    atividadeId: z
+      .string()
+      .optional()
+      .transform((v) => v || null),
     inicio: z.iso.datetime({ local: true, message: 'Data de início inválida.' }),
     fim: z.iso.datetime({ local: true, message: 'Data de fim inválida.' }),
     motivo: z.string().trim().min(3, 'Indique o motivo da correção.'),

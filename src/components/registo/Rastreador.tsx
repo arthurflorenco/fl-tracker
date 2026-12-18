@@ -15,6 +15,7 @@ import { agoraParaCima, HoraQuartos } from '@/components/ui/HoraQuartos'
 import { useI18n } from '@/i18n/client'
 import { COOKIE_OBRA_DO_DIA } from '@/lib/obra-do-dia'
 import { cn } from '@/lib/utils'
+import { minutosPeriodo, sobreposicaoAlmoco } from '@/lib/horario'
 import { registarHoras } from '@/modules/tempos/actions'
 import { LeitorQr } from './LeitorQr'
 import { Relogio } from './Relogio'
@@ -155,7 +156,9 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
     )
 
   const rotuloDia = (valor: string, i: number) => (i === 0 ? t.registo.hoje : i === 1 ? t.registo.ontem : f.diaSemana(`${valor}T12:00:00Z`))
-  const duracao = Math.max(0, min(fim) - min(inicio))
+  // O almoço (12:30–13:30) não conta como trabalho (src/lib/horario.ts).
+  const duracao = minutosPeriodo(inicio, fim)
+  const almoco = fim > inicio ? sobreposicaoAlmoco(min(inicio), min(fim)) : 0
   // Abre com a hora atual, mas pode escolher-se qualquer hora do dia (também mais tarde do que agora).
   const limiteFim = '24:00'
 
@@ -207,6 +210,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
             {dia === hoje && !fimManual ? t.rastreador.aTrabalharDesde(inicio) : `${inicio}–${fim}`}
           </span>
           <span className="numero-pixel text-[64px] leading-none tabular-nums lg:text-[104px]">{relogioTexto(duracao)}</span>
+          {almoco > 0 && <span className="mt-1 text-[12px] font-medium text-accent">{t.rastreador.semAlmoco(f.duracao(almoco))}</span>}
           <span className="mt-1 text-[12px] text-text-dim">{t.rastreador.totalDia(f.duracao(totalDia))}</span>
         </Relogio>
       </section>

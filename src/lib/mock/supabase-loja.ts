@@ -35,6 +35,7 @@ export const TABELAS = [
   'custosHora',
   'custosDiretos',
   'presencas',
+  'movimentosHoras',
 ] as const satisfies readonly (keyof Db)[]
 type Tabela = (typeof TABELAS)[number]
 

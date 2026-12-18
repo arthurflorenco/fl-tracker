@@ -10,7 +10,7 @@ import { agoraParaBaixo, HoraQuartos } from '@/components/ui/HoraQuartos'
 import { ajustarHora } from '@/lib/quartos'
 import { useI18n } from '@/i18n/client'
 import { registarPresenca } from '@/modules/presencas/actions'
-import { periodoUnico } from '@/modules/presencas/schema'
+import { minutosPresentes, periodoUnico } from '@/modules/presencas/schema'
 
 export interface HorasPresenca {
   entradaManha: string | null
@@ -79,7 +79,7 @@ export function PresencaDia({
           {rotulo}
           <p className="text-[17px] tabular-nums">
             {unico.entrada ?? '—'}–{unico.saida ?? '—'}
-            <span className="ml-3 font-bold">{f.duracao(atual.minutos ?? 0)}</span>
+            <span className="ml-3 font-bold">{f.duracao(minutosPresentes(atual))}</span>
           </p>
         </div>
         <button

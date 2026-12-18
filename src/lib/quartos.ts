@@ -5,6 +5,7 @@
  * inteiras), por isso arredonda-se diretamente em milissegundos.
  */
 import { chaveDia, fmtHora, inputLisboaParaIso } from './format'
+import { HORARIO_PADRAO, type Horario } from './horario'
 
 export const QUARTO_MIN = 15
 const Q = QUARTO_MIN * 60_000
@@ -71,6 +72,22 @@ export const ePossivelFolga = (dia: string) => [0, 6].includes(new Date(`${dia}T
 
 /** Duração em minutos entre dois quartos (sempre múltiplo de 15). */
 export const duracaoMin = (inicio: string, fim: string) => Math.round((ms(fim) - ms(inicio)) / 60_000)
+
+/**
+ * Minutos de TRABALHO entre dois instantes: a duração menos o almoço (hora de Lisboa) que fique
+ * dentro do intervalo. 08:30–17:30 → 480. É o que se grava em `duracaoMin` dos registos de tempo.
+ */
+export function duracaoTrabalho(inicio: string, fim: string, horario: Horario = HORARIO_PADRAO) {
+  const a = ms(inicio)
+  const b = ms(fim)
+  let almoco = 0
+  for (const dia of new Set([chaveDia(new Date(a)), chaveDia(new Date(b))])) {
+    const ai = ms(isoDe(dia, horario.almocoInicio))
+    const af = ms(isoDe(dia, horario.almocoFim))
+    almoco += Math.max(0, Math.min(b, af) - Math.max(a, ai))
+  }
+  return Math.round((b - a - almoco) / 60_000)
+}
 
 /** Há sobreposição com outro registo da mesma pessoa? Registos em curso ocupam até ao infinito. */
 export function sobrepoe(novo: { inicio: string; fim: string | null }, outros: { inicio: string; fim: string | null }[]) {

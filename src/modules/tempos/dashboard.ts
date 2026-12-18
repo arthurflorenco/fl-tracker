@@ -1,4 +1,5 @@
 import 'server-only'
+import { minutosPresentes } from '@/modules/presencas/schema'
 /**
  * Dados do dashboard de horas (só administração). Lê registos e presenças da empresa,
  * aplica os filtros e agrega com `agregar` (funções puras em agregados.ts).
@@ -79,7 +80,7 @@ export function dadosDashboard(empresaId: string, fl: FiltrosDashboard) {
   const presencas: LinhaPresenca[] = comPresenca
     ? d.presencas
         .filter((p) => p.empresaId === empresaId && p.dia >= fl.de && p.dia <= fl.ate && (!fl.perfilId || p.perfilId === fl.perfilId))
-        .map((p) => ({ perfilId: p.perfilId, dia: p.dia, minutos: p.minutos }))
+        .map((p) => ({ perfilId: p.perfilId, dia: p.dia, minutos: minutosPresentes(p) }))
     : []
 
   const perfis = d.perfis.filter((p) => p.empresaId === empresaId)
@@ -132,7 +133,7 @@ export function dadosSemana(empresaId: string, pedida: string | null) {
     }))
   const presencas: LinhaPresenca[] = d.presencas
     .filter((p) => p.empresaId === empresaId)
-    .map((p) => ({ perfilId: p.perfilId, dia: p.dia, minutos: p.minutos }))
+    .map((p) => ({ perfilId: p.perfilId, dia: p.dia, minutos: minutosPresentes(p) }))
 
   const atual = semanaDe(chaveDia(new Date()))
   const ultimoDia = [...tempos.map((t) => t.dia), ...presencas.map((p) => p.dia)].reduce((m, x) => (x > m ? x : m), '')

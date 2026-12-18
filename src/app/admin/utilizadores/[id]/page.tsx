@@ -13,6 +13,10 @@ import { exigirArea } from '@/lib/session'
 import { fichaFuncionario } from '@/modules/financeiro/queries'
 import { PERIODOS, type Periodo } from '@/modules/financeiro/schema'
 import { registosDoPerfil } from '@/modules/tempos/queries'
+import { chaveDia } from '@/lib/format'
+import { bancoDaPessoa } from '@/modules/horas/queries'
+import { moduloLigado } from '@/lib/modulos-regra'
+import { db } from '@/lib/mock/store'
 
 export const generateMetadata = tituloDaPagina('pessoa')
 
@@ -28,6 +32,12 @@ export default async function PessoaPage(props: PageProps<'/admin/utilizadores/[
   const ficha = fichaFuncionario(eu.empresaId, id, periodo)
   if (!ficha) notFound()
   const registos = registosDoPerfil(id, 30)
+  const hoje = chaveDia(new Date())
+  const comBanco = moduloLigado(
+    db().empresas.find((e) => e.id === eu.empresaId),
+    'presencas',
+  )
+  const saldo = comBanco ? bancoDaPessoa(id, eu.empresaId, hoje.slice(0, 7), hoje).saldo : 0
 
   return (
     <>
@@ -73,6 +83,18 @@ export default async function PessoaPage(props: PageProps<'/admin/utilizadores/[
           opcoes={PERIODOS.map((p) => ({ id: p, label: t.rotulos.periodo[p], href: `/admin/utilizadores/${id}?periodo=${p}` }))}
         />
       </div>
+
+      {comBanco && (
+        <Link
+          href={`/admin/horas?pessoa=${id}`}
+          className="mb-4 flex items-center justify-between gap-4 rounded-[var(--radius-card)] bg-dark2 px-5 py-4 shadow-suave hover:text-accent"
+        >
+          <span className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{t.horas.saldo}</span>
+          <span className={saldo > 0 ? 'text-[20px] font-medium tabular-nums text-ok' : saldo < 0 ? 'text-[20px] font-medium tabular-nums text-danger' : 'text-[20px] font-medium tabular-nums'}>
+            {saldo > 0 ? `+${f.duracao(saldo)}` : saldo < 0 ? `−${f.duracao(-saldo)}` : f.duracao(0)}
+          </span>
+        </Link>
+      )}
 
       <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <Kpi label={tf.horas} valor={f.horas(h1(ficha.minutos))} detalhe={tf.diasComRegistos(ficha.diasTrabalhados)} />

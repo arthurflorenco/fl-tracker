@@ -79,3 +79,7 @@ Convenções:
     npm test               # vitest (permissões, ações: login/permissões/horas, quartos de hora, QR, cálculos, CSV, seed)
     npm run db:verificar   # aplica o SQL em PGlite e verifica RLS/multi-empresa com asserções (também na CI)
     npm run build
+
+## Almoço, horas extra e banco de horas
+- O almoço (12:30–13:30, `src/lib/horario.ts`) não conta: desconta-se da presença (`minutosPresentes`) e das tarefas das obras (`duracaoTrabalho`). Dia útil = 8 h; o que passar é extra. Fim de semana e feriados nacionais = 0 h previstas (tudo extra). Dia útil sem presença não conta como dívida.
+- Banco de horas (`/admin/horas`, `src/modules/horas/`): saldo = Σ(trabalhado − previsto) dos dias com presença desde `inicioBanco` − horas usadas. Horas usadas = `movimentosHoras` (folga ou pagas); o funcionário só marca folga para si e anula nas primeiras 24 h; a administração marca/anula/repõe sempre. Nunca se apaga.

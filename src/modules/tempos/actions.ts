@@ -8,7 +8,7 @@ import {
   arredondarFim,
   arredondarInicio,
   diasPermitidos,
-  duracaoMin,
+  duracaoTrabalho,
   fimSugerido,
   horaDe,
   inicioSugerido,
@@ -132,7 +132,7 @@ export async function terminarTempo(_: Resultado | null, formData: FormData): Pr
   if (fim <= r.inicio) return { ok: false, erro: 'A hora de fim tem de ser depois do início.', campos: { fim: ['Antes do início.'] } }
   if (sobrepoe({ inicio: r.inicio, fim }, registosDe(eu.id, r.id))) return { ok: false, erro: SOBREPOSTO, campos: { fim: [SOBREPOSTO] } }
   r.fim = fim
-  r.duracaoMin = duracaoMin(r.inicio, fim)
+  r.duracaoMin = duracaoTrabalho(r.inicio, fim)
   if (v.data.nota) r.nota = v.data.nota
   registarHistorico({
     entidade: 'registos_tempo',
@@ -185,7 +185,7 @@ export async function registarHoras(_: Resultado | null, formData: FormData): Pr
     equipaId: eu.equipaId,
     inicio,
     fim,
-    duracaoMin: duracaoMin(inicio, fim),
+    duracaoMin: duracaoTrabalho(inicio, fim),
     nota: v.data.nota || null,
     km: v.data.km,
     vao: v.data.vao,
@@ -235,18 +235,50 @@ export async function corrigirTempo(_: Resultado | null, formData: FormData): Pr
   if (emCurso && !eAdmin(eu)) return { ok: false, erro: 'Termine o trabalho no ecrã de registo.' }
   if (sobrepoe({ inicio, fim }, registosDe(r.perfilId, r.id))) return { ok: false, erro: SOBREPOSTO }
 
-  const antes = { inicio: r.inicio, fim: r.fim, duracaoMin: r.duracaoMin }
+  // Trocar a tarefa (ex.: gravou "Viagem" e era "Descarga"): a etapa da obra segue a tarefa.
+  const nomeTarefa = (id: string | null) => d.atividades.find((a) => a.id === id)?.nome ?? null
+  let novaEtapa: (typeof d.obraEtapas)[number] | null = null
+  if (v.data.atividadeId && v.data.atividadeId !== r.atividadeId) {
+    const tarefa = d.atividades.find((a) => a.id === v.data.atividadeId && a.empresaId === r.empresaId && a.ativa)
+    if (!tarefa) return { ok: false, erro: 'Tarefa inválida.', campos: { atividadeId: ['Tarefa inválida.'] } }
+    novaEtapa = d.obraEtapas.find((e) => e.obraId === r.obraId && e.etapaModeloId === tarefa.etapaModeloId) ?? null
+    if (!novaEtapa) {
+      const erro = 'Esta obra não tem a etapa desta tarefa.'
+      return { ok: false, erro, campos: { atividadeId: [erro] } }
+    }
+  }
+
+  const antes = {
+    inicio: r.inicio,
+    fim: r.fim,
+    duracaoMin: r.duracaoMin,
+    ...(novaEtapa && { atividadeId: r.atividadeId, obraEtapaId: r.obraEtapaId, tarefa: nomeTarefa(r.atividadeId) }),
+  }
   r.inicio = inicio
   r.fim = fim
-  r.duracaoMin = duracaoMin(inicio, fim)
+  r.duracaoMin = duracaoTrabalho(inicio, fim)
+  if (novaEtapa) {
+    r.atividadeId = v.data.atividadeId
+    r.obraEtapaId = novaEtapa.id
+    marcarEtapaEmCurso(novaEtapa, inicio)
+  }
   registarHistorico({
     entidade: 'registos_tempo',
     entidadeId: r.id,
     obraId: r.obraId,
     acao: 'alterar',
-    resumo: emCurso ? `Terminou registo em curso às ${horaDe(fim)}` : 'Corrigiu registo de tempo',
+    resumo: emCurso
+      ? `Terminou registo em curso às ${horaDe(fim)}`
+      : novaEtapa
+        ? `Corrigiu registo de tempo (tarefa: ${antes.tarefa ?? '—'} → ${nomeTarefa(r.atividadeId)})`
+        : 'Corrigiu registo de tempo',
     antes,
-    depois: { inicio, fim, duracaoMin: r.duracaoMin },
+    depois: {
+      inicio,
+      fim,
+      duracaoMin: r.duracaoMin,
+      ...(novaEtapa && { atividadeId: r.atividadeId, obraEtapaId: r.obraEtapaId, tarefa: nomeTarefa(r.atividadeId) }),
+    },
     motivo: v.data.motivo,
     autorId: eu.id,
   })

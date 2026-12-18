@@ -16,6 +16,7 @@ import type { Cliente, Projeto } from '@/modules/projetos/schema'
 import type { RegistoTempo } from '@/modules/tempos/schema'
 import type { Perfil } from '@/modules/utilizadores/schema'
 import type { Presenca } from '@/modules/presencas/schema'
+import type { MovimentoHoras } from '@/modules/horas/schema'
 import { criarSeed } from './seed'
 import { juntarDadosLocais } from './dados-locais'
 import { carregarAlteracoes, dbVazia, gravarAlteracoes, usaSupabase } from './supabase-loja'
@@ -40,10 +41,11 @@ export interface Db {
   custosHora: CustoHora[]
   custosDiretos: CustoDireto[]
   presencas: Presenca[]
+  movimentosHoras: MovimentoHoras[]
 }
 
 /** Subir quando o formato dos dados fictícios muda: o servidor em dev recria a base sem reiniciar. */
-const VERSAO_SEED = 8
+const VERSAO_SEED = 9
 
 const g = globalThis as unknown as { __flDb?: Db; __flDbVersao?: number }
 
