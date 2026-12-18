@@ -14,6 +14,7 @@ export type Area =
   | 'obras'
   | 'registar'
   | 'presenca'
+  | 'horas'
   | 'analise'
   | 'dashboard'
   | 'semana'
@@ -29,6 +30,7 @@ const AREAS: Record<Papel, Area[]> = {
     'obras',
     'registar',
     'presenca',
+    'horas',
     'analise',
     'dashboard',
     'semana',
@@ -37,10 +39,10 @@ const AREAS: Record<Papel, Area[]> = {
     'definicoes',
     'historico',
   ],
-  orcamentacao: ['painel', 'projetos', 'obras', 'registar', 'presenca'],
-  compras: ['painel', 'obras', 'registar', 'presenca'],
-  fabricacao: ['painel', 'obras', 'registar', 'presenca'],
-  montagem: ['painel', 'obras', 'registar', 'presenca'],
+  orcamentacao: ['painel', 'projetos', 'obras', 'registar', 'presenca', 'horas'],
+  compras: ['painel', 'obras', 'registar', 'presenca', 'horas'],
+  fabricacao: ['painel', 'obras', 'registar', 'presenca', 'horas'],
+  montagem: ['painel', 'obras', 'registar', 'presenca', 'horas'],
   // Fase 2 — sem acesso à área interna.
   pos_venda: [],
   cliente: [],

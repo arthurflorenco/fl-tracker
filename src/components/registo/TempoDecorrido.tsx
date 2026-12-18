@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useI18n } from '@/i18n/client'
-import { duracaoMin, fimSugerido, horaDe } from '@/lib/quartos'
+import { duracaoTrabalho, fimSugerido, horaDe } from '@/lib/quartos'
 
 /** Data atual, atualizada a cada `ms` (null até montar no browser — evita diferenças de hidratação). */
 function useAgora(ms: number) {
@@ -48,7 +48,7 @@ export function PrevisaoRegisto({ inicio, className }: { inicio: string; classNa
   const fim = agora ? fimSugerido(agora, inicio) : null
   return (
     <span className={className} suppressHydrationWarning>
-      {fim ? t.cronometro.seTerminarAgora(horaDe(inicio), horaDe(fim), f.duracao(duracaoMin(inicio, fim))) : '—'}
+      {fim ? t.cronometro.seTerminarAgora(horaDe(inicio), horaDe(fim), f.duracao(duracaoTrabalho(inicio, fim))) : '—'}
     </span>
   )
 }

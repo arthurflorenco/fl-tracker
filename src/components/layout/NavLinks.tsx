@@ -18,6 +18,7 @@ import {
   Users,
   UsersRound,
   X,
+  Hourglass,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { sair } from '@/app/entrar/actions'
@@ -33,6 +34,7 @@ const ICONES = {
   analise: ChartColumn,
   dashboard: Gauge,
   presenca: CalendarCheck,
+  horas: Hourglass,
   semana: CalendarRange,
   utilizadores: Users,
   equipas: UsersRound,

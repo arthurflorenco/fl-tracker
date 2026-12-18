@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Origem } from '@/modules/auditoria/schema'
+import { HORARIO_PADRAO, minutosPeriodo, type Horario } from '@/lib/horario'
 
 /**
  * Presença: a que horas a pessoa entrou e saiu (manhã e tarde). Uma linha por pessoa e por dia.
@@ -16,7 +17,7 @@ export interface Presenca {
   saidaManha: string | null
   entradaTarde: string | null
   saidaTarde: string | null
-  /** Minutos presentes (soma dos dois períodos). */
+  /** Minutos presentes quando foi gravada (pode incluir o almoço, se antiga): usar `minutosPresentes()`. */
   minutos: number
   origem: Origem
   criadoEm: string
@@ -64,10 +65,13 @@ export const registarPresencaSchema = z
       ctx.addIssue({ code: 'custom', path: ['entradaTarde'], message: 'A tarde começa depois da manhã.' })
   })
 
-const min = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5))
-
-/** Minutos presentes num dia (períodos incompletos não contam). */
-export function minutosPresentes(p: Pick<Presenca, 'entradaManha' | 'saidaManha' | 'entradaTarde' | 'saidaTarde'>) {
-  const periodo = (a: string | null, b: string | null) => (a && b && b > a ? min(b) - min(a) : 0)
-  return periodo(p.entradaManha, p.saidaManha) + periodo(p.entradaTarde, p.saidaTarde)
+/**
+ * Minutos trabalhados num dia (períodos incompletos não contam), SEM o almoço (src/lib/horario.ts):
+ * 08:30–17:30 → 480. Calcula-se sempre a partir das horas (o `minutos` guardado pode ser antigo).
+ */
+export function minutosPresentes(
+  p: Pick<Presenca, 'entradaManha' | 'saidaManha' | 'entradaTarde' | 'saidaTarde'>,
+  horario: Horario = HORARIO_PADRAO,
+) {
+  return minutosPeriodo(p.entradaManha, p.saidaManha, horario) + minutosPeriodo(p.entradaTarde, p.saidaTarde, horario)
 }

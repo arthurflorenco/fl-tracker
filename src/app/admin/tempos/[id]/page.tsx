@@ -4,12 +4,13 @@ import { notFound } from 'next/navigation'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
 import { Card } from '@/components/ui/Card'
 import { Info } from '@/components/ui/Info'
-import { Field, Input, Textarea } from '@/components/ui/Field'
+import { Field, Input, Select, Textarea } from '@/components/ui/Field'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { exigirSessao } from '@/lib/session'
 import { eAdmin, podeEditarRegisto, mesmaEmpresa } from '@/lib/permissions'
 import { isoParaInputLisboa } from '@/lib/format'
 import { registoPorId } from '@/modules/tempos/queries'
+import { atividadesDe, etapasModelo, obraEtapasDasObras } from '@/modules/etapas/queries'
 import { arquivarTempo, corrigirTempo } from '@/modules/tempos/actions'
 
 export const generateMetadata = tituloDaPagina('registo')
@@ -27,6 +28,15 @@ export default async function TempoPage(props: PageProps<'/admin/tempos/[id]'>) 
   const direto = !arquivado && podeEditarRegisto(eu, r)
   // Registo em curso: só a administração o fecha aqui (o próprio termina no ecrã de registo).
   const fechar = !arquivado && !r.fim && admin
+
+  // Tarefas que se podem escolher: as ativas cujas etapas existem nesta obra (a etapa deduz-se da tarefa).
+  const etapasDaObra = obraEtapasDasObras([r.obraId])[r.obraId] ?? {}
+  const grupos = etapasModelo(eu.empresaId)
+    .filter((e) => e.ativa && etapasDaObra[e.id])
+    .map((e) => ({ etapa: e, tarefas: atividadesDe(e.id) }))
+    .filter((g) => g.tarefas.length > 0)
+  // Se a tarefa atual já não está na lista (desativada ou sem tarefa), "—" mantém-na como está.
+  const tarefaNaLista = grupos.some((g) => g.tarefas.some((a) => a.id === r.atividadeId))
 
   return (
     <>
@@ -76,6 +86,22 @@ export default async function TempoPage(props: PageProps<'/admin/tempos/[id]'>) 
             <p className="mb-5 text-[13px] text-text-mid">{admin ? tt.corrigirAdmin : tt.corrigirProprio}</p>
             <ActionForm action={corrigirTempo} resetOnSuccess={false} className="flex flex-col gap-4">
               <input type="hidden" name="registoId" value={r.id} />
+              {grupos.length > 0 && (
+                <Field label={tt.tarefa} name="atividadeId">
+                  <Select name="atividadeId" defaultValue={tarefaNaLista ? (r.atividadeId ?? '') : ''}>
+                    {!tarefaNaLista && <option value="">{r.atividade?.nome ?? '—'}</option>}
+                    {grupos.map((g) => (
+                      <optgroup key={g.etapa.id} label={g.etapa.nome}>
+                        {g.tarefas.map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {a.nome}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </Select>
+                </Field>
+              )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={tt.inicio} name="inicio">
                   <Input type="datetime-local" name="inicio" step={900} defaultValue={isoParaInputLisboa(r.inicio)} required />

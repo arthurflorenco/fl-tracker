@@ -10,6 +10,7 @@ export const NAV: { area: Area; href: string; label: keyof Dicionario['nav']; ic
   { area: 'painel', href: '/admin', label: 'painel', icone: 'painel', principal: true, modulo: 'painel' },
   { area: 'registar', href: '/admin/registar', label: 'registar', icone: 'registar', principal: true },
   { area: 'presenca', href: '/admin/presenca', label: 'presenca', icone: 'presenca', principal: true, modulo: 'presencas' },
+  { area: 'horas', href: '/admin/horas', label: 'bancoHoras', icone: 'horas', principal: true, modulo: 'presencas' },
   { area: 'dashboard', href: '/admin/dashboard', label: 'dashboard', icone: 'dashboard', principal: true, modulo: 'dashboard' },
   { area: 'semana', href: '/admin/resumo-semanal', label: 'semana', icone: 'semana', modulo: 'dashboard' },
   { area: 'obras', href: '/admin/obras', label: 'obras', icone: 'obras', principal: true },

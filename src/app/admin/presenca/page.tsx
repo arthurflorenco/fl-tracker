@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/Badge'
 import { exigirArea } from '@/lib/session'
 import { cn } from '@/lib/utils'
 import { presencaDoDia, presencasDoDia, presencasDoPerfilDesde } from '@/modules/presencas/queries'
-import { HORARIO_HABITUAL, periodoUnico } from '@/modules/presencas/schema'
+import { HORARIO_HABITUAL, minutosPresentes, periodoUnico } from '@/modules/presencas/schema'
 import { minutosPorPessoaDia } from '@/modules/tempos/queries'
 import { listarPerfis } from '@/modules/utilizadores/queries'
 
@@ -107,14 +107,14 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
                 </thead>
                 <tbody className="divide-y divide-line">
                   {equipa.map(({ perfil, presenca, lancado }) => {
-                    const falta = presenca ? Math.max(0, presenca.minutos - lancado) : 0
+                    const falta = presenca ? Math.max(0, minutosPresentes(presenca) - lancado) : 0
                     return (
                       <tr key={perfil.id}>
                         <td className="px-4 py-2.5">{perfil.nome}</td>
                         {presenca ? (
                           <>
                             <td className="px-4 py-2.5 tabular-nums">{periodo(presenca)}</td>
-                            <td className="px-4 py-2.5 text-right font-bold tabular-nums">{f.duracao(presenca.minutos)}</td>
+                            <td className="px-4 py-2.5 text-right font-bold tabular-nums">{f.duracao(minutosPresentes(presenca))}</td>
                           </>
                         ) : (
                           <td colSpan={2} className={cn('px-4 py-2.5', !folgaDoDia && 'text-danger')}>
@@ -140,7 +140,7 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
             {minhas.length === 0 && <p className="p-5 text-[14px] text-text-dim">{tp.semRegistos}</p>}
             {minhas.map((p) => {
               const lancado = meusMinutos.get(`${eu.id}|${p.dia}`) ?? 0
-              const falta = Math.max(0, p.minutos - lancado)
+              const falta = Math.max(0, minutosPresentes(p) - lancado)
               return (
                 <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4 md:px-5">
                   <span>
@@ -148,7 +148,7 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
                     <span className="block text-[12px] tabular-nums text-text-mid">{periodo(p)}</span>
                   </span>
                   <span className="text-right text-[13px] tabular-nums">
-                    <span className="block font-bold">{f.duracao(p.minutos)}</span>
+                    <span className="block font-bold">{f.duracao(minutosPresentes(p))}</span>
                     <span className={cn('block text-[12px]', falta > 0 ? 'text-danger' : 'text-text-mid')}>
                       {falta > 0 ? tp.faltaLancar(f.duracao(falta)) : tp.tudoLancado}
                     </span>

@@ -21,6 +21,7 @@ import { criarElemento } from '@/modules/elementos/actions'
 import { adicionarResponsavel, alterarEstadoObra, criarObra, removerResponsavel } from '@/modules/obras/actions'
 import { aceitarConvite, alterarPessoa, alternarUtilizadorAtivo, convidarPessoa } from '@/modules/utilizadores/actions'
 import { registarPresenca } from '@/modules/presencas/actions'
+import { anularHorasUsadas, registarHorasUsadas, reporHorasUsadas } from '@/modules/horas/actions'
 import { obraParaPerfil, obrasVisiveis } from '@/modules/obras/queries'
 import { listarProjetos } from '@/modules/projetos/queries'
 import { financeiroDasObras } from '@/modules/financeiro/queries'
@@ -237,6 +238,27 @@ describe('registo de horas', () => {
     sessaoComo('u-ana')
     expect((await corrigir()).ok).toBe(true)
   })
+
+  it('corrige a tarefa: a etapa da obra segue a tarefa; tarefa de outra empresa recusada', async () => {
+    sessaoComo('u-miguel')
+    await registarHoras(null, form({ clientId: uuid(), ...contexto, data: '2026-10-14', inicio: '07:00', fim: '08:00' }))
+    const r = db().registosTempo.find((x) => x.perfilId === 'u-miguel' && x.inicio === '2026-10-14T06:00:00.000Z')!
+    const etapaAtual = db().obraEtapas.find((e) => e.id === r.obraEtapaId)!
+    // Uma tarefa de outra etapa que exista nesta obra.
+    const outra = db().obraEtapas.find((e) => e.obraId === r.obraId && e.etapaModeloId !== etapaAtual.etapaModeloId && db().atividades.some((a) => a.etapaModeloId === e.etapaModeloId && a.ativa))!
+    const tarefa = db().atividades.find((a) => a.etapaModeloId === outra.etapaModeloId && a.ativa)!
+    const corrigir = (atividadeId: string) =>
+      corrigirTempo(null, form({ registoId: r.id, atividadeId, inicio: '2026-10-14T07:00', fim: '2026-10-14T08:00', motivo: 'Tarefa errada' }))
+
+    const intrusa = db().atividades.find((a) => a.empresaId === 'emp-b')!
+    expect((await corrigir(intrusa.id)).ok).toBe(false)
+    expect(r.obraEtapaId).toBe(etapaAtual.id)
+
+    expect((await corrigir(tarefa.id)).ok).toBe(true)
+    expect(r.atividadeId).toBe(tarefa.id)
+    expect(r.obraEtapaId).toBe(outra.id)
+    expect(db().historico.some((h) => h.entidadeId === r.id && h.resumo.includes(tarefa.nome))).toBe(true)
+  })
 })
 
 describe('rastreador: obras, presença e convites', () => {
@@ -316,5 +338,44 @@ describe('rastreador: obras, presença e convites', () => {
     expect(await alterarPessoa(null, form({ perfilId: 'u-ana', nome: 'Ana', email: ana.email, papel: 'montagem' }))).toMatchObject({
       ok: false,
     })
+  })
+})
+
+describe('banco de horas: horas usadas', () => {
+  const usar = (perfilId: string, tipo = 'folga', minutos = '60') => registarHorasUsadas(null, form({ perfilId, dia: '2026-10-13', minutos, tipo }))
+
+  it('o funcionário marca as suas horas em folga, mas não pagas nem de outra pessoa', async () => {
+    sessaoComo('u-miguel')
+    expect((await usar('u-miguel')).ok).toBe(true)
+    expect((await usar('u-miguel', 'pagas')).ok).toBe(false)
+    expect((await usar('u-pedro')).ok).toBe(false)
+    expect((await usar('u-miguel', 'folga', '50')).ok).toBe(false) // não é quarto de hora
+    expect(db().movimentosHoras).toHaveLength(1)
+  })
+
+  it('a administração marca pagas, anula e repõe; nunca noutra empresa', async () => {
+    sessaoComo('u-ana')
+    expect((await usar('u-miguel', 'pagas')).ok).toBe(true)
+    expect((await usar('b-u-miguel')).ok).toBe(false)
+    const m = db().movimentosHoras[0]
+    expect((await anularHorasUsadas(null, form({ movimentoId: m.id }))).ok).toBe(true)
+    expect(m.anuladoEm).not.toBeNull()
+    expect((await reporHorasUsadas(null, form({ movimentoId: m.id }))).ok).toBe(true)
+    expect(m.anuladoEm).toBeNull()
+    sessaoComo('b-u-ana')
+    expect((await anularHorasUsadas(null, form({ movimentoId: m.id }))).ok).toBe(false)
+  })
+
+  it('o funcionário só anula as suas nas primeiras 24 h', async () => {
+    sessaoComo('u-miguel')
+    await usar('u-miguel')
+    const m = db().movimentosHoras[0]
+    sessaoComo('u-pedro')
+    expect((await anularHorasUsadas(null, form({ movimentoId: m.id }))).ok).toBe(false)
+    sessaoComo('u-miguel')
+    expect((await anularHorasUsadas(null, form({ movimentoId: m.id }))).ok).toBe(true)
+    // Marcado há 25 h: já só a administração mexe.
+    m.criadoEm = new Date(Date.now() - 25 * 3600e3).toISOString()
+    expect((await reporHorasUsadas(null, form({ movimentoId: m.id }))).ok).toBe(false)
   })
 })
