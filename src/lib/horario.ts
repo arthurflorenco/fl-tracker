@@ -30,7 +30,10 @@ export const HORARIO_PADRAO: Horario = {
 }
 
 /** O horário da empresa (com os valores por defeito no que faltar). */
-export const horarioDe = (empresa?: { horario?: Partial<Horario> | null } | null): Horario => ({ ...HORARIO_PADRAO, ...(empresa?.horario ?? {}) })
+export const horarioDe = (empresa?: { horario?: Partial<Horario> | null } | null): Horario => ({
+  ...HORARIO_PADRAO,
+  ...(empresa?.horario ?? {}),
+})
 
 const min = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5))
 

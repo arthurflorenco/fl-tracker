@@ -4,7 +4,13 @@ import { duracaoTrabalho, isoDe } from '@/lib/quartos'
 import { limitesMes, resumoPeriodo, saldoBanco, somarMes } from './calculos'
 import type { MovimentoHoras } from './schema'
 
-const p = (dia: string, entrada: string, saida: string) => ({ dia, entradaManha: entrada, saidaManha: saida, entradaTarde: null, saidaTarde: null })
+const p = (dia: string, entrada: string, saida: string) => ({
+  dia,
+  entradaManha: entrada,
+  saidaManha: saida,
+  entradaTarde: null,
+  saidaTarde: null,
+})
 const mov = (dia: string, minutos: number, anulado = false): MovimentoHoras => ({
   id: dia + minutos,
   empresaId: 'e',

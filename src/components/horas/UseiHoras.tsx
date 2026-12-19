@@ -29,7 +29,10 @@ export function UseiHoras({ perfilId, hoje, admin, rotulo }: { perfilId: string;
       </button>
       {aberta &&
         createPortal(
-          <div className="fixed inset-0 z-[60] flex items-end justify-center bg-dark/60 backdrop-blur-sm sm:items-center" onClick={() => setAberta(false)}>
+          <div
+            className="fixed inset-0 z-[60] flex items-end justify-center bg-dark/60 backdrop-blur-sm sm:items-center"
+            onClick={() => setAberta(false)}
+          >
             <div
               role="dialog"
               aria-label={th.marcarUsadas}
@@ -46,11 +49,21 @@ export function UseiHoras({ perfilId, hoje, admin, rotulo }: { perfilId: string;
                 <div>
                   <p className="mb-2 text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{th.quantas}</p>
                   <div className="flex items-center justify-between rounded-[var(--radius-ctl)] bg-dark2 px-3 py-2">
-                    <button type="button" aria-label="−15 min" onClick={() => passo(-15)} className="grid size-11 place-items-center rounded-full bg-dark3">
+                    <button
+                      type="button"
+                      aria-label="−15 min"
+                      onClick={() => passo(-15)}
+                      className="grid size-11 place-items-center rounded-full bg-dark3"
+                    >
                       <Minus size={18} />
                     </button>
                     <span className="numero-pixel text-[34px] tabular-nums">{f.duracao(minutos)}</span>
-                    <button type="button" aria-label="+15 min" onClick={() => passo(15)} className="grid size-11 place-items-center rounded-full bg-dark3">
+                    <button
+                      type="button"
+                      aria-label="+15 min"
+                      onClick={() => passo(15)}
+                      className="grid size-11 place-items-center rounded-full bg-dark3"
+                    >
                       <Plus size={18} />
                     </button>
                   </div>

@@ -245,10 +245,18 @@ describe('registo de horas', () => {
     const r = db().registosTempo.find((x) => x.perfilId === 'u-miguel' && x.inicio === '2026-10-14T06:00:00.000Z')!
     const etapaAtual = db().obraEtapas.find((e) => e.id === r.obraEtapaId)!
     // Uma tarefa de outra etapa que exista nesta obra.
-    const outra = db().obraEtapas.find((e) => e.obraId === r.obraId && e.etapaModeloId !== etapaAtual.etapaModeloId && db().atividades.some((a) => a.etapaModeloId === e.etapaModeloId && a.ativa))!
+    const outra = db().obraEtapas.find(
+      (e) =>
+        e.obraId === r.obraId &&
+        e.etapaModeloId !== etapaAtual.etapaModeloId &&
+        db().atividades.some((a) => a.etapaModeloId === e.etapaModeloId && a.ativa),
+    )!
     const tarefa = db().atividades.find((a) => a.etapaModeloId === outra.etapaModeloId && a.ativa)!
     const corrigir = (atividadeId: string) =>
-      corrigirTempo(null, form({ registoId: r.id, atividadeId, inicio: '2026-10-14T07:00', fim: '2026-10-14T08:00', motivo: 'Tarefa errada' }))
+      corrigirTempo(
+        null,
+        form({ registoId: r.id, atividadeId, inicio: '2026-10-14T07:00', fim: '2026-10-14T08:00', motivo: 'Tarefa errada' }),
+      )
 
     const intrusa = db().atividades.find((a) => a.empresaId === 'emp-b')!
     expect((await corrigir(intrusa.id)).ok).toBe(false)
@@ -342,7 +350,8 @@ describe('rastreador: obras, presença e convites', () => {
 })
 
 describe('banco de horas: horas usadas', () => {
-  const usar = (perfilId: string, tipo = 'folga', minutos = '60') => registarHorasUsadas(null, form({ perfilId, dia: '2026-10-13', minutos, tipo }))
+  const usar = (perfilId: string, tipo = 'folga', minutos = '60') =>
+    registarHorasUsadas(null, form({ perfilId, dia: '2026-10-13', minutos, tipo }))
 
   it('o funcionário marca as suas horas em folga, mas não pagas nem de outra pessoa', async () => {
     sessaoComo('u-miguel')

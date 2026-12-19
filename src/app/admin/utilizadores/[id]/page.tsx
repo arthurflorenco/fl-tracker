@@ -90,7 +90,15 @@ export default async function PessoaPage(props: PageProps<'/admin/utilizadores/[
           className="mb-4 flex items-center justify-between gap-4 rounded-[var(--radius-card)] bg-dark2 px-5 py-4 shadow-suave hover:text-accent"
         >
           <span className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{t.horas.saldo}</span>
-          <span className={saldo > 0 ? 'text-[20px] font-medium tabular-nums text-ok' : saldo < 0 ? 'text-[20px] font-medium tabular-nums text-danger' : 'text-[20px] font-medium tabular-nums'}>
+          <span
+            className={
+              saldo > 0
+                ? 'text-[20px] font-medium tabular-nums text-ok'
+                : saldo < 0
+                  ? 'text-[20px] font-medium tabular-nums text-danger'
+                  : 'text-[20px] font-medium tabular-nums'
+            }
+          >
             {saldo > 0 ? `+${f.duracao(saldo)}` : saldo < 0 ? `−${f.duracao(-saldo)}` : f.duracao(0)}
           </span>
         </Link>

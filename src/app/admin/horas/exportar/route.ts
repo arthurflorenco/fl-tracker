@@ -21,5 +21,8 @@ export const GET = (req: Request) =>
       h2(l.usadas),
       h2(l.saldo),
     ])
-    return respostaCsv(`banco-de-horas-${mes}.csv`, paraCsv([c.pessoa, c.mes, c.trabalhadas, c.extra, c.emFalta, c.usadas, c.saldo], linhas))
+    return respostaCsv(
+      `banco-de-horas-${mes}.csv`,
+      paraCsv([c.pessoa, c.mes, c.trabalhadas, c.extra, c.emFalta, c.usadas, c.saldo], linhas),
+    )
   })

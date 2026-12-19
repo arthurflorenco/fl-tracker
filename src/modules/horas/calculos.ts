@@ -40,7 +40,13 @@ export function diaHoras(p: PresencaHoras, horario: Horario): DiaHoras {
 const ativos = (m: MovimentoHoras[]) => m.filter((x) => !x.anuladoEm)
 
 /** Resumo de um período [de, ate] (inclusive): dias com presença, extra, em falta e horas usadas. */
-export function resumoPeriodo(presencas: PresencaHoras[], movimentos: MovimentoHoras[], de: string, ate: string, horario: Horario): ResumoHoras {
+export function resumoPeriodo(
+  presencas: PresencaHoras[],
+  movimentos: MovimentoHoras[],
+  de: string,
+  ate: string,
+  horario: Horario,
+): ResumoHoras {
   const dias = presencas
     .filter((p) => p.dia >= de && p.dia <= ate)
     .map((p) => diaHoras(p, horario))
