@@ -10,7 +10,6 @@ import { movimentoSchema, podeAlterarMovimento, registarHorasUsadasSchema, type 
 /* Banco de horas: o funcionário marca horas que gozou em folga (só as suas); a administração marca
    folga ou pagas para qualquer pessoa da empresa e pode anular/repor. Nunca se apaga nada. */
 
-
 export async function registarHorasUsadas(_: Resultado | null, formData: FormData): Promise<Resultado> {
   const eu = await exigirSessao()
   const v = registarHorasUsadasSchema.safeParse(lerForm(formData))

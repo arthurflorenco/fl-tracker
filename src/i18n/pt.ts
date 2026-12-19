@@ -846,7 +846,8 @@ export const pt = {
   },
   horas: {
     titulo: 'Banco de horas',
-    descricao: 'O almoço (12:30–13:30) não conta. Um dia normal são 8 h; o que passar é hora extra. Ao fim de semana e nos feriados, tudo é extra.',
+    descricao:
+      'O almoço (12:30–13:30) não conta. Um dia normal são 8 h; o que passar é hora extra. Ao fim de semana e nos feriados, tudo é extra.',
     minhas: 'As minhas horas',
     equipa: 'Equipa',
     mesAnterior: 'Mês anterior',
@@ -887,7 +888,15 @@ export const pt = {
     horasDe: (nome: string) => `Horas de ${nome}`,
     voltarEquipa: 'Voltar à equipa',
     diasComPresenca: (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'} com presença`,
-    csv: { pessoa: 'Pessoa', mes: 'Mês', trabalhadas: 'Horas trabalhadas', extra: 'Horas extra', emFalta: 'Horas em falta', usadas: 'Horas usadas', saldo: 'Saldo do banco (h)' },
+    csv: {
+      pessoa: 'Pessoa',
+      mes: 'Mês',
+      trabalhadas: 'Horas trabalhadas',
+      extra: 'Horas extra',
+      emFalta: 'Horas em falta',
+      usadas: 'Horas usadas',
+      saldo: 'Saldo do banco (h)',
+    },
   },
   aviso: {
     enviado: 'Enviado',
