@@ -836,7 +836,8 @@ export const en: Dicionario = {
   },
   horas: {
     titulo: 'Hours bank',
-    descricao: 'Lunch (12:30–13:30) is not counted. A normal day is 8 h; anything above is overtime. On weekends and public holidays, everything is overtime.',
+    descricao:
+      'Lunch (12:30–13:30) is not counted. A normal day is 8 h; anything above is overtime. On weekends and public holidays, everything is overtime.',
     minhas: 'My hours',
     equipa: 'Team',
     mesAnterior: 'Previous month',
@@ -877,7 +878,15 @@ export const en: Dicionario = {
     horasDe: (nome: string) => `Hours for ${nome}`,
     voltarEquipa: 'Back to team',
     diasComPresenca: (n: number) => `${n} ${n === 1 ? 'day' : 'days'} with attendance`,
-    csv: { pessoa: 'Person', mes: 'Month', trabalhadas: 'Hours worked', extra: 'Overtime hours', emFalta: 'Hours short', usadas: 'Hours used', saldo: 'Bank balance (h)' },
+    csv: {
+      pessoa: 'Person',
+      mes: 'Month',
+      trabalhadas: 'Hours worked',
+      extra: 'Overtime hours',
+      emFalta: 'Hours short',
+      usadas: 'Hours used',
+      saldo: 'Bank balance (h)',
+    },
   },
   aviso: {
     enviado: 'Sent',

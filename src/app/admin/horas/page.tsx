@@ -57,7 +57,9 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
           aria-current={vista === s.id && (s.id === 'equipa' || pessoa.id === eu.id) ? 'page' : undefined}
           className={cn(
             'rounded-full px-4 py-2 text-[13px] font-medium',
-            vista === s.id && (s.id === 'equipa' || pessoa.id === eu.id) ? 'bg-ink text-on-ink' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
+            vista === s.id && (s.id === 'equipa' || pessoa.id === eu.id)
+              ? 'bg-ink text-on-ink'
+              : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
           )}
         >
           {s.label}
@@ -68,12 +70,20 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
 
   const seletorMes = (
     <div className="mb-6 flex items-center gap-3">
-      <Link href={url({ mes: somarMes(mes, -1) })} aria-label={th.mesAnterior} className="grid size-10 place-items-center rounded-full bg-dark2 shadow-suave hover:text-accent">
+      <Link
+        href={url({ mes: somarMes(mes, -1) })}
+        aria-label={th.mesAnterior}
+        className="grid size-10 place-items-center rounded-full bg-dark2 shadow-suave hover:text-accent"
+      >
         <ChevronLeft size={18} />
       </Link>
       <span className="min-w-[10ch] text-center text-[17px] font-medium">{nomeMes}</span>
       {mes < mesHoje ? (
-        <Link href={url({ mes: somarMes(mes, 1) })} aria-label={th.mesSeguinte} className="grid size-10 place-items-center rounded-full bg-dark2 shadow-suave hover:text-accent">
+        <Link
+          href={url({ mes: somarMes(mes, 1) })}
+          aria-label={th.mesSeguinte}
+          className="grid size-10 place-items-center rounded-full bg-dark2 shadow-suave hover:text-accent"
+        >
           <ChevronRight size={18} />
         </Link>
       ) : (
@@ -91,7 +101,10 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
           titulo={th.titulo}
           descricao={th.descricao}
           acoes={
-            <a href={`/admin/horas/exportar?mes=${mes}`} className="inline-flex items-center gap-2 rounded-full bg-dark2 px-4 py-2.5 text-[13px] font-medium shadow-suave hover:text-accent">
+            <a
+              href={`/admin/horas/exportar?mes=${mes}`}
+              className="inline-flex items-center gap-2 rounded-full bg-dark2 px-4 py-2.5 text-[13px] font-medium shadow-suave hover:text-accent"
+            >
               <Download size={16} /> {th.exportar}
             </a>
           }
@@ -114,7 +127,11 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
               {linhas.map((l) => (
                 <tr key={l.perfil.id} className="hover:bg-dark3/40">
                   <td className="px-4 py-3">
-                    <Link href={`/admin/horas?pessoa=${l.perfil.id}&mes=${mes}`} className="font-medium hover:text-accent" title={th.verPessoa(l.perfil.nome)}>
+                    <Link
+                      href={`/admin/horas?pessoa=${l.perfil.id}&mes=${mes}`}
+                      className="font-medium hover:text-accent"
+                      title={th.verPessoa(l.perfil.nome)}
+                    >
                       {l.perfil.nome}
                     </Link>
                     <span className="block text-[12px] text-text-dim">{th.diasComPresenca(l.diasComPresenca)}</span>
@@ -148,7 +165,10 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
       />
       {separadores}
       {eOutro && (
-        <Link href={`/admin/horas?vista=equipa&mes=${mes}`} className="mb-4 inline-flex items-center gap-1 text-[13px] text-text-mid hover:text-accent">
+        <Link
+          href={`/admin/horas?vista=equipa&mes=${mes}`}
+          className="mb-4 inline-flex items-center gap-1 text-[13px] text-text-mid hover:text-accent"
+        >
           <ChevronLeft size={16} /> {th.voltarEquipa}
         </Link>
       )}
@@ -158,7 +178,14 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
         <div className="flex flex-col gap-4">
           <Card className={cn('flex flex-col gap-1', b.saldo < 0 && 'shadow-[inset_0_0_0_1.5px_var(--danger)]')}>
             <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{th.saldo}</p>
-            <p className={cn('numero-pixel text-[56px] leading-none tabular-nums', b.saldo > 0 ? 'text-ok' : b.saldo < 0 ? 'text-danger' : '')}>{sinal(b.saldo)}</p>
+            <p
+              className={cn(
+                'numero-pixel text-[56px] leading-none tabular-nums',
+                b.saldo > 0 ? 'text-ok' : b.saldo < 0 ? 'text-danger' : '',
+              )}
+            >
+              {sinal(b.saldo)}
+            </p>
             <p className="text-[14px] font-medium">{b.saldo > 0 ? th.aHaver : b.saldo < 0 ? th.emDivida : th.emDia}</p>
             <p className="text-[12px] text-text-dim">{th.saldoDetalhe(desde)}</p>
           </Card>
@@ -236,8 +263,17 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
                   </div>
                   <div className="text-right">
                     <p className="text-[15px] font-bold tabular-nums">{f.duracao(d.trabalhados)}</p>
-                    <p className={cn('text-[12px] font-medium tabular-nums', d.diferenca > 0 ? 'text-ok' : d.diferenca < 0 ? 'text-danger' : 'text-text-dim')}>
-                      {d.diferenca === 0 ? '—' : d.diferenca > 0 ? `+${f.duracao(d.diferenca)} ${th.extra.toLowerCase()}` : `−${f.duracao(-d.diferenca)}`}
+                    <p
+                      className={cn(
+                        'text-[12px] font-medium tabular-nums',
+                        d.diferenca > 0 ? 'text-ok' : d.diferenca < 0 ? 'text-danger' : 'text-text-dim',
+                      )}
+                    >
+                      {d.diferenca === 0
+                        ? '—'
+                        : d.diferenca > 0
+                          ? `+${f.duracao(d.diferenca)} ${th.extra.toLowerCase()}`
+                          : `−${f.duracao(-d.diferenca)}`}
                     </p>
                   </div>
                 </li>

@@ -31,7 +31,11 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
   const { t } = useI18n()
   const [itens, setItens] = useState<Item[]>([])
   // Só no browser (o portal precisa do document.body).
-  const montado = useSyncExternalStore(nada, () => true, () => false)
+  const montado = useSyncExternalStore(
+    nada,
+    () => true,
+    () => false,
+  )
   const proximo = useRef(1)
 
   const fechar = useCallback((id: number) => setItens((l) => l.filter((i) => i.id !== id)), [])
@@ -88,12 +92,22 @@ function Icone({ tipo }: { tipo: Tipo }) {
   if (tipo === 'ok')
     return (
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ok text-on-accent">
-        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          className="size-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={3}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path className="aviso-visto" d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
       </span>
     )
   return (
-    <span className="aviso-abana grid size-10 shrink-0 place-items-center rounded-full bg-danger text-[20px] font-bold text-on-accent">!</span>
+    <span className="aviso-abana grid size-10 shrink-0 place-items-center rounded-full bg-danger text-[20px] font-bold text-on-accent">
+      !
+    </span>
   )
 }
