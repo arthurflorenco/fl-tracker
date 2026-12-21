@@ -37,9 +37,9 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
       />
 
       <div className="flex min-w-0 flex-col">
-        <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 px-4 pb-2 pt-[calc(0.6rem+env(safe-area-inset-top))] lg:hidden">
+        <header className="no-print sticky top-0 z-30 flex items-center justify-between gap-3 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:hidden">
           <Link href="/admin" className="flex min-w-0 items-center gap-2.5" aria-label={t.nav.marca}>
-            <Logo crop="icon" className="h-7 w-auto" />
+            <Logo crop="icon" className="h-10 w-auto" />
           </Link>
           <MenuMovel
             itens={itens}
