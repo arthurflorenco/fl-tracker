@@ -5,11 +5,12 @@ import { cn } from '@/lib/utils'
 import { useI18n } from '@/i18n/client'
 
 /** Claro | Escuro — pílula com o tema ativo em "tinta". */
-export default function ThemeSwitch() {
+/** `grande`: versão para o menu do telemóvel (alvos de toque maiores). */
+export default function ThemeSwitch({ grande = false }: { grande?: boolean }) {
   const { theme, toggle } = useTheme()
   const { t } = useI18n()
   const item = (ativo: boolean) =>
-    cn('grid size-7 place-items-center rounded-full transition-colors', ativo ? 'bg-ink text-on-ink' : 'text-text-mid')
+    cn('grid place-items-center rounded-full transition-colors', grande ? 'size-11' : 'size-7', ativo ? 'bg-ink text-on-ink' : 'text-text-mid')
   return (
     <button
       type="button"
@@ -19,10 +20,10 @@ export default function ThemeSwitch() {
       className="flex shrink-0 rounded-full bg-dark3 p-0.5 hover:text-white"
     >
       <span className={item(theme === 'light')}>
-        <Sun size={14} strokeWidth={1.75} />
+        <Sun size={grande ? 20 : 14} strokeWidth={1.75} />
       </span>
       <span className={item(theme === 'dark')}>
-        <Moon size={14} strokeWidth={1.75} />
+        <Moon size={grande ? 20 : 14} strokeWidth={1.75} />
       </span>
     </button>
   )

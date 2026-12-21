@@ -122,18 +122,18 @@ export function MenuMovel({
   return (
     <>
       <div className="flex items-center gap-2">
-        <span className="vidro flex items-center gap-2 rounded-full py-1 pl-1 pr-3">
-          <Avatar nome={nome} imagem={imagem} tamanho={32} />
-          <span className="max-w-[9rem] truncate text-[13px] font-medium">{primeiro}</span>
+        <span className="vidro flex items-center gap-2.5 rounded-full py-1 pl-1 pr-4">
+          <Avatar nome={nome} imagem={imagem} tamanho={42} />
+          <span className="max-w-[9rem] truncate text-[16px] font-medium">{primeiro}</span>
         </span>
         <button
           type="button"
           onClick={() => setAberto(true)}
           aria-expanded={aberto}
           aria-label={textos.abrir}
-          className="vidro grid size-10 place-items-center rounded-full"
+          className="vidro grid size-[52px] place-items-center rounded-full"
         >
-          <Menu size={19} strokeWidth={1.75} />
+          <Menu size={26} strokeWidth={2} />
         </button>
       </div>
 
@@ -148,19 +148,19 @@ export function MenuMovel({
           >
             <div className="mb-4 flex items-center justify-between gap-3">
               <span className="flex min-w-0 items-center gap-3">
-                <Avatar nome={nome} imagem={imagem} tamanho={44} />
+                <Avatar nome={nome} imagem={imagem} tamanho={52} />
                 <span className="min-w-0">
-                  <span className="block truncate text-[16px] font-medium">{nome}</span>
-                  <span className="block text-[12px] text-text-dim">{papel}</span>
+                  <span className="block truncate text-[18px] font-medium">{nome}</span>
+                  <span className="block text-[14px] text-text-dim">{papel}</span>
                 </span>
               </span>
               <button
                 type="button"
                 onClick={() => setAberto(false)}
                 aria-label={textos.fechar}
-                className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-on-ink"
+                className="grid size-[52px] shrink-0 place-items-center rounded-full bg-ink text-on-ink"
               >
-                <X size={19} strokeWidth={1.75} />
+                <X size={26} strokeWidth={2} />
               </button>
             </div>
             <nav aria-label={rotulo} className="flex flex-1 flex-col gap-1 overflow-y-auto">
@@ -175,25 +175,25 @@ export function MenuMovel({
                     aria-current={on ? 'page' : undefined}
                     onClick={() => setAberto(false)}
                     className={cn(
-                      'flex items-center gap-4 rounded-2xl px-4 py-3.5 text-[18px] tracking-[-0.3px] transition-colors',
+                      'flex items-center gap-4 rounded-2xl px-4 py-4 text-[20px] tracking-[-0.3px] transition-colors',
                       on ? 'bg-ink text-on-ink' : 'hover:bg-dark3',
                     )}
                   >
-                    <Icone size={20} strokeWidth={1.5} />
+                    <Icone size={26} strokeWidth={1.75} />
                     <span className="flex-1">{i.label}</span>
-                    {!!i.contador && <span className="rounded-full bg-accent px-2 text-[11px] text-on-accent">{i.contador}</span>}
+                    {!!i.contador && <span className="rounded-full bg-accent px-2.5 text-[13px] text-on-accent">{i.contador}</span>}
                   </Link>
                 )
               })}
             </nav>
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
               <div className="flex items-center gap-2">
-                <ThemeSwitch />
-                <IdiomaSwitch />
+                <ThemeSwitch grande />
+                <IdiomaSwitch grande />
               </div>
               <form action={sair}>
-                <button type="submit" className="flex items-center gap-2 rounded-full bg-dark3 px-4 py-2.5 text-[14px] font-medium">
-                  <LogOut size={16} strokeWidth={1.5} /> {textos.sair}
+                <button type="submit" className="flex items-center gap-2 rounded-full bg-dark3 px-5 py-3.5 text-[16px] font-medium">
+                  <LogOut size={20} strokeWidth={1.5} /> {textos.sair}
                 </button>
               </form>
             </div>
