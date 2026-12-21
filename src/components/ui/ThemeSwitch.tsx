@@ -10,7 +10,11 @@ export default function ThemeSwitch({ grande = false }: { grande?: boolean }) {
   const { theme, toggle } = useTheme()
   const { t } = useI18n()
   const item = (ativo: boolean) =>
-    cn('grid place-items-center rounded-full transition-colors', grande ? 'size-11' : 'size-7', ativo ? 'bg-ink text-on-ink' : 'text-text-mid')
+    cn(
+      'grid place-items-center rounded-full transition-colors',
+      grande ? 'size-11' : 'size-7',
+      ativo ? 'bg-ink text-on-ink' : 'text-text-mid',
+    )
   return (
     <button
       type="button"
