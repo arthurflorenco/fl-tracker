@@ -13,7 +13,7 @@ Estas fases estão _preparadas_ no modelo (ver "Preparado para o futuro"), mas n
 
 ## Regras
 
-- Interface **bilingue: inglês (padrão) e português de Portugal**. Os textos da interface vivem em `src/i18n/` (dicionários `en.ts` e `pt.ts`); nunca escrever texto visível diretamente num componente. O código, os comentários e os termos do domínio continuam em português (obra, elemento, etapa, atividade, orçamento, registo de tempo).
+- Interface **em inglês (padrão), português de Portugal e alemão da Suíça** (`de-CH`: «ss» em vez de «ß», tratamento «Sie»). Sem escolha guardada, segue o idioma do browser. Os textos da interface vivem em `src/i18n/` (dicionários `en.ts`, `pt.ts` e `de.ts`; mensagens do servidor em `mensagens.ts`); fuso horário e moeda continuam os de Portugal (Lisboa, €) — por empresa fica para quando houver o primeiro cliente suíço. Nunca escrever texto visível diretamente num componente. O código, os comentários e os termos do domínio continuam em português (obra, elemento, etapa, atividade, orçamento, registo de tempo).
 - Usar os tokens de `src/app/globals.css` (destaque `accent`) e os componentes de `src/components/ui`. Não inventar cores. Ver `docs/design.md`.
 - Tema segue o dispositivo (`prefers-color-scheme`); a pessoa pode fixar claro ou escuro (`data-theme` no `<html>`, `src/lib/theme.tsx`). Cartões arredondados, pílulas, destaque laranja.
 - **Multi-empresa:** toda a linha tem `empresaId`. Toda a consulta de listas recebe `empresaId`; toda a ação que recebe um id verifica `mesmaEmpresa()`/`podeVerObra()`. No SQL: RLS restritiva `empresa_id = minha_empresa()` e chaves estrangeiras compostas (`0005_empresas.sql`).

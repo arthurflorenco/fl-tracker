@@ -1,5 +1,5 @@
 /**
- * Email do convite (PT/EN): botão para criar a palavra-passe. HTML simples com tabelas e estilos
+ * Email do convite (PT/EN/DE): botão para criar a palavra-passe. HTML simples com tabelas e estilos
  * inline — funciona no Gmail, Outlook e telemóvel. Função pura (testável).
  */
 import type { Idioma } from '@/i18n/config'
@@ -24,6 +24,15 @@ const TEXTOS = {
     botao: 'Create password',
     validade: (dias: number) => `This link is personal and valid for ${dias} days.`,
     seNaoFunciona: "If the button doesn't work, copy this address into your browser:",
+  },
+  de: {
+    assunto: (empresa: string) => `Einladung zu FL Tracker — ${empresa}`,
+    ola: (nome: string) => `Hallo ${nome}`,
+    corpo: (quem: string, empresa: string) => `${quem} hat Sie eingeladen, Ihre Arbeitsstunden für ${empresa} in FL Tracker zu erfassen.`,
+    passo: 'Tippen Sie auf die Schaltfläche, um Ihr Passwort zu erstellen und sich anzumelden.',
+    botao: 'Passwort erstellen',
+    validade: (dias: number) => `Der Link ist persönlich und ${dias} Tage gültig.`,
+    seNaoFunciona: 'Falls die Schaltfläche nicht funktioniert, kopieren Sie diese Adresse in den Browser:',
   },
 } as const
 

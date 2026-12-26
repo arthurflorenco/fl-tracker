@@ -26,8 +26,9 @@ export const en: Dicionario = {
     rotulo: 'Language',
     en: 'EN',
     pt: 'PT',
+    de: 'DE',
     mudarPara: (nome) => `Switch to ${nome}`,
-    nomes: { en: 'English', pt: 'Português' },
+    nomes: { en: 'English', pt: 'Português', de: 'Deutsch' },
   },
   tema: {
     rotulo: 'Theme',

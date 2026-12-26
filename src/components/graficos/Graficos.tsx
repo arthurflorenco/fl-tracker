@@ -3,7 +3,12 @@
  * Gráficos sobre o shadcn/ui chart (Recharts). Recebem dados simples do servidor
  * e um `formato` em texto (as funções não passam de server para client components).
  * Cores: só os tokens de design — ver CORES e docs/design.md.
+ *
+ * Telemóvel (≤ 640 px): nada se pode sobrepor. As barras verticais com nomes passam a horizontais
+ * (um nome por linha), o eixo dos nomes tem a largura do nome mais comprido (com limite) e os nomes
+ * longos são cortados com "…" — o nome completo aparece no tooltip. Eixos e margens mais estreitos.
  */
+import { useSyncExternalStore } from 'react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Pie, PieChart, ReferenceLine, XAxis, YAxis } from 'recharts'
 import {
   ChartContainer,
@@ -52,6 +57,65 @@ function config(series: Serie[]): ChartConfig {
 
 const eixo = { tickLine: false, axisLine: false, tickMargin: 8 } as const
 
+/* ─── Ecrã estreito (telemóvel) ─────────────────────────────────────────── */
+
+const MEDIA_ESTREITO = '(max-width: 640px)'
+const subscreverEstreito = (cb: () => void) => {
+  const mq = window.matchMedia?.(MEDIA_ESTREITO)
+  mq?.addEventListener('change', cb)
+  return () => mq?.removeEventListener('change', cb)
+}
+/** true num ecrã de telemóvel. No servidor assume computador (o gráfico só desenha no browser). */
+export function useEstreito() {
+  return useSyncExternalStore(
+    subscreverEstreito,
+    () => !!window.matchMedia?.(MEDIA_ESTREITO).matches,
+    () => false,
+  )
+}
+
+/** Largura média de um carácter a 11 px (fonte da app), para estimar o espaço dos nomes. */
+const PX_POR_LETRA = 6.6
+
+/** Largura do eixo dos nomes: a do nome mais comprido, entre 64 px e o máximo do ecrã. */
+function larguraNomes(nomes: string[], estreito: boolean) {
+  const maior = Math.max(0, ...nomes.map((n) => n.length))
+  return Math.round(Math.min(estreito ? 112 : 180, Math.max(64, maior * PX_POR_LETRA + 10)))
+}
+
+/** Corta um nome para caber em `largura` px, com "…" no fim. */
+const cortar = (largura: number) => (v: unknown) => {
+  const s = String(v ?? '')
+  const max = Math.max(4, Math.floor((largura - 12) / PX_POR_LETRA))
+  return s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s
+}
+
+/**
+ * Nome no eixo numa só linha (o Recharts parte o texto em várias linhas quando não cabe, e as
+ * linhas encostam às dos vizinhos). O nome completo fica no <title> (aparece ao passar o rato).
+ */
+function TickNome({
+  x,
+  y,
+  payload,
+  largura,
+  ancora,
+}: {
+  x?: number | string
+  y?: number | string
+  payload?: { value?: unknown }
+  largura: number
+  ancora: 'end' | 'middle'
+}) {
+  const nome = String(payload?.value ?? '')
+  return (
+    <text x={x} y={y} dy={ancora === 'end' ? 4 : 12} textAnchor={ancora} fontSize={11} className="fill-muted-foreground">
+      <title>{nome}</title>
+      {cortar(largura)(nome)}
+    </text>
+  )
+}
+
 /* ─── Área (horas por semana, custo acumulado) ─────────────────────────── */
 
 export function GraficoArea({
@@ -77,12 +141,22 @@ export function GraficoArea({
   className?: string
 }) {
   const { t, f: fm } = useI18n()
+  const estreito = useEstreito()
   return (
-    <ChartContainer config={config(series)} className={cn('aspect-auto w-full', className)} style={{ height: altura }}>
-      <AreaChart data={dados} margin={{ left: 4, right: 12, top: 8 }} accessibilityLayer>
+    <ChartContainer
+      config={config(series)}
+      className={cn('aspect-auto w-full', className)}
+      style={{ height: estreito ? Math.min(altura, 220) : altura }}
+    >
+      <AreaChart data={dados} margin={{ left: 0, right: estreito ? 8 : 12, top: 8 }} accessibilityLayer>
         <CartesianGrid vertical={false} strokeDasharray="3 4" />
-        <XAxis dataKey={x} {...eixo} minTickGap={24} tickFormatter={fmtX(formatoX)} />
-        <YAxis {...eixo} width={formato === 'euro' ? 76 : 56} tickFormatter={fmtEixo(fm, formato)} />
+        <XAxis dataKey={x} {...eixo} minTickGap={estreito ? 40 : 24} tick={{ fontSize: 11 }} tickFormatter={fmtX(formatoX)} />
+        <YAxis
+          {...eixo}
+          width={formato === 'euro' ? (estreito ? 60 : 76) : estreito ? 44 : 56}
+          tick={{ fontSize: 11 }}
+          tickFormatter={fmtEixo(fm, formato)}
+        />
         <ChartTooltip
           content={
             <ChartTooltipContent
@@ -92,7 +166,7 @@ export function GraficoArea({
             />
           }
         />
-        {series.length > 1 && <ChartLegend content={<ChartLegendContent />} />}
+        {series.length > 1 && <ChartLegend content={<ChartLegendContent className="flex-wrap gap-x-4 gap-y-1" />} />}
         {referencia && (
           <ReferenceLine
             y={referencia.valor}
@@ -146,6 +220,10 @@ export function GraficoBarras({
   className?: string
 }) {
   const { f: fm } = useI18n()
+  const estreito = useEstreito()
+  // No telemóvel, barras verticais com mais de 2 nomes passam a horizontais: um nome por linha, sem sobreposições.
+  const virado = !horizontal && estreito && dados.length > 2
+  const deitado = horizontal || virado
   // Com `sinal`, a série divide-se em duas (positiva/negativa) para pintar os negativos a vermelho.
   const s0 = series[0]
   const efetivas: Serie[] = sinal
@@ -160,35 +238,52 @@ export function GraficoBarras({
         return { ...d, [`${s0.chave}__pos`]: v >= 0 ? v : null, [`${s0.chave}__neg`]: v < 0 ? v : null }
       })
     : dados
-  const h = altura ?? (horizontal ? Math.max(160, dados.length * (series.length > 1 && !empilhado ? 44 : 32) + 40) : 260)
+  const alturaAuto = Math.max(160, dados.length * (series.length > 1 && !empilhado ? 44 : 32) + (legenda ? 64 : 40))
+  const h = virado ? alturaAuto : (altura ?? (horizontal ? alturaAuto : 260))
+  const nomes = dados.map((d) => String(d[x] ?? ''))
+  const largura = larguraNomes(nomes, estreito)
+  // Nas verticais (computador), o espaço por nome é a largura do gráfico a dividir pelas barras.
+  const larguraVertical = Math.max(48, Math.floor(1050 / Math.max(1, dados.length)))
 
   return (
     <ChartContainer config={config(efetivas)} className={cn('aspect-auto w-full', className)} style={{ height: h }}>
-      <BarChart data={linhas} layout={horizontal ? 'vertical' : 'horizontal'} margin={{ left: 4, right: 12, top: 8 }} accessibilityLayer>
-        <CartesianGrid vertical={horizontal} horizontal={!horizontal} strokeDasharray="3 4" />
-        {horizontal ? (
+      <BarChart
+        data={linhas}
+        layout={deitado ? 'vertical' : 'horizontal'}
+        margin={{ left: 0, right: estreito ? 8 : 12, top: 8 }}
+        accessibilityLayer
+      >
+        <CartesianGrid vertical={deitado} horizontal={!deitado} strokeDasharray="3 4" />
+        {deitado ? (
           <>
-            <XAxis type="number" {...eixo} tickFormatter={fmtEixo(fm, formato)} />
-            <YAxis type="category" dataKey={x} {...eixo} width={132} tick={{ fontSize: 11 }} />
+            <XAxis type="number" {...eixo} tick={{ fontSize: 11 }} minTickGap={16} tickFormatter={fmtEixo(fm, formato)} />
+            <YAxis
+              type="category"
+              dataKey={x}
+              {...eixo}
+              width={largura}
+              interval={0}
+              tick={(p: object) => <TickNome {...p} largura={largura} ancora="end" />}
+            />
           </>
         ) : (
           <>
-            <XAxis dataKey={x} {...eixo} interval={0} tick={{ fontSize: 11 }} />
-            <YAxis {...eixo} width={formato === 'euro' ? 76 : 56} tickFormatter={fmtEixo(fm, formato)} />
+            <XAxis dataKey={x} {...eixo} interval={0} tick={(p: object) => <TickNome {...p} largura={larguraVertical} ancora="middle" />} />
+            <YAxis {...eixo} width={formato === 'euro' ? 76 : 56} tick={{ fontSize: 11 }} tickFormatter={fmtEixo(fm, formato)} />
           </>
         )}
         <ChartTooltip cursor={{ fill: 'var(--dark3)' }} content={<ChartTooltipContent valueFormatter={fmtValor(fm, formato)} />} />
-        {legenda && !sinal && <ChartLegend content={<ChartLegendContent />} />}
-        {sinal && <ReferenceLine {...(horizontal ? { x: 0 } : { y: 0 })} stroke="var(--line)" />}
+        {legenda && !sinal && <ChartLegend content={<ChartLegendContent className="flex-wrap gap-x-4 gap-y-1" />} />}
+        {sinal && <ReferenceLine {...(deitado ? { x: 0 } : { y: 0 })} stroke="var(--line)" />}
         {efetivas.map((s) => (
           <Bar
             key={s.chave}
             dataKey={s.chave}
             fill={`var(--color-${s.chave})`}
             stackId={empilhado || sinal ? 'a' : undefined}
-            maxBarSize={horizontal ? 18 : 36}
+            maxBarSize={deitado ? 18 : 36}
             // Cantos arredondados (só quando não empilhado: nas pilhas ficariam "dentes" entre séries).
-            radius={empilhado || sinal ? 0 : horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0]}
+            radius={empilhado || sinal ? 0 : deitado ? [0, 6, 6, 0] : [6, 6, 0, 0]}
           />
         ))}
       </BarChart>

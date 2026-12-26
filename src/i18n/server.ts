@@ -1,16 +1,22 @@
 import 'server-only'
 import { cache } from 'react'
-import { cookies } from 'next/headers'
-import { COOKIE_IDIOMA, IDIOMA_PADRAO, eIdioma, type Idioma } from './config'
+import { cookies, headers } from 'next/headers'
+import { COOKIE_IDIOMA, IDIOMA_PADRAO, eIdioma, idiomaDoBrowser, type Idioma } from './config'
 import { formatadores } from './formatar'
 import { traduzirMensagem } from './mensagens'
 import type { Metadata } from 'next'
 import { DICIONARIOS, type Dicionario } from './index'
 
-/** Idioma do pedido (cookie `fl-idioma`); inglês se não houver escolha. */
+/**
+ * Idioma do pedido: a escolha da pessoa (cookie `fl-idioma`); senão o do browser quando é português ou
+ * alemão; senão o padrão do site. Um browser em inglês fica no padrão (muitos telemóveis estão em inglês
+ * e no site da BLM todos devem continuar a ver português).
+ */
 export const getIdioma = cache(async (): Promise<Idioma> => {
   const v = (await cookies()).get(COOKIE_IDIOMA)?.value
-  return eIdioma(v) ? v : IDIOMA_PADRAO
+  if (eIdioma(v)) return v
+  const browser = idiomaDoBrowser((await headers()).get('accept-language'))
+  return browser && browser !== 'en' ? browser : IDIOMA_PADRAO
 })
 
 /** Textos (`t`), formatadores (`f`) e tradutor de mensagens (`msg`) do idioma do pedido. */
