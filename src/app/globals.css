@@ -3,7 +3,7 @@
 /* Tokens de design do FL Tracker. Não inventar cores novas: usar estes tokens.
    Vidro "à Apple": fundo de cor suave (manchas fixas em body::before) e superfícies translúcidas
    com um fio de luz no contorno; blocos "tinta" sólidos para contraste; destaque laranja.
-   Claro por defeito; escuro com data-theme="dark" no <html>. Ver docs/design.md.
+   Segue o dispositivo por defeito; escuro com data-theme="dark" no <html>. Ver docs/design.md.
    Os nomes vêm da versão escura original: --dark = fundo, --dark2 = cartão, --dark3 = campo,
    --white = texto. */
 :root {

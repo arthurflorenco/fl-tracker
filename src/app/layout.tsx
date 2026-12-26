@@ -23,15 +23,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#ECEAE6',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ECEAE6' },
+    { media: '(prefers-color-scheme: dark)', color: '#0E0C0B' },
+  ],
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
 }
 
-// Anti-flash: aplica o tema antes de o React hidratar. Claro por defeito
-// (não segue o tema do sistema); escolha manual guardada em `fl-theme`.
-const themeScript = `(function(){try{var s=localStorage.getItem('fl-theme');document.documentElement.setAttribute('data-theme',s==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})()`
+// Anti-flash: aplica o tema antes de o React hidratar. Por defeito segue o dispositivo
+// (prefers-color-scheme); escolha manual em `fl-tema` (ver lib/theme.tsx). A chave antiga
+// `fl-theme` (antes o claro era fixo) é apagada, para todos passarem a seguir o dispositivo.
+const themeScript = `(function(){var d=document.documentElement;try{localStorage.removeItem('fl-theme');var s=localStorage.getItem('fl-tema');var e=s==='escuro'||(s!=='claro'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',e?'dark':'light');}catch(x){d.setAttribute('data-theme','light');}})()`
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const sessao = MODO_DEMO ? await getSessao() : null

@@ -15,7 +15,7 @@ Estas fases estão _preparadas_ no modelo (ver "Preparado para o futuro"), mas n
 
 - Interface **bilingue: inglês (padrão) e português de Portugal**. Os textos da interface vivem em `src/i18n/` (dicionários `en.ts` e `pt.ts`); nunca escrever texto visível diretamente num componente. O código, os comentários e os termos do domínio continuam em português (obra, elemento, etapa, atividade, orçamento, registo de tempo).
 - Usar os tokens de `src/app/globals.css` (destaque `accent`) e os componentes de `src/components/ui`. Não inventar cores. Ver `docs/design.md`.
-- Claro por defeito; escuro opcional (`data-theme` no `<html>`). Cartões arredondados, pílulas, destaque laranja.
+- Tema segue o dispositivo (`prefers-color-scheme`); a pessoa pode fixar claro ou escuro (`data-theme` no `<html>`, `src/lib/theme.tsx`). Cartões arredondados, pílulas, destaque laranja.
 - **Multi-empresa:** toda a linha tem `empresaId`. Toda a consulta de listas recebe `empresaId`; toda a ação que recebe um id verifica `mesmaEmpresa()`/`podeVerObra()`. No SQL: RLS restritiva `empresa_id = minha_empresa()` e chaves estrangeiras compostas (`0005_empresas.sql`).
 - Cada pessoa tem login próprio. Nunca contas partilhadas. Sessão de demonstração: cookie assinado (HMAC, `src/lib/assinatura.ts`, `SESSION_SECRET`).
 - Ninguém apaga definitivamente. A administração arquiva (`arquivado_em`).

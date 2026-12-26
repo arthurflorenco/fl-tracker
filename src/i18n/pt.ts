@@ -41,10 +41,10 @@ export const pt = {
     nomes: { en: 'English', pt: 'Português' },
   },
   tema: {
+    rotulo: 'Tema',
+    auto: 'Automático (segue o dispositivo)',
     claro: 'Tema claro',
     escuro: 'Tema escuro',
-    mudarParaClaro: 'Mudar para tema claro',
-    mudarParaEscuro: 'Mudar para tema escuro',
   },
   meta: {
     descricao: 'Acompanhamento de obras para empresas de caixilharia: tempo, etapas, notas e fotografias.',
