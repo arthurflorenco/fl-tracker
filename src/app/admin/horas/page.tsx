@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
+import { LOCALE } from '@/i18n/config'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
@@ -33,7 +34,7 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
   const outro = admin && typeof sp.pessoa === 'string' ? perfilPorId(sp.pessoa) : null
   const pessoa = outro && mesmaEmpresa(eu, outro) ? outro : eu
 
-  const loc = idioma === 'pt' ? 'pt-PT' : 'en-GB'
+  const loc = LOCALE[idioma]
   const mesTexto = new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${mes}-15T12:00:00Z`))
   const nomeMes = mesTexto.charAt(0).toUpperCase() + mesTexto.slice(1)
   const sinal = (m: number) => (m > 0 ? `+${f.duracao(m)}` : m < 0 ? `−${f.duracao(-m)}` : f.duracao(0))

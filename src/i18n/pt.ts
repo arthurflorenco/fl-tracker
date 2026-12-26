@@ -1,6 +1,6 @@
 /**
  * Textos da interface em português de Portugal. É a fonte do tipo `Dicionario`:
- * `en.ts` tem de ter exatamente as mesmas chaves (o TypeScript não compila se faltar alguma).
+ * `en.ts` e `de.ts` têm de ter exatamente as mesmas chaves (o TypeScript não compila se faltar alguma).
  * Funções servem para textos com valores (contagens, nomes).
  */
 import { TIPO_ELEMENTO_LABEL, ESTADO_ELEMENTO_LABEL } from '@/modules/elementos/schema'
@@ -37,8 +37,9 @@ export const pt = {
     rotulo: 'Idioma',
     en: 'EN',
     pt: 'PT',
+    de: 'DE',
     mudarPara: (nome: string) => `Mudar para ${nome}`,
-    nomes: { en: 'English', pt: 'Português' },
+    nomes: { en: 'English', pt: 'Português', de: 'Deutsch' },
   },
   tema: {
     rotulo: 'Tema',

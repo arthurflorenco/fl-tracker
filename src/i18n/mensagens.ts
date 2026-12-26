@@ -132,7 +132,139 @@ export const MENSAGENS_EN: Record<string, string> = {
   'Valor atualizado.': 'Value updated.',
 }
 
+/** Alemão (padrão suíço, sem «ß»). Mesmas chaves que MENSAGENS_EN (testado em i18n.test.ts). */
+export const MENSAGENS_DE: Record<string, string> = {
+  // Genéricas
+  'Dados inválidos.': 'Ungültige Daten.',
+  'Não tem permissão para esta ação.': 'Sie haben keine Berechtigung für diese Aktion.',
+  'Não encontrado.': 'Nicht gefunden.',
+  'Não tem acesso a esta obra.': 'Sie haben keinen Zugriff auf diesen Auftrag.',
+  // Validação
+  'A hora de fim tem de ser depois do início.': 'Die Endzeit muss nach dem Beginn liegen.',
+  'O fim tem de ser depois do início.': 'Das Ende muss nach dem Beginn liegen.',
+  'Antes do início.': 'Vor dem Beginn.',
+  'Atribua pelo menos uma equipa.': 'Weisen Sie mindestens ein Team zu.',
+  'Data de fim inválida.': 'Ungültiges Enddatum.',
+  'Data de início inválida.': 'Ungültiges Startdatum.',
+  'Data inválida.': 'Ungültiges Datum.',
+  'Descreva o custo.': 'Beschreiben Sie die Kosten.',
+  'Descreva o elemento.': 'Beschreiben Sie das Element.',
+  'Email inválido.': 'Ungültige E-Mail.',
+  'Email repetido.': 'E-Mail wird bereits verwendet.',
+  'Escolha a etapa.': 'Wählen Sie die Etappe.',
+  'Escolha o dia.': 'Wählen Sie den Tag.',
+  'Escolha uma hora em quartos de hora.': 'Wählen Sie eine Zeit in Viertelstunden.',
+  'Escolha uma pessoa.': 'Wählen Sie eine Person.',
+  'Escreva a nota.': 'Schreiben Sie die Notiz.',
+  'Ficheiro inválido.': 'Ungültige Datei.',
+  'Fotografia demasiado grande.': 'Foto zu gross.',
+  'Horas inválidas.': 'Ungültige Stunden.',
+  'Indique a referência.': 'Geben Sie die Position ein.',
+  'Indique o cliente.': 'Geben Sie den Kunden ein.',
+  'Indique o custo por hora.': 'Geben Sie die Stundenkosten ein.',
+  'Indique o motivo da correção.': 'Geben Sie den Grund der Korrektur ein.',
+  'Indique o motivo.': 'Geben Sie den Grund ein.',
+  'Indique o nome da equipa.': 'Geben Sie den Namen des Teams ein.',
+  'Indique o nome.': 'Geben Sie den Namen ein.',
+  'Indique o valor contratado.': 'Geben Sie den Vertragswert ein.',
+  'Indique o valor.': 'Geben Sie den Betrag ein.',
+  'Indique um título.': 'Geben Sie einen Titel ein.',
+  'O valor não pode ser negativo.': 'Der Betrag darf nicht negativ sein.',
+  'Valor fora do normal (0–500 €/h).': 'Ungewöhnlicher Wert (0–500 €/h).',
+  'Fora do prazo.': 'Zu spät.',
+  'No futuro.': 'In der Zukunft.',
+  'Equipa inválida.': 'Ungültiges Team.',
+  'Etapa inválida.': 'Ungültige Etappe.',
+  'Tarefa inválida.': 'Ungültige Tätigkeit.',
+  'Esta obra não tem a etapa desta tarefa.': 'Dieser Auftrag hat die Etappe dieser Tätigkeit nicht.',
+  'Pessoa inválida.': 'Ungültige Person.',
+  'Referência repetida.': 'Position bereits vorhanden.',
+  'Já é responsável.': 'Ist bereits verantwortlich.',
+  // Registo de tempo
+  'A hora de fim não pode ser no futuro.': 'Die Endzeit darf nicht in der Zukunft liegen.',
+  'A hora de início não pode ser no futuro.': 'Die Startzeit darf nicht in der Zukunft liegen.',
+  'O fim não pode ser no futuro.': 'Das Ende darf nicht in der Zukunft liegen.',
+  'Não pode lançar horas no futuro.': 'Sie können keine Stunden in der Zukunft erfassen.',
+  'Já tem horas registadas nesse intervalo.': 'Sie haben in diesem Zeitraum bereits Stunden erfasst.',
+  'Já tem um trabalho em curso. Termine-o primeiro.': 'Sie haben bereits eine laufende Arbeit. Beenden Sie diese zuerst.',
+  'Já passaram 24 horas: este registo está fechado. Só a administração o pode alterar.':
+    'Es sind mehr als 24 Stunden vergangen: Dieser Eintrag ist geschlossen. Nur die Administration kann ihn ändern.',
+  'Só pode lançar horas dos últimos 7 dias. Para dias anteriores, fale com a administração.':
+    'Sie können nur Stunden der letzten 7 Tage erfassen. Für frühere Tage wenden Sie sich an die Administration.',
+  'O elemento ou a atividade não pertencem a esta obra/etapa.':
+    'Das Element oder die Tätigkeit gehört nicht zu diesem Auftrag bzw. dieser Etappe.',
+  'Termine o trabalho no ecrã de registo.': 'Beenden Sie die Arbeit im Erfassungsbildschirm.',
+  'Este registo já está arquivado.': 'Dieser Eintrag ist bereits archiviert.',
+  'Trabalho iniciado.': 'Arbeit gestartet.',
+  'Trabalho terminado.': 'Arbeit beendet.',
+  'Horas guardadas.': 'Stunden gespeichert.',
+  'Indique o nome da obra.': 'Geben Sie den Namen des Auftrags ein.',
+  'Já existe uma obra com esse código.': 'Es gibt bereits einen Auftrag mit dieser Nummer.',
+  'Pessoa atualizada.': 'Person aktualisiert.',
+  'Não pode tirar-se a si próprio da administração.': 'Sie können sich nicht selbst aus der Administration entfernen.',
+  'Convite criado. Copie o link e envie-o à pessoa.': 'Einladung erstellt. Kopieren Sie den Link und senden Sie ihn der Person.',
+  'Convite enviado por email.': 'Einladung per E-Mail gesendet.',
+  'Convite criado, mas o email não foi enviado. Copie o link e envie-o à pessoa.':
+    'Einladung erstellt, aber die E-Mail wurde nicht gesendet. Kopieren Sie den Link und senden Sie ihn der Person.',
+  'Só pode registar a presença dos últimos 7 dias.': 'Sie können die Präsenz nur für die letzten 7 Tage erfassen.',
+  'Presença guardada.': 'Präsenz gespeichert.',
+  // Banco de horas
+  'Horas usadas registadas.': 'Bezogene Stunden erfasst.',
+  'Marcação anulada.': 'Eintrag storniert.',
+  'Marcação reposta.': 'Eintrag wiederhergestellt.',
+  'Já passaram 24 horas: só a administração pode alterar.':
+    'Es sind mehr als 24 Stunden vergangen: Nur die Administration kann das ändern.',
+  'Mínimo 15 min.': 'Mindestens 15 Min.',
+  'Máximo 24 h.': 'Höchstens 24 h.',
+  'Em quartos de hora.': 'In Viertelstunden.',
+  'Hora inválida.': 'Ungültige Zeit.',
+  'Preencha a entrada e a saída.': 'Füllen Sie Kommen und Gehen aus.',
+  'A saída tem de ser depois da entrada.': 'Gehen muss nach Kommen liegen.',
+  'Indique pelo menos um período.': 'Geben Sie mindestens einen Zeitraum ein.',
+  'A tarde começa depois da manhã.': 'Der Nachmittag beginnt nach dem Vormittag.',
+  'Indique um número.': 'Geben Sie eine Zahl ein.',
+  'Valor demasiado alto.': 'Wert zu hoch.',
+  'Registo corrigido.': 'Eintrag korrigiert.',
+  'Registo arquivado.': 'Eintrag archiviert.',
+  // Projetos, obras, elementos, etapas
+  'Este projeto já foi convertido em obra.': 'Dieses Projekt wurde bereits in einen Auftrag umgewandelt.',
+  'Este projeto já tem obra.': 'Dieses Projekt hat bereits einen Auftrag.',
+  'Só projetos aprovados podem ser convertidos em obra.': 'Nur zugesagte Projekte können in einen Auftrag umgewandelt werden.',
+  'Só a administração pode reabrir uma etapa concluída.': 'Nur die Administration kann eine abgeschlossene Etappe wieder öffnen.',
+  'Já existe um elemento com esta referência nesta obra.': 'In diesem Auftrag gibt es bereits ein Element mit dieser Position.',
+  'Elemento adicionado.': 'Element hinzugefügt.',
+  'Estado atualizado.': 'Status aktualisiert.',
+  'Etapa criada. Aplica-se às novas obras.': 'Etappe erstellt. Sie gilt für neue Aufträge.',
+  'Esta pessoa já é responsável por esta obra.': 'Diese Person ist bereits für diesen Auftrag verantwortlich.',
+  'Responsável adicionado.': 'Verantwortliche Person hinzugefügt.',
+  // Notas, fotografias, equipas, utilizadores
+  'Nota guardada.': 'Notiz gespeichert.',
+  'Fotografia guardada.': 'Foto gespeichert.',
+  'Equipa criada.': 'Team erstellt.',
+  'Já existe um utilizador com este email.': 'Es gibt bereits einen Benutzer mit dieser E-Mail.',
+  'Email ou palavra-passe errados.': 'E-Mail oder Passwort falsch.',
+  'A planilha já está em dia.': 'Die Tabelle ist bereits aktuell.',
+  'Não foi possível enviar para a planilha. Tente de novo daqui a pouco.':
+    'Senden an die Tabelle nicht möglich. Versuchen Sie es in Kürze erneut.',
+  'Demasiadas tentativas. Espere 15 minutos e tente de novo.': 'Zu viele Versuche. Warten Sie 15 Minuten und versuchen Sie es erneut.',
+  'Código errado. Use o código que está agora na app do autenticador.':
+    'Falscher Code. Verwenden Sie den Code, der jetzt in der Authenticator-App angezeigt wird.',
+  'Esta pessoa ainda não tem conta.': 'Diese Person hat noch kein Konto.',
+  'Não foi possível repor o autenticador. Tente de novo.': 'Der Authenticator konnte nicht zurückgesetzt werden. Versuchen Sie es erneut.',
+  'Autenticador reposto. No próximo login, a pessoa ativa um novo.':
+    'Authenticator zurückgesetzt. Bei der nächsten Anmeldung aktiviert die Person einen neuen.',
+  'Não foi possível mudar o email da conta. Tente de novo.': 'Die E-Mail des Kontos konnte nicht geändert werden. Versuchen Sie es erneut.',
+  'Utilizador adicionado.': 'Benutzer hinzugefügt.',
+  // Financeiro
+  'Custo lançado.': 'Kosten erfasst.',
+  'Custo/hora guardado.': 'Stundenkosten gespeichert.',
+  'Horas previstas guardadas.': 'Geplante Stunden gespeichert.',
+  'Sem alterações.': 'Keine Änderungen.',
+  'Valor atualizado.': 'Wert aktualisiert.',
+}
+
 /** Traduz uma mensagem vinda do servidor. Mensagens desconhecidas passam como estão. */
 export function traduzirMensagem(texto: string, idioma: Idioma) {
-  return idioma === 'pt' ? texto : (MENSAGENS_EN[texto] ?? texto)
+  if (idioma === 'pt') return texto
+  return (idioma === 'de' ? MENSAGENS_DE : MENSAGENS_EN)[texto] ?? texto
 }

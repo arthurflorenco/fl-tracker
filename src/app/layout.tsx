@@ -10,6 +10,7 @@ import { Guia } from '@/components/guia/Guia'
 import { IdiomaProvider } from '@/i18n/client'
 import { AvisoProvider } from '@/components/ui/Aviso'
 import { getI18n } from '@/i18n/server'
+import { LOCALE } from '@/i18n/config'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n()
@@ -42,7 +43,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const { idioma } = await getI18n()
   return (
     <html
-      lang={idioma === 'pt' ? 'pt-PT' : 'en-GB'}
+      lang={LOCALE[idioma]}
       data-theme="light"
       className={cn('font-sans', fonteSans.variable, fontePixel.variable)}
       suppressHydrationWarning
