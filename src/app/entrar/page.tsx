@@ -40,7 +40,7 @@ export default async function EntrarPage(props: PageProps<'/entrar'>) {
           aviso={false}
           action={entrarComEmail}
           resetOnSuccess={false}
-          className="card-premium mt-8 flex flex-col gap-4 rounded-[var(--radius-card)] bg-dark2 p-6 lg:bg-transparent lg:p-0 lg:shadow-none"
+          className="card-premium mt-8 flex flex-col gap-5 rounded-[var(--radius-card)] bg-dark2 p-6 md:p-8"
         >
           <input type="hidden" name="destino" value={typeof destino === 'string' ? destino : '/admin'} />
           <Field label={t.entrar.email} name="email">
@@ -50,7 +50,7 @@ export default async function EntrarPage(props: PageProps<'/entrar'>) {
             <Input name="palavraPasse" type="password" autoComplete="current-password" required />
           </Field>
           <SubmitButton size="lg">{t.entrar.botao}</SubmitButton>
-          <p className="text-[13px] text-text-dim">{t.entrar.esqueci}</p>
+          <p className="text-center text-[13px] leading-snug text-text-dim">{t.entrar.esqueci}</p>
         </ActionForm>
       )}
 

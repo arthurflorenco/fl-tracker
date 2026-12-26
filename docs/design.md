@@ -59,7 +59,7 @@ shadcn/ui chart (Recharts) em `src/components/ui/shadcn/chart.tsx` — instalado
 
 ## Outros
 
-- Claro por defeito; escolha guardada em `localStorage['fl-theme']`.
+- Por defeito segue o dispositivo (`prefers-color-scheme`); a pessoa pode fixar claro ou escuro (Auto | Claro | Escuro), guardado em `localStorage['fl-tema']`.
 - Mobile-first: barra inferior flutuante em pílula no telemóvel/tablet vertical; lateral flutuante a partir de `lg`.
 - No computador os ecrãs usam a largura toda (até 1600px): o registo e a presença passam a duas colunas. Alvos de toque grandes no modo registo (luvas).
 - Etiquetas QR sempre preto sobre branco para impressão.

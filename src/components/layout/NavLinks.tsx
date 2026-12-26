@@ -186,13 +186,16 @@ export function MenuMovel({
                 )
               })}
             </nav>
-            <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
-              <div className="flex items-center gap-2">
+            <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
+              <div className="flex items-center justify-between gap-2">
                 <ThemeSwitch grande />
                 <IdiomaSwitch grande />
               </div>
               <form action={sair}>
-                <button type="submit" className="flex items-center gap-2 rounded-full bg-dark3 px-5 py-3.5 text-[16px] font-medium">
+                <button
+                  type="submit"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-dark3 px-5 py-3.5 text-[16px] font-medium"
+                >
                   <LogOut size={20} strokeWidth={1.5} /> {textos.sair}
                 </button>
               </form>

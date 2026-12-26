@@ -30,10 +30,10 @@ export const en: Dicionario = {
     nomes: { en: 'English', pt: 'Português' },
   },
   tema: {
+    rotulo: 'Theme',
+    auto: 'Automatic (follows your device)',
     claro: 'Light theme',
     escuro: 'Dark theme',
-    mudarParaClaro: 'Switch to light theme',
-    mudarParaEscuro: 'Switch to dark theme',
   },
   meta: {
     descricao: 'Job tracking for window and glazing companies: time, stages, notes and photos.',

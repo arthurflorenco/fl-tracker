@@ -1,24 +1,27 @@
 'use client'
-import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from 'react'
 
-// Tema: o claro é o padrão e não seguimos o tema do sistema (ver script anti-flash em app/layout.tsx).
-type Theme = 'dark' | 'light'
+/**
+ * Tema: por defeito segue o dispositivo (prefers-color-scheme). A pessoa pode fixar claro ou escuro;
+ * a escolha fica em localStorage['fl-tema'] ('claro' | 'escuro'; sem valor = automático). O script
+ * anti-flash em app/layout.tsx aplica o tema antes de o React arrancar, com a mesma regra.
+ */
+export type Theme = 'dark' | 'light'
+export type Preferencia = 'auto' | 'claro' | 'escuro'
+
+export const CHAVE_TEMA = 'fl-tema'
+const MEDIA_ESCURO = '(prefers-color-scheme: dark)'
+
 interface ThemeCtx {
   theme: Theme
-  toggle: () => void
+  preferencia: Preferencia
+  escolher: (p: Preferencia) => void
 }
 
-const ThemeContext = createContext<ThemeCtx>({ theme: 'light', toggle: () => {} })
+const ThemeContext = createContext<ThemeCtx>({ theme: 'light', preferencia: 'auto', escolher: () => {} })
 
-// Fonte de verdade: o atributo data-theme no <html>.
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
-
-function readTheme(): Theme {
-  if (typeof document === 'undefined') return 'light'
-  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
-}
-
 function subscribe(cb: () => void) {
   listeners.add(cb)
   return () => {
@@ -26,19 +29,56 @@ function subscribe(cb: () => void) {
   }
 }
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const theme = useSyncExternalStore(subscribe, readTheme, () => 'light' as Theme)
+function lerPreferencia(): Preferencia {
+  try {
+    const p = localStorage.getItem(CHAVE_TEMA)
+    return p === 'claro' || p === 'escuro' ? p : 'auto'
+  } catch {
+    return 'auto'
+  }
+}
 
-  const toggle = () => {
-    const next: Theme = readTheme() === 'dark' ? 'light' : 'dark'
-    document.documentElement.setAttribute('data-theme', next)
+const sistemaEscuro = () => typeof window !== 'undefined' && !!window.matchMedia?.(MEDIA_ESCURO).matches
+
+function temaDe(p: Preferencia): Theme {
+  if (p === 'claro') return 'light'
+  if (p === 'escuro') return 'dark'
+  return sistemaEscuro() ? 'dark' : 'light'
+}
+
+/** Põe o tema no <html> (fonte de verdade para o CSS) e avisa quem está a ouvir. */
+function aplicar() {
+  document.documentElement.setAttribute('data-theme', temaDe(lerPreferencia()))
+  emit()
+}
+
+const lerTema = (): Theme =>
+  typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const theme = useSyncExternalStore(subscribe, lerTema, () => 'light' as Theme)
+  const preferencia = useSyncExternalStore(subscribe, lerPreferencia, () => 'auto' as Preferencia)
+
+  // Em "auto", acompanha o dispositivo mesmo com a página aberta (ex.: o Mac passa a escuro ao fim do dia).
+  useEffect(() => {
+    const mq = window.matchMedia?.(MEDIA_ESCURO)
+    if (!mq) return
+    const mudou = () => {
+      if (lerPreferencia() === 'auto') aplicar()
+    }
+    mq.addEventListener('change', mudou)
+    return () => mq.removeEventListener('change', mudou)
+  }, [])
+
+  const escolher = (p: Preferencia) => {
     try {
-      localStorage.setItem('fl-theme', next)
+      if (p === 'auto') localStorage.removeItem(CHAVE_TEMA)
+      else localStorage.setItem(CHAVE_TEMA, p)
     } catch {}
-    emit()
+    aplicar()
   }
 
-  return <ThemeContext.Provider value={{ theme, toggle }}>{children}</ThemeContext.Provider>
+  return <ThemeContext.Provider value={{ theme, preferencia, escolher }}>{children}</ThemeContext.Provider>
 }
 
 export const useTheme = () => useContext(ThemeContext)
