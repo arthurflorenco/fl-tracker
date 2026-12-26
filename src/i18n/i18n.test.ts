@@ -78,7 +78,8 @@ describe('formatadores', () => {
     expect(formatadores('en').pct(12.34)).toBe('12.3%')
     expect(formatadores('pt').pct(12.34)).toBe('12,3%')
     expect(formatadores('en').horas(12.5)).toBe('12.5 h')
-    expect(formatadores('de').numero(1234.5)).toBe('1’234.5')
+    // O separador de milhares suíço depende da versão do ICU do Node: ’ ou '.
+    expect(formatadores('de').numero(1234.5).replace('’', "'")).toBe("1'234.5")
   })
 
   it('datas e horas em hora de Lisboa', () => {
