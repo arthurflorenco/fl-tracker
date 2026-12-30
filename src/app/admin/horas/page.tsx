@@ -115,7 +115,7 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
         <Card className="overflow-x-auto p-0">
           <table className="w-full min-w-[640px] text-[14px]">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-[1.2px] text-text-dim">
+              <tr className="text-left text-[13px] font-medium text-text-dim">
                 <th className="px-4 py-3 font-medium">{th.pessoa}</th>
                 <th className="px-4 py-3 text-right font-medium">{th.trabalhadas}</th>
                 <th className="px-4 py-3 text-right font-medium">{th.extra}</th>
@@ -178,13 +178,8 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="flex flex-col gap-4">
           <Card className={cn('flex flex-col gap-1', b.saldo < 0 && 'shadow-[inset_0_0_0_1.5px_var(--danger)]')}>
-            <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{th.saldo}</p>
-            <p
-              className={cn(
-                'numero-pixel text-[56px] leading-none tabular-nums',
-                b.saldo > 0 ? 'text-ok' : b.saldo < 0 ? 'text-danger' : '',
-              )}
-            >
+            <p className="text-[13px] font-medium text-text-dim">{th.saldo}</p>
+            <p className={cn('numero text-[56px] leading-none tabular-nums', b.saldo > 0 ? 'text-ok' : b.saldo < 0 ? 'text-danger' : '')}>
               {sinal(b.saldo)}
             </p>
             <p className="text-[14px] font-medium">{b.saldo > 0 ? th.aHaver : b.saldo < 0 ? th.emDivida : th.emDia}</p>
@@ -198,8 +193,8 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
               { l: th.usadas, v: f.duracao(b.mes.usadas), c: '' },
             ].map((k) => (
               <div key={k.l} className="rounded-[var(--radius-card)] bg-dark2 p-4 shadow-suave">
-                <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{k.l}</p>
-                <p className={cn('mt-1 text-[24px] font-light tabular-nums', k.c)}>{k.v}</p>
+                <p className="text-[13px] font-medium text-text-dim">{k.l}</p>
+                <p className={cn('mt-1 text-[24px] font-normal tabular-nums', k.c)}>{k.v}</p>
               </div>
             ))}
           </div>

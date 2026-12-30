@@ -3,6 +3,7 @@ import { Download } from 'lucide-react'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { CORES, GraficoArea, GraficoBarras } from '@/components/graficos/Graficos'
 import { buttonClass } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Select'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -157,7 +158,7 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[560px] text-[14px]">
                 <thead>
-                  <tr className="text-left text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
+                  <tr className="text-left text-[13px] font-medium text-text-dim">
                     <th className="py-2 pr-4 font-semibold">{td.pessoa}</th>
                     <th className="py-2 pr-4 text-right font-semibold">{td.lancadas}</th>
                     {d.comPresenca && d.temPresencas && (
@@ -200,7 +201,7 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-[14px]">
                 <thead>
-                  <tr className="text-left text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
+                  <tr className="text-left text-[13px] font-medium text-text-dim">
                     <th className="py-2 pr-4 font-semibold">{td.obra}</th>
                     <th className="py-2 pr-4 text-right font-semibold">{td.lancadas}</th>
                     <th className="py-2 pr-4 text-right font-semibold">{td.pessoas}</th>
@@ -238,7 +239,7 @@ type TD = Awaited<ReturnType<typeof getI18n>>['t']['dashboard']
 /** Filtros num formulário GET: funcionam sem JavaScript e o URL pode ser partilhado. */
 function Filtros({ fl, d, td, com }: { fl: FiltrosDashboard; d: Dados; td: TD; com: (m: Record<string, string | null>) => string }) {
   const sel =
-    'w-full rounded-[var(--radius-ctl)] bg-dark3 px-3 py-2.5 text-[14px] font-normal normal-case tracking-normal text-white outline-none focus:shadow-[inset_0_0_0_2px_var(--accent)]'
+    'w-full rounded-[var(--radius-ctl)] bg-dark3 px-3 py-2.5 text-[14px] font-normal normal-case tracking-normal text-white outline-none shadow-[inset_0_0_0_1px_var(--linha-campo)] focus:shadow-[inset_0_0_0_2px_var(--accent)]'
   return (
     <Card className="mb-6 flex flex-col gap-4">
       <div className="flex flex-wrap gap-2" role="group" aria-label={td.periodo}>
@@ -256,46 +257,52 @@ function Filtros({ fl, d, td, com }: { fl: FiltrosDashboard; d: Dados; td: TD; c
         ))}
       </div>
       <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-end">
-        <label className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid">
+        <label className="text-[13px] font-medium text-text-mid">
           {td.de}
           <input type="date" name="de" defaultValue={fl.de} className={cn(sel, 'mt-1.5')} />
         </label>
-        <label className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid">
+        <label className="text-[13px] font-medium text-text-mid">
           {td.ate}
           <input type="date" name="ate" defaultValue={fl.ate} className={cn(sel, 'mt-1.5')} />
         </label>
-        <label className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid">
+        <label className="text-[13px] font-medium text-text-mid">
           {td.pessoa}
-          <select name="pessoa" defaultValue={fl.perfilId ?? ''} className={cn(sel, 'mt-1.5')}>
-            <option value="">{td.todas}</option>
-            {d.opcoes.pessoas.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.nome}
-              </option>
-            ))}
-          </select>
+          <span className="mt-1.5 block">
+            <Select name="pessoa" defaultValue={fl.perfilId ?? ''} className={sel}>
+              <option value="">{td.todas}</option>
+              {d.opcoes.pessoas.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nome}
+                </option>
+              ))}
+            </Select>
+          </span>
         </label>
-        <label className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid">
+        <label className="text-[13px] font-medium text-text-mid">
           {td.obra}
-          <select name="obra" defaultValue={fl.obraId ?? ''} className={cn(sel, 'mt-1.5')}>
-            <option value="">{td.todas}</option>
-            {d.opcoes.obras.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.titulo} ({o.codigo})
-              </option>
-            ))}
-          </select>
+          <span className="mt-1.5 block">
+            <Select name="obra" defaultValue={fl.obraId ?? ''} className={sel}>
+              <option value="">{td.todas}</option>
+              {d.opcoes.obras.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.titulo} ({o.codigo})
+                </option>
+              ))}
+            </Select>
+          </span>
         </label>
-        <label className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid">
+        <label className="text-[13px] font-medium text-text-mid">
           {td.tarefa}
-          <select name="tarefa" defaultValue={fl.tarefa ?? ''} className={cn(sel, 'mt-1.5')}>
-            <option value="">{td.todas}</option>
-            {d.opcoes.tarefas.map((x) => (
-              <option key={x} value={x}>
-                {x}
-              </option>
-            ))}
-          </select>
+          <span className="mt-1.5 block">
+            <Select name="tarefa" defaultValue={fl.tarefa ?? ''} className={sel}>
+              <option value="">{td.todas}</option>
+              {d.opcoes.tarefas.map((x) => (
+                <option key={x} value={x}>
+                  {x}
+                </option>
+              ))}
+            </Select>
+          </span>
         </label>
         <button type="submit" className={buttonClass()}>
           {td.aplicar}
@@ -308,10 +315,8 @@ function Filtros({ fl, d, td, com }: { fl: FiltrosDashboard; d: Dados; td: TD; c
 function Numero({ label, valor, destaque, aviso }: { label: string; valor: string; destaque?: boolean; aviso?: boolean }) {
   return (
     <Card destaque={destaque} className="flex flex-col gap-2">
-      <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{label}</p>
-      <p className={cn('text-[32px] font-light leading-none tracking-[-1px] tabular-nums md:text-[36px]', aviso && 'text-danger')}>
-        {valor}
-      </p>
+      <p className="text-[13px] font-medium text-text-dim">{label}</p>
+      <p className={cn('numero text-[30px] leading-none md:text-[34px]', aviso && 'text-danger')}>{valor}</p>
     </Card>
   )
 }
@@ -319,8 +324,8 @@ function Numero({ label, valor, destaque, aviso }: { label: string; valor: strin
 function Cartao({ titulo, subtitulo, children }: { titulo: string; subtitulo?: string; children: React.ReactNode }) {
   return (
     <Card>
-      <h2 className="text-[15px] font-medium tracking-[-0.2px]">{titulo}</h2>
-      {subtitulo && <p className="mt-1 text-[12px] text-text-dim">{subtitulo}</p>}
+      <h2 className="text-[20px]">{titulo}</h2>
+      {subtitulo && <p className="mt-1 text-[14px] text-text-mid">{subtitulo}</p>}
       <div className="mt-4">{children}</div>
     </Card>
   )

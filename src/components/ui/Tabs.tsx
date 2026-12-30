@@ -14,7 +14,7 @@ export async function Tabs({
 }) {
   const { t: i18n } = await getI18n()
   return (
-    <nav className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:px-0" aria-label={i18n.ui.seccoes}>
+    <nav className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0" aria-label={i18n.ui.seccoes}>
       {tabs.map((t) => {
         const on = t.id === atual
         return (
@@ -25,8 +25,8 @@ export async function Tabs({
             data-guia={`tab-${t.id}`}
             aria-current={on ? 'page' : undefined}
             className={cn(
-              'whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-medium transition-colors',
-              on ? 'bg-ink text-on-ink' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-white',
+              'whitespace-nowrap rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors',
+              on ? 'bg-ink text-on-ink' : 'bg-dark2 shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
             )}
           >
             {t.label}

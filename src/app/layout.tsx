@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
-import { fontePixel, fonteSans } from './fonts'
+import { fonteTitulo, fonteSans } from './fonts'
 import { cn } from '@/lib/utils'
 import { ThemeProvider } from '@/lib/theme'
 import { MODO_DEMO } from '@/lib/demo'
 import { getSessao } from '@/lib/session'
 import { FaixaDemo } from '@/components/guia/FaixaDemo'
+import { Fundo } from '@/components/layout/Fundo'
 import { Guia } from '@/components/guia/Guia'
 import { IdiomaProvider } from '@/i18n/client'
 import { AvisoProvider } from '@/components/ui/Aviso'
@@ -25,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ECEAE6' },
-    { media: '(prefers-color-scheme: dark)', color: '#0E0C0B' },
+    { media: '(prefers-color-scheme: light)', color: '#EFEDEA' },
+    { media: '(prefers-color-scheme: dark)', color: '#14110F' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -45,7 +46,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html
       lang={LOCALE[idioma]}
       data-theme="light"
-      className={cn('font-sans', fonteSans.variable, fontePixel.variable)}
+      className={cn('font-sans', fonteSans.variable, fonteTitulo.variable)}
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>
@@ -53,6 +54,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <IdiomaProvider idioma={idioma}>
           <ThemeProvider>
             <AvisoProvider>
+              <Fundo />
               {MODO_DEMO && <FaixaDemo />}
               {children}
               {MODO_DEMO && <Guia perfilId={sessao?.id ?? null} />}

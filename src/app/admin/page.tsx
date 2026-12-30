@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
-import { ScanLine } from 'lucide-react'
+import { ClipboardList, Clock, FolderKanban, ScanLine, Timer, TriangleAlert, Users } from 'lucide-react'
 import { ObraCard } from '@/components/obras/ObraCard'
 import { buttonClass } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -12,8 +12,9 @@ import { temModulo } from '@/lib/modulos'
 import { exigirSessao } from '@/lib/session'
 import { eAdmin, podeGerirProjetos, podeVerFinanceiro } from '@/lib/permissions'
 import { PainelEmpresa } from '@/components/financeiro/PainelEmpresa'
-import { Segmentos } from '@/components/financeiro/Kpi'
+import { Kpi, Segmentos } from '@/components/financeiro/Kpi'
 import { PERIODOS, type Periodo } from '@/modules/financeiro/schema'
+import { capasDasObras } from '@/modules/fotografias/queries'
 import { obrasVisiveis } from '@/modules/obras/queries'
 import { listarProjetos } from '@/modules/projetos/queries'
 import { minutosHoje, registosEmCurso } from '@/modules/tempos/queries'
@@ -33,18 +34,24 @@ export default async function Painel(props: PageProps<'/admin'>) {
   const periodo: Periodo = PERIODOS.includes(sp.periodo as Periodo) ? (sp.periodo as Periodo) : '90d'
   const obras = obrasVisiveis(eu).filter((o) => o.estado === 'ativa')
   const ids = obras.map((o) => o.id)
+  const capas = temModulo(eu, 'fotografias') ? capasDasObras() : {}
   const emCurso = registosEmCurso(ids)
   const alertas = alertasAbertos(ids)
   const emOrcamento = podeGerirProjetos(eu) ? listarProjetos(eu.empresaId).filter((p) => !p.obraId && p.estado !== 'recusado') : null
   const primeiroNome = eu.nome.split(' ')[0]
 
   const kpis = [
-    { label: t.painel.obrasEmCurso, valor: String(obras.length) },
-    { label: t.painel.atrasadas, valor: String(obras.filter((o) => o.atrasada).length), alerta: obras.some((o) => o.atrasada) },
-    { label: t.painel.aTrabalharAgora, valor: String(emCurso.length) },
+    { label: t.painel.obrasEmCurso, valor: String(obras.length), Icone: ClipboardList },
+    {
+      label: t.painel.atrasadas,
+      valor: String(obras.filter((o) => o.atrasada).length),
+      alerta: obras.some((o) => o.atrasada),
+      Icone: TriangleAlert,
+    },
+    { label: t.painel.aTrabalharAgora, valor: String(emCurso.length), Icone: Users },
     emOrcamento
-      ? { label: t.painel.emOrcamento, valor: String(emOrcamento.length) }
-      : { label: t.painel.horasHoje, valor: f.duracao(minutosHoje(ids)) },
+      ? { label: t.painel.emOrcamento, valor: String(emOrcamento.length), Icone: FolderKanban }
+      : { label: t.painel.horasHoje, valor: f.duracao(minutosHoje(ids)), Icone: Clock },
   ]
 
   return (
@@ -53,12 +60,12 @@ export default async function Painel(props: PageProps<'/admin'>) {
         eyebrow={t.painel.ola(primeiroNome)}
         titulo={t.titulos.painel}
         acoes={
-          <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto">
-            <Link href="/admin/ler-qr" className={buttonClass({ variant: 'secondary', className: 'px-3' })}>
+          <div className="grid w-full grid-cols-[auto_1fr] gap-2 sm:flex sm:w-auto">
+            <Link href="/admin/ler-qr" className={buttonClass({ variant: 'secondary', className: 'whitespace-nowrap px-4' })}>
               <ScanLine size={16} strokeWidth={1.5} /> {t.painel.lerQr}
             </Link>
-            <Link href="/admin/registar" className={buttonClass({ className: 'px-3 text-center' })}>
-              {t.painel.registarTrabalho}
+            <Link href="/admin/registar" className={buttonClass({ className: 'whitespace-nowrap px-4' })}>
+              <Timer size={16} strokeWidth={1.75} /> {t.painel.registarTrabalho}
             </Link>
           </div>
         }
@@ -79,14 +86,15 @@ export default async function Painel(props: PageProps<'/admin'>) {
       {!financeiro && (
         <section className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {kpis.map((k, i) => (
-            <Card key={k.label} destaque={i === 0} className="flex flex-col gap-2">
-              <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{k.label}</p>
-              <p
-                className={`text-[36px] font-light leading-none tracking-[-1.5px] tabular-nums md:text-[44px] ${k.alerta ? 'text-danger' : ''}`}
-              >
-                {k.valor}
-              </p>
-            </Card>
+            <Kpi
+              key={k.label}
+              destaque={i === 0}
+              noite={i === 1}
+              label={k.label}
+              valor={k.valor}
+              tom={k.alerta ? 'perigo' : undefined}
+              Icone={k.Icone}
+            />
           ))}
         </section>
       )}
@@ -106,7 +114,7 @@ export default async function Painel(props: PageProps<'/admin'>) {
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {obras.slice(0, 6).map((o) => (
-              <ObraCard key={o.id} obra={o} />
+              <ObraCard key={o.id} obra={o} foto={capas[o.id]} />
             ))}
           </div>
         )}
@@ -146,11 +154,11 @@ export default async function Painel(props: PageProps<'/admin'>) {
                   <Badge tom={n.tipo === 'atraso' || n.tipo === 'nao_conformidade' ? 'perigo' : 'destaque'}>
                     {t.rotulos.tipoNota[n.tipo]}
                   </Badge>
-                  <span className="text-[11px] text-text-dim">
+                  <span className="text-[12px] text-text-dim">
                     {n.obra.codigo} · {f.dataHora(n.criadoEm)}
                   </span>
                 </span>
-                <span className="line-clamp-2 text-[14px] font-light">{n.texto}</span>
+                <span className="line-clamp-2 text-[14px] font-normal">{n.texto}</span>
               </Link>
             ))}
           </Card>

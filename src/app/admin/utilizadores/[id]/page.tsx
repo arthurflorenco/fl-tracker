@@ -89,7 +89,7 @@ export default async function PessoaPage(props: PageProps<'/admin/utilizadores/[
           href={`/admin/horas?pessoa=${id}`}
           className="mb-4 flex items-center justify-between gap-4 rounded-[var(--radius-card)] bg-dark2 px-5 py-4 shadow-suave hover:text-accent"
         >
-          <span className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{t.horas.saldo}</span>
+          <span className="text-[13px] font-medium text-text-dim">{t.horas.saldo}</span>
           <span
             className={
               saldo > 0

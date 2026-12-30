@@ -30,7 +30,7 @@ export default async function HistoricoPage() {
                 )}
                 {e.resumo}
               </span>
-              <span className="text-[11px] text-text-dim">
+              <span className="text-[12px] text-text-dim">
                 {nomeDe(e.autorId)} · {f.dataHora(e.criadoEm)}
                 {e.origem !== 'manual' ? ` · ${e.origem}` : ''}
               </span>

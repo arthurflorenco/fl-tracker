@@ -131,17 +131,13 @@ export function Destaque({ passo, numero, total, podeVoltar, onSeguinte, onAnter
 
       <div
         ref={balao}
-        className="card-premium fixed z-[101] flex flex-col gap-4 bg-dark2 p-6 shadow-2xl"
+        className="vidro-forte fixed z-[101] flex flex-col gap-4 rounded-[var(--radius-card)] p-6 shadow-2xl"
         style={{ width: largura, ...posicao }}
       >
         <div className="flex items-center justify-between gap-4">
-          <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-accent">{t.guia.passoDe(numero, total)}</p>
+          <p className="text-[13px] font-medium text-accent">{t.guia.passoDe(numero, total)}</p>
           {!ultimo && (
-            <button
-              type="button"
-              onClick={onSair}
-              className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim hover:text-accent"
-            >
+            <button type="button" onClick={onSair} className="text-[13px] font-medium text-text-dim hover:text-accent">
               {t.guia.saltar}
             </button>
           )}
@@ -152,11 +148,9 @@ export function Destaque({ passo, numero, total, podeVoltar, onSeguinte, onAnter
         <h2 id="guia-titulo" className="text-[22px] font-medium leading-[1.05] tracking-[-1px]">
           {passo.titulo[idioma]}
         </h2>
-        <p className="text-[14px] font-light leading-relaxed text-text-mid">{passo.texto[idioma]}</p>
+        <p className="text-[14px] font-normal leading-relaxed text-text-mid">{passo.texto[idioma]}</p>
 
-        {precisaAcao && !passo.acao && (
-          <p className="text-[12px] font-medium uppercase tracking-[1.2px] text-accent">{t.guia.cliqueNaArea}</p>
-        )}
+        {precisaAcao && !passo.acao && <p className="text-[13px] font-medium text-accent">{t.guia.cliqueNaArea}</p>}
 
         <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
           {podeVoltar ? (

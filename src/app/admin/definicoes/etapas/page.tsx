@@ -26,7 +26,7 @@ export default async function EtapasPage() {
                   <span className="mr-3 text-text-dim tabular-nums">{String(e.ordem).padStart(2, '0')}</span>
                   {e.nome}
                 </p>
-                <div className="flex gap-4 text-[11px] font-medium uppercase tracking-[1.2px]">
+                <div className="flex gap-4 text-[13px] font-medium">
                   <form action={alternarEtapaModelo.bind(null, e.id, 'visivelCliente')}>
                     <button type="submit" className={e.visivelCliente ? 'text-accent' : 'text-text-dim hover:text-white'}>
                       {e.visivelCliente ? td.visivelCliente : td.soInterna}
@@ -41,7 +41,7 @@ export default async function EtapasPage() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {atividadesDe(e.id).map((a) => (
-                  <span key={a.id} className="bg-dark3 px-2.5 py-1 text-[12px] font-light">
+                  <span key={a.id} className="bg-dark3 px-2.5 py-1 text-[12px] font-normal">
                     {a.nome}
                   </span>
                 ))}
@@ -69,7 +69,7 @@ export default async function EtapasPage() {
               <Field label={td.nome} name="nome">
                 <Input name="nome" required />
               </Field>
-              <label className="flex items-center gap-3 text-[14px] font-light">
+              <label className="flex items-center gap-3 text-[14px] font-normal">
                 <input type="checkbox" name="visivelCliente" defaultChecked className="h-4 w-4 accent-accent" />
                 {td.visivelCliente}
               </label>

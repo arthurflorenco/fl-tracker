@@ -45,10 +45,10 @@ export default async function UtilizadoresPage() {
         <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
           {perfis.map((p) => (
             <div key={p.id} className={`flex flex-wrap items-center justify-between gap-3 p-4 md:px-6 ${p.ativo ? '' : 'opacity-50'}`}>
-              <Link href={`/admin/utilizadores/${p.id}`} className="group flex min-w-0 flex-1 items-center gap-2">
+              <Link href={`/admin/utilizadores/${p.id}`} className="group flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-0">
                 <span className="min-w-0">
                   <span className="block text-[15px] font-normal group-hover:text-accent">{p.nome}</span>
-                  <span className="block text-[12px] text-text-mid">
+                  <span className="block truncate text-[12px] text-text-mid">
                     {p.email} · {equipaPorId(p.equipaId)?.nome ?? t.comum.semEquipa}
                   </span>
                 </span>
@@ -67,7 +67,7 @@ export default async function UtilizadoresPage() {
                 <Badge tom={p.papel === 'admin' ? 'destaque' : 'neutro'}>{t.rotulos.papel[p.papel]}</Badge>
                 {p.id !== eu.id && (
                   <form action={alternarUtilizadorAtivo.bind(null, p.id)}>
-                    <button type="submit" className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent">
+                    <button type="submit" className="text-[13px] font-medium text-text-mid hover:text-accent">
                       {p.ativo ? tu.desativar : tu.reativar}
                     </button>
                   </form>
@@ -96,7 +96,7 @@ export default async function UtilizadoresPage() {
               <Card>
                 <ActionForm action={definirCustoHora} className="flex flex-col gap-4">
                   <Field label={tu.pessoa} name="perfilId">
-                    <Select name="perfilId" defaultValue="">
+                    <Select name="perfilId" defaultValue="" required>
                       <option value="" disabled>
                         {tu.escolha}
                       </option>
@@ -122,9 +122,7 @@ export default async function UtilizadoresPage() {
                 </ActionForm>
               </Card>
               <details className="mt-3">
-                <summary className="cursor-pointer text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent">
-                  {tu.historicoCustos}
-                </summary>
+                <summary className="cursor-pointer text-[13px] font-medium text-text-mid hover:text-accent">{tu.historicoCustos}</summary>
                 <Card className="overflow-hidden mt-3 divide-y divide-line p-0 md:p-0">
                   {perfis.flatMap((p) =>
                     historicoCustoHora(p.id).map((c) => (

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Clock, TrendingUp, TriangleAlert } from 'lucide-react'
 import { GraficoArea, GraficoBarras } from '@/components/graficos/Graficos'
 import { Card } from '@/components/ui/Card'
 import { SectionTitle } from '@/components/ui/PageHeader'
@@ -18,22 +19,43 @@ export async function PainelEmpresa({ empresaId, periodo }: { empresaId: string;
 
   return (
     <>
-      <section data-guia="painel-empresa" className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-5">
-        <Kpi destaque label={tf.valorObras} valor={f.euro(k.valorObras)} detalhe={tf.emCursoConcluidas(k.nAtivas, k.nConcluidas)} />
+      <section
+        data-guia="painel-empresa"
+        className="grid grid-cols-2 gap-3 md:grid-cols-6 md:gap-4 2xl:grid-cols-[1.6fr_1.3fr_1fr_1fr_1fr]"
+      >
         <Kpi
+          destaque
+          className="col-span-2 md:col-span-3 2xl:col-span-1"
+          label={tf.valorObras}
+          valor={f.euro(k.valorObras)}
+          detalhe={tf.emCursoConcluidas(k.nAtivas, k.nConcluidas)}
+        />
+        <Kpi
+          noite
+          className="col-span-2 md:col-span-3 2xl:col-span-1"
           label={tf.margemReal}
           valor={f.pct(k.margemConcluidasPct)}
           tom={k.margemConcluidas < 0 ? 'perigo' : undefined}
           detalhe={k.nConcluidas ? tf.nasConcluidas(f.euro(k.margemConcluidas)) : tf.semConcluidas}
         />
         <Kpi
+          Icone={TrendingUp}
+          className="md:col-span-2 2xl:col-span-1"
           label={tf.margemProjetada}
           valor={f.pct(k.margemProjetadaAtivasPct)}
           tom={k.margemProjetadaAtivas < 0 ? 'perigo' : undefined}
           detalhe={tf.nasEmCurso(f.euro(k.margemProjetadaAtivas))}
         />
-        <Kpi label={tf.horasRegistadas} valor={f.horas(Math.round(k.minutos / 60))} detalhe={tf.deMaoDeObra(f.euro(k.custoMaoObra))} />
         <Kpi
+          Icone={Clock}
+          className="md:col-span-2 2xl:col-span-1"
+          label={tf.horasRegistadas}
+          valor={f.horas(Math.round(k.minutos / 60))}
+          detalhe={tf.deMaoDeObra(f.euro(k.custoMaoObra))}
+        />
+        <Kpi
+          Icone={TriangleAlert}
+          className="col-span-2 2xl:col-span-1"
           label={tf.obrasEmRisco}
           valor={String(alertas.length)}
           tom={alertas.length ? 'perigo' : 'ok'}
@@ -131,7 +153,7 @@ export async function PainelEmpresa({ empresaId, periodo }: { empresaId: string;
         <section>
           <SectionTitle
             acoes={
-              <Link href="/admin/analise?tab=funcionarios" className="text-[11px] font-medium uppercase tracking-[1.2px] text-accent">
+              <Link href="/admin/analise?tab=funcionarios" className="text-[13px] font-medium text-accent">
                 {tf.verEquipa}
               </Link>
             }

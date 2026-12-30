@@ -5,19 +5,22 @@
  */
 import Link from 'next/link'
 import { useState } from 'react'
-import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { ChevronLeft, LogOut } from 'lucide-react'
 import { sair } from '@/app/entrar/actions'
 import Logo from '@/components/ui/Logo'
 import { Avatar } from '@/components/ui/Avatar'
 import ThemeSwitch from '@/components/ui/ThemeSwitch'
 import { IdiomaSwitch } from '@/components/ui/IdiomaSwitch'
+import { MODO_DEMO } from '@/lib/demo'
 import { cn } from '@/lib/utils'
-import { SideNav, type Item } from './NavLinks'
+import { BotaoAnotar } from '@/components/anotar/BotaoAnotar'
+import { SideNav, type GrupoNav, type PodeAnotar } from './NavLinks'
 
 export const COOKIE_LATERAL = 'fl-lateral'
 
 export function BarraLateral({
-  itens,
+  grupos,
+  anotar,
   rotulo,
   empresa,
   nome,
@@ -26,7 +29,8 @@ export function BarraLateral({
   recolhidaInicial,
   textos,
 }: {
-  itens: Item[]
+  grupos: GrupoNav[]
+  anotar: PodeAnotar | null
   rotulo: string
   empresa: string | null
   nome: string
@@ -45,63 +49,70 @@ export function BarraLateral({
   return (
     <aside
       className={cn(
-        'no-print sticky top-0 hidden h-dvh p-3 transition-[width] duration-300 lg:block',
-        recolhida ? 'w-[92px]' : 'w-[272px]',
+        'no-print sticky top-0 z-20 hidden p-3 transition-[width] duration-300 lg:block',
+        // Na demonstração há a faixa por cima: a barra cabe sempre inteira no ecrã.
+        MODO_DEMO ? 'h-[calc(100dvh-2.25rem)]' : 'h-dvh',
+        recolhida ? 'w-[96px]' : 'w-[268px]',
       )}
     >
-      <div className="vidro flex h-full flex-col gap-7 rounded-[var(--radius-card)] px-3 py-5">
-        <div className={cn('flex items-center gap-2', recolhida ? 'flex-col' : 'justify-between')}>
-          <Link href="/admin" className="flex min-w-0 items-center gap-3 px-2" aria-label={textos.marca}>
-            <Logo crop="icon" className="h-8 w-auto shrink-0" />
-            {!recolhida && (
-              <span className="min-w-0">
-                <Logo crop="nome" className="block h-3.5 w-auto" />
-                {empresa && <span className="mt-1 block truncate text-[11px] text-text-dim">{empresa}</span>}
-              </span>
+      <div className="vidro relative flex h-full flex-col gap-4 rounded-[var(--radius-card)] px-3 py-4">
+        <button
+          type="button"
+          onClick={alternar}
+          aria-label={recolhida ? textos.expandir : textos.recolher}
+          title={recolhida ? textos.expandir : textos.recolher}
+          className="absolute -right-3.5 top-[22px] grid size-8 place-items-center rounded-full bg-ink text-on-ink transition-transform hover:scale-110"
+        >
+          <ChevronLeft size={16} strokeWidth={2} className={cn('transition-transform duration-300', recolhida && 'rotate-180')} />
+        </button>
+        <Link href="/admin" className={cn('flex min-w-0 items-center gap-3 px-2', recolhida && 'justify-center')} aria-label={textos.marca}>
+          <Logo crop="icon" className="h-9 w-auto shrink-0" />
+          {!recolhida && (
+            <span className="min-w-0">
+              <Logo crop="nome" className="h-[13px] w-auto" />
+              {empresa && <span className="mt-1 block truncate text-[13px] text-text-dim">{empresa}</span>}
+            </span>
+          )}
+        </Link>
+
+        {anotar && (
+          <BotaoAnotar
+            {...anotar}
+            soIcone={recolhida}
+            className={cn(
+              'flex shrink-0 items-center justify-center gap-2 rounded-full bg-accent text-[15px] font-semibold text-on-accent transition-colors hover:bg-accent-dk',
+              recolhida ? 'mx-auto size-12' : 'h-11 w-full',
             )}
-          </Link>
-          <button
-            type="button"
-            onClick={alternar}
-            aria-label={recolhida ? textos.expandir : textos.recolher}
-            title={recolhida ? textos.expandir : textos.recolher}
-            className="grid size-9 shrink-0 place-items-center rounded-full text-text-mid transition-colors hover:bg-dark2 hover:text-white"
-          >
-            {recolhida ? <PanelLeftOpen size={18} strokeWidth={1.5} /> : <PanelLeftClose size={18} strokeWidth={1.5} />}
-          </button>
-        </div>
+          />
+        )}
 
-        <SideNav itens={itens} rotulo={rotulo} recolhida={recolhida} />
+        <SideNav grupos={grupos} rotulo={rotulo} recolhida={recolhida} />
 
-        <div className="mt-auto flex flex-col gap-3">
-          {recolhida ? (
-            <div className="flex flex-col items-center gap-2">
-              <Avatar nome={nome} imagem={imagem} />
-              <form action={sair}>
-                <button type="submit" className="p-2 text-text-mid hover:text-accent" aria-label={textos.sair} title={textos.sair}>
-                  <LogOut size={16} strokeWidth={1.5} />
-                </button>
-              </form>
+        <div className="flex shrink-0 flex-col gap-3 border-t border-line pt-3">
+          <div className={cn('flex items-center gap-2.5', recolhida && 'flex-col')}>
+            <Avatar nome={nome} imagem={imagem} />
+            {!recolhida && (
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14px] font-medium">{nome}</p>
+                <p className="text-[13px] text-text-dim">{papel}</p>
+              </div>
+            )}
+            <form action={sair}>
+              <button
+                type="submit"
+                className="grid size-9 place-items-center rounded-full text-text-mid hover:bg-dark3 hover:text-accent"
+                aria-label={textos.sair}
+                title={textos.sair}
+              >
+                <LogOut size={17} strokeWidth={1.75} />
+              </button>
+            </form>
+          </div>
+          {!recolhida && (
+            <div className="flex items-center justify-between gap-2">
+              <ThemeSwitch />
+              <IdiomaSwitch />
             </div>
-          ) : (
-            <>
-              <div className="flex items-center gap-3 rounded-2xl bg-dark2 py-2 pl-2 pr-1 shadow-suave">
-                <Avatar nome={nome} imagem={imagem} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-medium">{nome}</p>
-                  <p className="text-[11px] text-text-dim">{papel}</p>
-                </div>
-                <form action={sair}>
-                  <button type="submit" className="p-2 text-text-mid hover:text-accent" aria-label={textos.sair}>
-                    <LogOut size={16} strokeWidth={1.5} />
-                  </button>
-                </form>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <ThemeSwitch />
-                <IdiomaSwitch />
-              </div>
-            </>
           )}
         </div>
       </div>

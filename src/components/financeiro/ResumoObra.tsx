@@ -185,7 +185,7 @@ export async function ResumoObra({ empresaId, obraId, etapas }: { empresaId: str
                 <div className="flex items-center gap-4">
                   <span className="text-[15px] font-bold tabular-nums">{f.euro(c.valor, { cent: true })}</span>
                   <form action={arquivarCustoDireto.bind(null, c.id)}>
-                    <button type="submit" className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent">
+                    <button type="submit" className="text-[13px] font-medium text-text-mid hover:text-accent">
                       {tr.arquivar}
                     </button>
                   </form>

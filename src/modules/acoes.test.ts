@@ -22,6 +22,10 @@ import { adicionarResponsavel, alterarEstadoObra, criarObra, removerResponsavel 
 import { aceitarConvite, alterarPessoa, alternarUtilizadorAtivo, convidarPessoa } from '@/modules/utilizadores/actions'
 import { registarPresenca } from '@/modules/presencas/actions'
 import { anularHorasUsadas, registarHorasUsadas, reporHorasUsadas } from '@/modules/horas/actions'
+import { criarNota } from '@/modules/notas/actions'
+import { arquivarFotografia, carregarFotografia } from '@/modules/fotografias/actions'
+import { fotografiasDaObra } from '@/modules/fotografias/queries'
+import { GET as verFotografia } from '@/app/admin/fotografias/[id]/route'
 import { obraParaPerfil, obrasVisiveis } from '@/modules/obras/queries'
 import { listarProjetos } from '@/modules/projetos/queries'
 import { financeiroDasObras } from '@/modules/financeiro/queries'
@@ -386,5 +390,67 @@ describe('banco de horas: horas usadas', () => {
     // Marcado há 25 h: já só a administração mexe.
     m.criadoEm = new Date(Date.now() - 25 * 3600e3).toISOString()
     expect((await reporHorasUsadas(null, form({ movimentoId: m.id }))).ok).toBe(false)
+  })
+})
+
+describe('notas e fotografias', () => {
+  const jpeg = `data:image/jpeg;base64,/9j/${'A'.repeat(40)}`
+  const foto = (extra: Record<string, string> = {}) => form({ clientId: uuid(), obraId: 'ob-1', dataUrl: jpeg, miniatura: jpeg, ...extra })
+  const pedir = async (id: string) =>
+    (await verFotografia(new Request(`http://localhost/admin/fotografias/${id}`), { params: Promise.resolve({ id }) })).status
+
+  it('a fotografia fica na obra, junto da nota, e um reenvio não a repete', async () => {
+    sessaoComo('u-miguel')
+    const antes = fotografiasDaObra('ob-1').length
+    const notaClientId = uuid()
+    expect((await criarNota(null, form({ clientId: notaClientId, obraId: 'ob-1', tipo: 'problema', texto: 'Vidro partido' }))).ok).toBe(
+      true,
+    )
+    const clientId = uuid()
+    for (let i = 0; i < 2; i++) expect((await carregarFotografia(null, foto({ clientId, notaClientId }))).ok).toBe(true)
+    const fotos = fotografiasDaObra('ob-1')
+    expect(fotos).toHaveLength(antes + 1)
+    expect(db().notas.find((n) => n.id === fotos.find((f) => f.clientId === clientId)?.notaId)?.clientId).toBe(notaClientId)
+  })
+
+  it('só quem vê a obra guarda e abre as fotografias', async () => {
+    sessaoComo('u-miguel')
+    await carregarFotografia(null, foto())
+    const { id } = fotografiasDaObra('ob-1')[0]
+    expect(await pedir(id)).toBe(200)
+    for (const outro of ['u-pedro', 'b-u-ana']) {
+      sessaoComo(outro)
+      expect((await carregarFotografia(null, foto())).ok).toBe(false)
+      expect(await pedir(id)).toBe(404)
+    }
+    semSessao()
+    expect(await pedir(id)).toBe(404)
+  })
+
+  it('recusa ficheiros que não são JPEG e elementos de outra obra', async () => {
+    sessaoComo('u-miguel')
+    expect((await carregarFotografia(null, foto({ dataUrl: 'data:image/svg+xml;base64,PHN2Zz4=' }))).ok).toBe(false)
+    const deOutra = db().elementos.find((e) => e.obraId !== 'ob-1')!.id
+    expect((await carregarFotografia(null, foto({ elementoId: deOutra }))).ok).toBe(false)
+    const nota = form({ clientId: uuid(), obraId: 'ob-1', tipo: 'problema', texto: 'Teste', elementoId: deOutra })
+    expect((await criarNota(null, nota)).ok).toBe(false)
+  })
+
+  it('com os módulos desligados não grava', async () => {
+    db().empresas.find((e) => e.id === 'emp-a')!.modulos = ['presencas', 'dashboard']
+    sessaoComo('u-ana')
+    expect((await carregarFotografia(null, foto())).ok).toBe(false)
+    expect((await criarNota(null, form({ clientId: uuid(), obraId: 'ob-1', tipo: 'problema', texto: 'Teste' }))).ok).toBe(false)
+  })
+
+  it('só a administração arquiva; a fotografia sai da obra mas o registo fica', async () => {
+    sessaoComo('u-miguel')
+    await carregarFotografia(null, foto())
+    const { id } = fotografiasDaObra('ob-1')[0]
+    expect((await arquivarFotografia(id)).ok).toBe(false)
+    sessaoComo('u-ana')
+    expect((await arquivarFotografia(id)).ok).toBe(true)
+    expect(fotografiasDaObra('ob-1').some((f) => f.id === id)).toBe(false)
+    expect(db().fotografias.find((f) => f.id === id)?.arquivadoEm).toBeTruthy()
   })
 })

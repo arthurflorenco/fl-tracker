@@ -62,7 +62,7 @@ async function Obras({ empresaId, selecionadas }: { empresaId: string; seleciona
         <input type="hidden" name="tab" value="obras" />
         <Card data-guia="analise-obras" className="overflow-x-auto p-0 md:p-0">
           <table className="w-full min-w-[980px] text-left text-[13px]">
-            <thead className="text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
+            <thead className="text-[13px] font-medium text-text-dim">
               <tr className="border-b border-line">
                 <th className="w-10 px-5 py-3" aria-label={ta.comparar} />
                 <th className="px-3 py-3 font-semibold">{ta.colObra}</th>
@@ -77,7 +77,7 @@ async function Obras({ empresaId, selecionadas }: { empresaId: string; seleciona
                 <th className="px-5 py-3 font-semibold">{ta.colEstado}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line font-light">
+            <tbody className="divide-y divide-line font-normal">
               {obras.map((o) => {
                 const horas = h1(o.minutos)
                 const ativa = o.obra.estado === 'ativa'
@@ -103,7 +103,7 @@ async function Obras({ empresaId, selecionadas }: { empresaId: string; seleciona
                       <Link href={`/admin/obras/${o.obra.id}?tab=resumo`} className="font-normal hover:text-accent">
                         {o.obra.codigo} · {o.obra.titulo}
                       </Link>
-                      <span className="block text-[11px] text-text-dim">{t.rotulos.estadoObra[o.obra.estado]}</span>
+                      <span className="block text-[12px] text-text-dim">{t.rotulos.estadoObra[o.obra.estado]}</span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{f.euro(o.valorContratado)}</td>
                     <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{f.euro(o.custoTotal)}</td>
@@ -111,7 +111,7 @@ async function Obras({ empresaId, selecionadas }: { empresaId: string; seleciona
                       className={cn('whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums', (margemPct ?? 0) < 0 && 'text-danger')}
                     >
                       {f.pct(margemPct)}
-                      {ativa && <span className="block text-[10px] font-normal text-text-dim">{ta.projetada}</span>}
+                      {ativa && <span className="block text-[12px] font-normal text-text-dim">{ta.projetada}</span>}
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{f.horas(horas)}</td>
                     <td
@@ -247,7 +247,7 @@ async function Funcionarios({ empresaId, periodo, selecionadas }: { empresaId: s
         <input type="hidden" name="periodo" value={periodo} />
         <Card className="overflow-hidden overflow-x-auto p-0 md:p-0">
           <table className="w-full min-w-[800px] text-left text-[13px]">
-            <thead className="text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
+            <thead className="text-[13px] font-medium text-text-dim">
               <tr className="border-b border-line">
                 <th className="w-10 px-5 py-3" aria-label={ta.comparar} />
                 <th className="px-3 py-3 font-semibold">{ta.colPessoa}</th>
@@ -257,7 +257,7 @@ async function Funcionarios({ empresaId, periodo, selecionadas }: { empresaId: s
                 <th className="px-5 py-3 font-semibold">{ta.colObras}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line font-light">
+            <tbody className="divide-y divide-line font-normal">
               {pessoas.map((p) => (
                 <tr key={p.perfil.id} className="hover:bg-dark3">
                   <td className="px-5 py-3">
@@ -274,7 +274,7 @@ async function Funcionarios({ empresaId, periodo, selecionadas }: { empresaId: s
                     <Link href={`/admin/utilizadores/${p.perfil.id}?periodo=${periodo}`} className="font-normal hover:text-accent">
                       {p.perfil.nome}
                     </Link>
-                    <span className="block text-[11px] text-text-dim">{p.equipa?.nome ?? t.comum.semEquipa}</span>
+                    <span className="block text-[12px] text-text-dim">{p.equipa?.nome ?? t.comum.semEquipa}</span>
                   </td>
                   <td className={cn('px-3 py-3 text-right tabular-nums', p.custoHora == null && 'text-danger')}>
                     {p.custoHora != null ? f.euro(p.custoHora, { cent: true }) : ta.porDefinir}
@@ -336,7 +336,7 @@ async function ComparacaoPessoas({ comp, periodo }: { comp: ReturnType<typeof co
       <SectionTitle>{ta.comparacaoPeriodo(t.rotulos.periodo[periodo])}</SectionTitle>
       <Card className="overflow-hidden overflow-x-auto p-0 md:p-0">
         <table className="w-full min-w-[560px] text-left text-[13px]">
-          <thead className="text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
+          <thead className="text-[13px] font-medium text-text-dim">
             <tr className="border-b border-line">
               <th className="px-5 py-3 font-semibold" />
               {comp.pessoas.map((p, i) => (
@@ -349,7 +349,7 @@ async function ComparacaoPessoas({ comp, periodo }: { comp: ReturnType<typeof co
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-line font-light">
+          <tbody className="divide-y divide-line font-normal">
             {linhas.map((l) => (
               <tr key={l.label}>
                 <td className="px-5 py-2.5 text-text-mid">{l.label}</td>

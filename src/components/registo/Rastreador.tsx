@@ -174,7 +174,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
             className="flex min-w-0 flex-1 items-center justify-between gap-4 rounded-[var(--radius-card)] bg-dark2 px-5 py-4 text-left shadow-suave hover:shadow-[inset_0_0_0_2px_var(--accent)]"
           >
             <span className="min-w-0">
-              <span className="block text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{t.rastreador.obraDoDia}</span>
+              <span className="block text-[13px] font-medium text-text-dim">{t.rastreador.obraDoDia}</span>
               <span className="block truncate text-[18px] font-bold leading-tight">
                 <span className="text-accent">{obra.codigo}</span> · {obra.titulo}
               </span>
@@ -196,7 +196,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
                 setFimManual(null)
               }}
               className={cn(
-                'shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold uppercase tracking-[1px] transition-colors',
+                'shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition-colors',
                 d === dia ? 'bg-ink text-on-ink' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
               )}
             >
@@ -209,7 +209,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
           <span className="text-[12px] text-text-mid">
             {dia === hoje && !fimManual ? t.rastreador.aTrabalharDesde(inicio) : `${inicio}–${fim}`}
           </span>
-          <span className="numero-pixel text-[64px] leading-none tabular-nums lg:text-[104px]">{relogioTexto(duracao)}</span>
+          <span className="numero text-[64px] leading-none tabular-nums lg:text-[104px]">{relogioTexto(duracao)}</span>
           {almoco > 0 && <span className="mt-1 text-[12px] font-medium text-accent">{t.rastreador.semAlmoco(f.duracao(almoco))}</span>}
           <span className="mt-1 text-[12px] text-text-dim">{t.rastreador.totalDia(f.duracao(totalDia))}</span>
         </Relogio>
@@ -246,7 +246,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
           </div>
 
           <div>
-            <p className="mb-3 text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid">{t.rastreador.tarefa}</p>
+            <p className="mb-3 text-[13px] font-medium text-text-mid">{t.rastreador.tarefa}</p>
             <div className="flex flex-wrap gap-2">
               {tarefas.map((x) => (
                 <button
@@ -267,7 +267,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
           </div>
 
           <details className="group">
-            <summary className="cursor-pointer text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent">
+            <summary className="cursor-pointer text-[13px] font-medium text-text-mid hover:text-accent">
               {t.rastreador.maisDetalhes}
             </summary>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -284,11 +284,11 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
           </details>
 
           {/* Sempre à mão: fica colado ao fundo do ecrã (acima da barra de navegação no telemóvel). */}
-          <div className="sticky bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 lg:static">
+          <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 lg:static">
             <SubmitButton
               size="lg"
               disabled={!tarefa || duracao <= 0}
-              className="min-h-[60px] rounded-full py-4 text-[16px] normal-case tracking-normal shadow-[0_8px_24px_rgba(244,81,30,0.35)] disabled:opacity-100 disabled:bg-dark3 disabled:text-text-mid"
+              className="min-h-[60px] rounded-full py-4 text-[16px] normal-case tracking-normal shadow-[0_8px_24px_rgba(244,81,30,0.35)] disabled:opacity-100 disabled:bg-solido disabled:text-text-mid"
             >
               {tarefa ? t.rastreador.gravar(tarefa.nome) : t.rastreador.enviarSemTarefa}
             </SubmitButton>
@@ -297,9 +297,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
 
         <div>
           <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">
-              {dia === hoje ? t.registo.hoje : f.diaSemana(`${dia}T12:00:00Z`)}
-            </h2>
+            <h2 className="text-[13px] font-medium text-text-mid">{dia === hoje ? t.registo.hoje : f.diaSemana(`${dia}T12:00:00Z`)}</h2>
             <span className="text-[14px] font-bold">{f.duracao(totalDia)}</span>
           </div>
           <div className="flex flex-col gap-2">
@@ -385,11 +383,7 @@ function EscolherObra({
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-[22px] font-medium tracking-[-0.5px]">{t.rastreador.qualObra}</h2>
         {onCancelar && (
-          <button
-            type="button"
-            onClick={onCancelar}
-            className="text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent"
-          >
+          <button type="button" onClick={onCancelar} className="text-[13px] font-medium text-text-mid hover:text-accent">
             {t.rastreador.cancelar}
           </button>
         )}

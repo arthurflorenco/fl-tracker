@@ -1,68 +1,80 @@
 @import "tailwindcss";
 
 /* Tokens de design do FL Tracker. Não inventar cores novas: usar estes tokens.
-   Vidro "à Apple": fundo de cor suave (manchas fixas em body::before) e superfícies translúcidas
-   com um fio de luz no contorno; blocos "tinta" sólidos para contraste; destaque laranja.
+   As cores são as do website (laranja, tinta, papel, névoa). O fundo tem formas geométricas em pêssego
+   (components/layout/Fundo.tsx) e as superfícies são de vidro: translúcidas e com desfoque.
    Segue o dispositivo por defeito; escuro com data-theme="dark" no <html>. Ver docs/design.md.
    Os nomes vêm da versão escura original: --dark = fundo, --dark2 = cartão, --dark3 = campo,
    --white = texto. */
 :root {
   --accent:    #F4511E;
   --accent-dk: #D8400F;
+  /* Laranja para TEXTO: mais escuro no claro, para se ler sobre o vidro. */
+  --accent-txt: #B9370A;
   /* Superfície "tinta": pílula ativa (preta no claro, quase branca no escuro). */
-  --ink:       #151515;
+  --ink:       #14110F;
   --on-ink:    #FFFFFF;
-  --on-accent: #FFFFFF;
+  /* Texto sobre laranja: tinta, como no website (o branco não tem contraste suficiente). */
+  --on-accent: #14110F;
+  /* Cartão "noite": sempre escuro, nos dois temas. */
+  --noite:     #14110F;
   --cream:     #F5F0E3;
-  --gradient-start: #151515;
-  --dark:      #EFE6DD;
+  --gradient-start: #14110F;
+  --dark:      #EFEDEA;
   /* Vidro: cartão e campo translúcidos; --solido para o que tem de ser opaco (tooltips, menus). */
-  --dark2:     rgba(255, 255, 255, 0.42);
-  --dark3:     rgba(255, 255, 255, 0.55);
-  --solido:    #FBF8F5;
-  --vidro-borda: rgba(255, 255, 255, 0.75);
-  --line:      rgba(60, 40, 30, 0.08);
-  --text-dim:  rgba(21, 21, 21, 0.5);
-  --text-mid:  rgba(21, 21, 21, 0.68);
-  /* Manchas do fundo. */
-  --mancha-1:  #F7C9A9;
-  --mancha-2:  #F3B9C4;
-  --mancha-3:  #FFB27A;
-  --mancha-4:  #E9DCCF;
-  --white:     #151515;
+  --dark2:     rgba(255, 255, 255, 0.58);
+  --dark3:     rgba(255, 255, 255, 0.62);
+  --solido:    #FDFCFA;
+  /* Menus e gavetas por cima de texto: vidro mais opaco, para se ler. */
+  --vidro-forte: rgba(253, 252, 250, 0.9);
+  --vidro-borda: rgba(255, 255, 255, 0.9);
+  --line:      rgba(20, 17, 15, 0.11);
+  --linha-campo: rgba(20, 17, 15, 0.24);
+  --text-dim:  rgba(20, 17, 15, 0.62);
+  --text-mid:  rgba(20, 17, 15, 0.74);
+  /* Formas do fundo e papel quadriculado. */
+  --forma-1:   #FFD6C4;
+  --forma-2:   #FFE6DB;
+  --forma-3:   #FFB595;
+  --grelha:    #DDD8D1;
+  --white:     #14110F;
   /* Estados (sincronização, problemas). Usados com parcimónia. */
-  --ok:        #2F8F4E;
-  --danger:    #D92D20;
+  --ok:        #267840;
+  --danger:    #C4241A;
   /* Segunda série dos gráficos: tinta (contraste com o laranja). */
-  --serie-2:   #3A3A3C;
+  --serie-2:   #3A3531;
   /* Contorno de vidro: fio de luz em cima + contorno fino + sombra muito suave. */
-  --sombra:    inset 0 1px 0 var(--vidro-borda), inset 0 0 0 1px var(--line), 0 10px 30px rgba(80, 40, 20, 0.07);
+  --sombra:    inset 0 1px 0 var(--vidro-borda), inset 0 0 0 0.75px var(--line), 0 18px 40px -24px rgba(90, 40, 15, 0.28);
   color-scheme: light;
 }
 
 [data-theme="dark"] {
   --accent:    #FF6A3D;
   --accent-dk: #F4511E;
-  --ink:       #F5F5F5;
-  --on-ink:    #111111;
+  --accent-txt: #FF8A63;
+  --ink:       #F5F2EE;
+  --on-ink:    #14110F;
+  --noite:     #2A2320;
   --gradient-start: #ffffff;
-  --dark:      #0E0C0B;
-  --dark2:     rgba(36, 32, 30, 0.5);
+  --dark:      #14110F;
+  --dark2:     rgba(42, 36, 32, 0.62);
   --dark3:     rgba(255, 255, 255, 0.08);
-  --solido:    #1E1B1A;
-  --vidro-borda: rgba(255, 255, 255, 0.14);
-  --line:      rgba(255, 255, 255, 0.08);
-  --mancha-1:  #7A2A0C;
-  --mancha-2:  #C2410C;
-  --mancha-3:  #5B3A12;
-  --mancha-4:  #2A1A14;
-  --text-dim:  rgba(255, 255, 255, 0.42);
-  --text-mid:  rgba(255, 255, 255, 0.66);
-  --white:     #F5F5F5;
+  --solido:    #1F1B18;
+  --vidro-forte: rgba(31, 27, 24, 0.92);
+  --vidro-borda: rgba(255, 255, 255, 0.12);
+  --line:      rgba(255, 255, 255, 0.12);
+  --linha-campo: rgba(255, 255, 255, 0.24);
+  --forma-1:   #4A2314;
+  --forma-2:   #341A10;
+  --forma-3:   #74331A;
+  --grelha:    #2A2420;
+  --text-dim:  rgba(255, 255, 255, 0.6);
+  --text-mid:  rgba(255, 255, 255, 0.74);
+  --white:     #F5F2EE;
   --ok:        #5FC27E;
-  --danger:    #FF5A4F;
+  --danger:    #FF7A70;
   --serie-2:   var(--cream);
-  --sombra:    inset 0 1px 0 var(--vidro-borda), inset 0 0 0 1px var(--line), 0 10px 30px rgba(0, 0, 0, 0.3);
+  --sombra:    inset 0 1px 0 var(--vidro-borda), inset 0 0 0 0.75px var(--line), 0 22px 44px -26px rgba(0, 0, 0, 0.8);
   color-scheme: dark;
 }
 
@@ -84,7 +96,9 @@
   --color-ok: var(--ok);
   --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans);
-  --font-pixel: var(--font-geist-pixel-circle);
+  --color-noite: var(--noite);
+  --text-color-accent: var(--accent-txt);
+  --font-titulo: var(--font-oxanium), var(--font-geist-sans), sans-serif;
   --shadow-suave: var(--sombra);
   --radius-card: 28px;
   --radius-ctl: 16px;
@@ -118,7 +132,7 @@ body {
 }
 
 p {
-  font-weight: 300;
+  font-weight: 400;
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -133,27 +147,28 @@ p {
   background-clip: text;
 }
 
-/* Cartão: superfície com sombra suave, sem contorno. */
-/* Fundo vivo: manchas de cor grandes e suaves, fixas (não se mexem: poupa bateria). */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60vmax 50vmax at 12% 8%, var(--mancha-1) 0%, transparent 60%),
-    radial-gradient(55vmax 45vmax at 92% 18%, var(--mancha-2) 0%, transparent 62%),
-    radial-gradient(60vmax 50vmax at 75% 95%, var(--mancha-3) 0%, transparent 60%),
-    radial-gradient(50vmax 40vmax at 10% 90%, var(--mancha-4) 0%, transparent 65%),
-    var(--dark);
+/* Papel quadriculado do fundo (components/layout/Fundo.tsx). */
+.papel {
+  background-image: linear-gradient(var(--grelha) 0.75px, transparent 0.75px), linear-gradient(90deg, var(--grelha) 0.75px, transparent 0.75px);
+  background-size: 34px 34px;
+  -webkit-mask-image: radial-gradient(90% 70% at 70% 20%, #000, transparent);
+  mask-image: radial-gradient(90% 70% at 70% 20%, #000, transparent);
+}
+/* As formas deslizam para outro sítio ao mudar de página. */
+.forma {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(220px, 32vw, 520px);
+  aspect-ratio: 1;
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Cartão de vidro: translúcido com o fio de luz (o fundo já é suave; o desfoque fica para o que
-   passa por cima de conteúdo — barras, gavetas: .vidro). */
+/* Cartão de vidro: translúcido, com desfoque do que está por trás e o fio de luz. */
 .card-premium {
   box-shadow: var(--sombra);
-  transition: box-shadow 0.3s ease;
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
 }
 
 /* Vidro fosco com desfoque: barras de navegação, topo, gavetas, botões colados ao fundo. */
@@ -163,15 +178,41 @@ body::before {
   backdrop-filter: blur(24px) saturate(160%);
   box-shadow: var(--sombra);
 }
+/* Vidro para menus e gavetas que abrem por cima de texto. */
+.vidro-forte {
+  background: var(--vidro-forte);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: var(--sombra);
+}
+/* Barras do telemóvel: o conteúdo passa por baixo, por isso são um pouco mais opacas. */
+.vidro-barra {
+  background: color-mix(in srgb, var(--solido) 76%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: var(--sombra);
+}
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .vidro { background: var(--solido); }
+  .vidro, .vidro-forte, .vidro-barra { background: var(--solido); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-theme="dark"] { --dark2: var(--solido); --vidro-forte: var(--solido); }
+  .vidro-barra { background: var(--solido); }
 }
 
-/* Número grande de destaque, em pontos (como os mostradores de LED). */
-.numero-pixel {
-  font-family: var(--font-geist-pixel-circle), ui-monospace, monospace;
-  font-weight: 500;
-  letter-spacing: 0;
+/* Títulos e números grandes: Oxanium, como no website. */
+h1, h2, h3, .titulo {
+  font-family: var(--font-titulo);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+h1 { font-weight: 700; }
+h2, h3, .titulo { font-weight: 600; }
+.numero {
+  font-family: var(--font-titulo);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
 }
 
 @keyframes hs-pulse {
@@ -196,7 +237,6 @@ body::before {
 
 /* Impressão do QR Code: só a folha de impressão */
 @media print {
-  body::before { display: none; }
   .no-print { display: none !important; }
   body, html { background: #fff !important; color: #111 !important; }
 }
@@ -241,6 +281,37 @@ body::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .forma { transition: none; }
   .aviso-entra, .aviso-abana, .carregamento-logo, .carregamento-frase { animation: none; }
   .aviso-visto { animation: none; stroke-dashoffset: 0; }
 }
+
+/* Gaveta (components/ui/Gaveta.tsx): sobe de baixo no telemóvel, aparece ao centro no computador. */
+.gaveta::backdrop { background: rgba(20, 17, 15, 0.4); }
+.gaveta[open] { animation: gaveta-entra 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes gaveta-entra {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .gaveta[open] { animation: none; } }
+
+/* Lista de opções (components/ui/Select.tsx): um botão por cima do <select> abre a lista. Sem suporte para popover,
+   o botão sai da frente e abre o menu do sistema. */
+.opcoes-valor {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23F4511E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+  background-position: right 1rem center;
+  background-size: 12px;
+  background-repeat: no-repeat;
+}
+@supports not selector(:popover-open) {
+  .opcoes-botao, .opcoes-lista { display: none; }
+}
+.opcoes-lista:popover-open { animation: opcoes-entra 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes opcoes-entra {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .opcoes-lista:popover-open { animation: none; } }
+
+/* O toque responde logo. */
+:is(button, a, summary) { touch-action: manipulation; }

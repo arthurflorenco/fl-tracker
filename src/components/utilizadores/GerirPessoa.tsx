@@ -51,7 +51,7 @@ export function GerirPessoa({ pessoa }: { pessoa: PessoaGerivel }) {
 
   return (
     <div className="flex w-full flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium uppercase tracking-[1.2px]">
+      <div className="flex flex-wrap items-center gap-3 text-[13px] font-medium">
         <span className={cn(pessoa.conviteAceiteEm ? 'text-ok' : pendente ? 'text-accent' : 'text-text-dim')}>{estado}</span>
         {pessoa.ativo && (
           <button

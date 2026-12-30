@@ -9,10 +9,12 @@ import { buttonClass } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Field'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { normalizar } from '@/lib/importar/limpeza'
+import { temModulo } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
 import { eAdmin } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import { criarObra } from '@/modules/obras/actions'
+import { capasDasObras } from '@/modules/fotografias/queries'
 import { obrasVisiveis, proximoCodigoObra } from '@/modules/obras/queries'
 import { ultimoDiaPorObra } from '@/modules/tempos/queries'
 
@@ -40,6 +42,7 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
     .filter((o) => estado === 'todas' || (estado === 'ativa' ? o.estado === 'ativa' : o.estado !== 'ativa'))
     .filter((o) => !termo || normalizar(`${o.codigo} ${o.titulo} ${o.cliente?.nome ?? ''}`).includes(termo))
     .sort((a, b) => Number(b.estado === 'ativa') - Number(a.estado === 'ativa') || (ultimo[b.id] ?? '').localeCompare(ultimo[a.id] ?? ''))
+  const capas = temModulo(eu, 'fotografias') ? capasDasObras() : {}
   const mostradas = encontradas.slice(0, MAX)
   const url = (m: Record<string, string | null>) => {
     const p = new URLSearchParams()
@@ -50,16 +53,15 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
   return (
     <>
       <PageHeader
-        eyebrow={t.titulos.obras}
         titulo={t.titulos.obras}
         descricao={eu.papel === 'fabricacao' || eu.papel === 'montagem' ? t.obras.descricaoCampo : t.obras.descricaoEscritorio}
         acoes={
           eAdmin(eu) && (
             <>
-              <Link href={url({ nova: nova ? null : '1' })} className={buttonClass({ size: 'sm' })}>
+              <Link href={url({ nova: nova ? null : '1' })} className={buttonClass()}>
                 <Plus size={16} strokeWidth={1.5} /> {t.obras.novaObra}
               </Link>
-              <a href="/admin/obras/exportar" download className={buttonClass({ variant: 'secondary', size: 'sm' })}>
+              <a href="/admin/obras/exportar" download className={buttonClass({ variant: 'secondary' })}>
                 <Download size={16} strokeWidth={1.5} /> {t.obras.exportarCsv}
               </a>
             </>
@@ -69,7 +71,7 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
 
       {nova && (
         <Card className="mb-6">
-          <h2 className="mb-4 text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">{t.obras.novaObra}</h2>
+          <h2 className="mb-4 text-[13px] font-medium text-text-mid">{t.obras.novaObra}</h2>
           <ActionForm action={criarObra} className="grid gap-4 sm:grid-cols-2">
             <Field label={t.obras.nome} name="titulo">
               <Input name="titulo" required placeholder={t.obras.nomeExemplo} autoFocus />
@@ -108,7 +110,7 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
               key={e}
               href={url({ estado: e })}
               className={cn(
-                'rounded-full px-3.5 py-1.5 text-[13px] font-medium',
+                'rounded-full px-4 py-2.5 text-[15px] font-medium',
                 estado === e ? 'bg-ink text-on-ink' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
               )}
             >
@@ -124,7 +126,7 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {mostradas.map((o) => (
           <div key={o.id} className={cn(o.estado !== 'ativa' && 'opacity-80')}>
-            <ObraCard obra={o} />
+            <ObraCard obra={o} foto={capas[o.id]} />
           </div>
         ))}
       </div>

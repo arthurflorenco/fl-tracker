@@ -39,7 +39,7 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
           <p className="text-[14px] text-text-mid">{real ? t.convite.textoReal : t.convite.texto}</p>
           {real && (
             <div className="flex flex-col gap-4">
-              <label className="flex flex-col gap-2 text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">
+              <label className="flex flex-col gap-2 text-[13px] font-medium text-text-dim">
                 {t.convite.email}
                 {semEmail(pessoa.email) ? (
                   <input className={campo} type="email" name="email" required autoComplete="username" />
@@ -47,7 +47,7 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
                   <input className={campo} value={pessoa.email} readOnly autoComplete="username" name="email" />
                 )}
               </label>
-              <label className="flex flex-col gap-2 text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">
+              <label className="flex flex-col gap-2 text-[13px] font-medium text-text-dim">
                 {t.convite.palavraPasse}
                 <input
                   className={campo}
@@ -58,7 +58,7 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
                   autoComplete="new-password"
                 />
               </label>
-              <label className="flex flex-col gap-2 text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">
+              <label className="flex flex-col gap-2 text-[13px] font-medium text-text-dim">
                 {t.convite.repetir}
                 <input
                   className={campo}

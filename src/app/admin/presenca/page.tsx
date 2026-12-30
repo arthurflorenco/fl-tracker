@@ -66,7 +66,7 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
             key={d}
             href={`/admin/presenca?dia=${d}`}
             className={cn(
-              'shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold uppercase tracking-[1px]',
+              'shrink-0 rounded-full px-4 py-2 text-[13px] font-medium',
               d === dia ? 'bg-ink text-on-ink' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
             )}
           >
@@ -90,14 +90,14 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
 
         {admin && (
           <section className="lg:order-last lg:col-span-2">
-            <h2 className="mb-3 text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">
+            <h2 className="mb-3 text-[13px] font-medium text-text-mid">
               {tp.equipaNoDia(rotuloDia(dia))}
               {emFalta > 0 && <span className="ml-3 text-danger">{tp.emFalta(emFalta)}</span>}
             </h2>
             <Card className="overflow-hidden overflow-x-auto p-0 md:p-0">
               <table className="w-full min-w-[480px] text-[14px]">
                 <thead>
-                  <tr className="text-left text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
+                  <tr className="text-left text-[13px] font-medium text-text-dim">
                     <th className="px-4 py-3 font-semibold">{tp.pessoa}</th>
                     <th className="px-4 py-3 font-semibold">{tp.entradaSaida}</th>
                     <th className="px-4 py-3 text-right font-semibold">{tp.presente}</th>
@@ -135,7 +135,7 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
         )}
 
         <section>
-          <h2 className="mb-3 text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">{tp.ultimos14}</h2>
+          <h2 className="mb-3 text-[13px] font-medium text-text-mid">{tp.ultimos14}</h2>
           <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
             {minhas.length === 0 && <p className="p-5 text-[14px] text-text-dim">{tp.semRegistos}</p>}
             {minhas.map((p) => {

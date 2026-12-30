@@ -40,7 +40,7 @@ O futuro assistente de IA chama exatamente estas funções, com `origem: 'ia'`.
 4. Em cada módulo, trocar `db()` (mock) por `criarClienteServidor().from(...)`. Os nomes de colunas em SQL são `snake_case`; os tipos TS são `camelCase` — mapear em `queries.ts`.
 5. Motivo/origem para o histórico: `select set_config('app.motivo', $1, true)` na mesma transação (função RPC por ação), ou manter a chamada explícita a `registarHistorico` para o `resumo`.
 6. Financeiro: `Obra.valorContratado` lê/escreve em `obra_financeiro` (não em `obras`); na conversão em obra, inserir também a linha de `obra_financeiro`. Os cálculos (`modules/financeiro/calculos.ts`) ficam iguais — só `queries.ts` muda (a agregação pode passar para uma view/RPC só-admin se ficar pesada).
-7. Fotografias: upload para `fotografias/<obraId>/<id>.jpg` e mostrar com URL assinado.
+7. Fotografias: já vão para o bucket privado (`src/lib/fotos-loja.ts`) e saem por `/admin/fotografias/[id]`, que verifica a sessão e o acesso à obra.
 8. Apagar `lib/mock` quando nada o usar.
 
 ## Offline (fase de campo)

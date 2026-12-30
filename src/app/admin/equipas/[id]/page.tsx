@@ -85,7 +85,7 @@ export default async function EquipaPage(props: PageProps<'/admin/equipas/[id]'>
               >
                 <span className="min-w-0">
                   <span className="block truncate text-[14px] font-normal">{p.perfil.nome}</span>
-                  {!p.membro && <span className="block text-[11px] text-text-dim">{te.ajudou}</span>}
+                  {!p.membro && <span className="block text-[12px] text-text-dim">{te.ajudou}</span>}
                 </span>
                 <span className="flex shrink-0 gap-4 text-[13px] tabular-nums">
                   <span className="font-bold">{f.horas(h1(p.minutos))}</span>

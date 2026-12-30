@@ -103,16 +103,17 @@ export function Guia({ perfilId }: { perfilId: string | null }) {
         numero={estado.passo + 1}
         total={PASSOS.length}
         podeVoltar={!!antes && !antes.ate && !antes.acao && noSitio(antes, pathname, perfilId)}
-        onSeguinte={seguinte}
+        // Sem o alvo à vista (no telemóvel, parte do menu está em "Mais"), "Seguinte" abre a página do passo.
+        onSeguinte={() => (paginaSeguinte && paginaSeguinte !== pathname ? router.push(paginaSeguinte) : seguinte())}
         onAnterior={anterior}
         onSair={sair}
       />
     )
   }
 
-  const pill = 'card-premium flex items-center gap-2 bg-dark2 px-4 py-3 text-[11px] font-medium uppercase tracking-[1.2px]'
+  const pill = 'vidro-forte flex items-center gap-2 rounded-full px-4 py-3 text-[13px] font-medium'
   return (
-    <div className="no-print fixed bottom-[calc(80px+env(safe-area-inset-bottom))] right-4 z-[90] flex flex-col items-end gap-2 lg:bottom-6 lg:right-6">
+    <div className="no-print fixed bottom-[calc(96px+env(safe-area-inset-bottom))] right-4 z-[90] flex flex-col items-end gap-2 lg:bottom-6 lg:right-6">
       {estado.ativo ? (
         <Continuar passo={passo} perfilId={perfilId} className={`${pill} text-accent`} />
       ) : (
@@ -165,7 +166,7 @@ function MenuGuia({
   return (
     <>
       {aberto && (
-        <div className="card-premium flex w-[260px] flex-col gap-2 bg-dark2 p-4">
+        <div className="vidro-forte flex w-[260px] flex-col gap-2 rounded-[22px] p-4">
           {retomar && (
             <button type="button" onClick={retomar} className={buttonClass({ size: 'sm' })}>
               {t.guia.continuar}
@@ -179,7 +180,7 @@ function MenuGuia({
               <RotateCcw size={14} strokeWidth={1.5} /> {t.guia.reporDados}
             </button>
           </form>
-          <p className="text-[11px] leading-snug text-text-dim">{t.guia.reporTexto}</p>
+          <p className="text-[12px] leading-snug text-text-dim">{t.guia.reporTexto}</p>
         </div>
       )}
       <button type="button" onClick={() => setAberto((v) => !v)} aria-expanded={aberto} className={`${className} hover:text-accent`}>

@@ -67,7 +67,7 @@ export default async function ResumoSemanalPage(props: PageProps<'/admin/resumo-
           <Card className="overflow-hidden overflow-x-auto p-0 md:p-0">
             <table className="w-full min-w-[820px] text-[13px]">
               <thead>
-                <tr className="text-left text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
+                <tr className="text-left text-[13px] font-medium text-text-dim">
                   <th className="px-4 py-3 font-semibold">{ts.pessoa}</th>
                   {s.dias.map((d) => (
                     <th key={d} className="px-2 py-3 text-right font-semibold">
@@ -87,12 +87,12 @@ export default async function ResumoSemanalPage(props: PageProps<'/admin/resumo-
                       return (
                         <td key={i} className="px-2 py-2.5 text-right tabular-nums">
                           {!c.lancado && c.presente == null && ePossivelFolga(s.dias[i]) ? (
-                            <span className="block text-[11px] text-text-dim">{ts.folga}</span>
+                            <span className="block text-[12px] text-text-dim">{ts.folga}</span>
                           ) : (
                             <span className={cn('block', c.lancado ? 'font-bold' : 'text-text-dim')}>{dur(c.lancado)}</span>
                           )}
                           {c.presente != null && (
-                            <span className={cn('block text-[11px]', falta ? 'text-danger' : 'text-text-dim')}>
+                            <span className={cn('block text-[12px]', falta ? 'text-danger' : 'text-text-dim')}>
                               {ts.presente(f.duracao(c.presente))}
                             </span>
                           )}
@@ -108,7 +108,7 @@ export default async function ResumoSemanalPage(props: PageProps<'/admin/resumo-
               </tbody>
               <tfoot>
                 <tr className="border-t border-line text-[12px] font-semibold">
-                  <td className="px-4 py-3 uppercase tracking-[1.5px] text-text-mid">{ts.total}</td>
+                  <td className="px-4 py-3 text-text-mid">{ts.total}</td>
                   {s.totaisDia.map((c, i) => (
                     <td key={i} className="px-2 py-3 text-right tabular-nums">
                       {dur(c.lancado)}
@@ -122,7 +122,7 @@ export default async function ResumoSemanalPage(props: PageProps<'/admin/resumo-
           </Card>
 
           <section>
-            <h2 className="mb-3 text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">{ts.obrasDaSemana(s.porObra.length)}</h2>
+            <h2 className="mb-3 text-[13px] font-medium text-text-mid">{ts.obrasDaSemana(s.porObra.length)}</h2>
             <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
               {s.porObra.map((o) => (
                 <Link

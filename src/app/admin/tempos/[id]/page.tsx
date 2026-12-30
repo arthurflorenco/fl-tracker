@@ -57,7 +57,7 @@ export default async function TempoPage(props: PageProps<'/admin/tempos/[id]'>) 
 
         {fechar && (
           <Card>
-            <p className="mb-1 text-[12px] font-medium uppercase tracking-[1.2px] text-accent">{tt.terminarRegisto}</p>
+            <p className="mb-1 text-[13px] font-medium text-accent">{tt.terminarRegisto}</p>
             <p className="mb-5 text-[13px] text-text-mid">{tt.terminarTexto}</p>
             <ActionForm action={corrigirTempo} resetOnSuccess={false} className="flex flex-col gap-4">
               <input type="hidden" name="registoId" value={r.id} />
@@ -75,14 +75,14 @@ export default async function TempoPage(props: PageProps<'/admin/tempos/[id]'>) 
 
         {r.fim && !arquivado && !direto && (
           <Card>
-            <p className="mb-1 text-[12px] font-medium uppercase tracking-[1.2px] text-text-dim">{tt.fechado}</p>
+            <p className="mb-1 text-[13px] font-medium text-text-dim">{tt.fechado}</p>
             <p className="text-[14px] text-text-mid">{tt.fechadoTexto}</p>
           </Card>
         )}
 
         {r.fim && direto && (
           <Card>
-            <p className="mb-1 text-[12px] font-medium uppercase tracking-[1.2px] text-accent">{tt.corrigir}</p>
+            <p className="mb-1 text-[13px] font-medium text-accent">{tt.corrigir}</p>
             <p className="mb-5 text-[13px] text-text-mid">{admin ? tt.corrigirAdmin : tt.corrigirProprio}</p>
             <ActionForm action={corrigirTempo} resetOnSuccess={false} className="flex flex-col gap-4">
               <input type="hidden" name="registoId" value={r.id} />
@@ -120,7 +120,7 @@ export default async function TempoPage(props: PageProps<'/admin/tempos/[id]'>) 
 
         {admin && !arquivado && (
           <Card>
-            <p className="mb-1 text-[12px] font-medium uppercase tracking-[1.2px] text-accent">{tt.arquivarRegisto}</p>
+            <p className="mb-1 text-[13px] font-medium text-accent">{tt.arquivarRegisto}</p>
             <p className="mb-5 text-[13px] text-text-mid">{tt.arquivarTexto}</p>
             <ActionForm action={arquivarTempo} resetOnSuccess={false} className="flex flex-col gap-4">
               <input type="hidden" name="registoId" value={r.id} />

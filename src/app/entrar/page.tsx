@@ -31,7 +31,7 @@ export default async function EntrarPage(props: PageProps<'/entrar'>) {
         </div>
       }
     >
-      <p className="text-[12px] font-medium uppercase tracking-[1.2px] text-text-dim">FL Tracker</p>
+      <p className="text-[13px] font-medium text-text-dim">FL Tracker</p>
       <h1 className="mt-2 text-[36px] font-medium leading-[1.05] tracking-[-1px] md:text-[44px]">{t.entrar.titulo}</h1>
       <p className="mt-4 text-[14px] text-text-mid">{real ? t.entrar.textoReal : t.entrar.texto}</p>
 
@@ -57,7 +57,7 @@ export default async function EntrarPage(props: PageProps<'/entrar'>) {
       {!real &&
         empresas.map((e) => (
           <section key={e.id} className="mt-8">
-            <h2 className="mb-3 text-[12px] font-medium uppercase tracking-[1.2px] text-text-dim">{e.nome}</h2>
+            <h2 className="mb-3 text-[13px] font-medium text-text-dim">{e.nome}</h2>
             <ul className="flex flex-col gap-2">
               {e.perfis.map((p) => (
                 <li key={p.id}>
@@ -71,7 +71,7 @@ export default async function EntrarPage(props: PageProps<'/entrar'>) {
                     >
                       <span>
                         <span className="block text-[15px] font-normal">{p.nome}</span>
-                        <span className="block text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">
+                        <span className="block text-[13px] font-medium text-text-dim">
                           {t.rotulos.papel[p.papel]}
                           {p.equipaId ? ` · ${equipaPorId(p.equipaId)?.nome}` : ''}
                         </span>

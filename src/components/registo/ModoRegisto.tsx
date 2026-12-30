@@ -195,14 +195,14 @@ export function ModoRegisto(props: Props) {
           <p className="text-[15px]">
             {t.registo.emCursoNoutraObra} <strong className="font-bold">{ativo.obraCodigo}</strong>. {t.registo.termineAntes}
           </p>
-          <Link href={`/admin/obras/${ativo.obraId}/registar`} className="text-[12px] font-medium uppercase tracking-[1.2px] text-accent">
+          <Link href={`/admin/obras/${ativo.obraId}/registar`} className="text-[13px] font-medium text-accent">
             {t.registo.irParaObra(ativo.obraCodigo)}
           </Link>
         </Card>
       ) : ativo ? (
         <Card data-guia="registo-terminar" className="flex flex-col gap-6">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-accent">{t.registo.aTrabalhar}</p>
+            <p className="text-[13px] font-medium text-accent">{t.registo.aTrabalhar}</p>
             <p className="mt-2 text-[20px] font-bold leading-tight">
               {ativo.etapa}
               {ativo.atividade ? ` · ${ativo.atividade}` : ''}
@@ -212,7 +212,7 @@ export function ModoRegisto(props: Props) {
           <div className="flex flex-col gap-2">
             <TempoDecorrido
               comecou={ativo.criadoEm}
-              className="text-[48px] font-light leading-none tracking-[-1.5px] tabular-nums md:text-[56px]"
+              className="text-[48px] font-normal leading-none tracking-[-1.5px] tabular-nums md:text-[56px]"
             />
             <PrevisaoRegisto inicio={ativo.inicio} className="text-[13px] text-text-mid tabular-nums" />
           </div>

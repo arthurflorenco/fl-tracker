@@ -1,15 +1,14 @@
 'use client'
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
+import { controlo } from './controlo'
 import { useErrosForm } from './ActionForm'
 import { useI18n } from '@/i18n/client'
-
-const controlo =
-  'w-full rounded-[var(--radius-ctl)] bg-dark3 px-4 py-3 text-[15px] font-normal text-white placeholder:text-text-dim outline-none transition-shadow focus:shadow-[inset_0_0_0_2px_var(--accent)] disabled:opacity-50'
+export { Select } from './Select'
 
 export function Label({ children, htmlFor }: { children: ReactNode; htmlFor?: string }) {
   return (
-    <label htmlFor={htmlFor} className="mb-2 block text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">
+    <label htmlFor={htmlFor} className="mb-2 block text-[13px] font-medium text-text-mid">
       {children}
     </label>
   )
@@ -42,22 +41,6 @@ export function Field({
 
 export function Input({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) {
   return <input id={p.name} className={cn(controlo, className)} {...p} />
-}
-
-export function Select({ className, children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select
-      id={p.name}
-      className={cn(controlo, 'appearance-none bg-[length:12px] bg-[right_1rem_center] bg-no-repeat pr-10', className)}
-      style={{
-        backgroundImage:
-          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E\")",
-      }}
-      {...p}
-    >
-      {children}
-    </select>
-  )
 }
 
 export function Textarea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) {

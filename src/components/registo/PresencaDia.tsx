@@ -53,7 +53,7 @@ export function PresencaDia({
     if (unico?.saida) return quarto(unico.saida)
     return habitual.saida > entrada ? habitual.saida : ajustarHora(entrada, 15, '00:00', '23:45')
   })
-  const rotulo = <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{titulo ?? t.rastreador.presencaHoje}</p>
+  const rotulo = <p className="text-[13px] font-medium text-text-dim">{titulo ?? t.rastreador.presencaHoje}</p>
 
   if (!aEditar && !atual && folga)
     return (
@@ -82,11 +82,7 @@ export function PresencaDia({
             <span className="ml-3 font-bold">{f.duracao(minutosPresentes(atual))}</span>
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setAEditar(true)}
-          className="text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent"
-        >
+        <button type="button" onClick={() => setAEditar(true)} className="text-[13px] font-medium text-text-mid hover:text-accent">
           {t.rastreador.alterar}
         </button>
       </div>
