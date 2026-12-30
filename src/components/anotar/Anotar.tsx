@@ -151,7 +151,7 @@ export function Anotar({ obraId, obraEtapaId, elementoId, etapas, elementos, com
             readOnly={notaGravada}
             className="w-full resize-y rounded-[var(--radius-ctl)] bg-dark3 px-4 py-3 text-[17px] text-white outline-none shadow-[inset_0_0_0_1px_var(--linha-campo)] placeholder:text-text-dim focus:shadow-[inset_0_0_0_2px_var(--accent)]"
           />
-          <div className="flex flex-wrap gap-2" role="group" aria-label={t.nota.tipo}>
+          <div className="desliza -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={t.nota.tipo}>
             {TIPOS_NOTA.map((x) => (
               <button
                 key={x}
@@ -159,7 +159,7 @@ export function Anotar({ obraId, obraEtapaId, elementoId, etapas, elementos, com
                 aria-pressed={tipo === x}
                 onClick={() => setTipo(x)}
                 className={cn(
-                  'min-h-10 rounded-full px-3.5 text-[14px] font-medium transition-colors',
+                  'min-h-11 shrink-0 rounded-full px-3.5 text-[14px] font-medium transition-colors',
                   tipo === x ? 'bg-ink text-on-ink' : 'shadow-[inset_0_0_0_1px_var(--linha-campo)] hover:text-accent',
                 )}
               >
@@ -206,8 +206,10 @@ export function Anotar({ obraId, obraEtapaId, elementoId, etapas, elementos, com
 
       {etapas && (
         <details>
-          <summary className="cursor-pointer text-[14px] font-medium text-text-mid hover:text-accent">{t.anotar.detalhes}</summary>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <summary className="-my-2 cursor-pointer py-3 text-[14px] font-medium text-text-mid hover:text-accent">
+            {t.anotar.detalhes}
+          </summary>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label={t.registo.etapa} name={`${uid}-etapa`}>
               <Select name={`${uid}-etapa`} value={etapa} onChange={(e) => setEtapa(e.target.value)}>
                 <option value="">—</option>

@@ -1,7 +1,8 @@
+import { Exportar } from '@/components/ui/Exportar'
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { notFound } from 'next/navigation'
-import { BarChart3, Download } from 'lucide-react'
+import { BarChart3 } from 'lucide-react'
 import { CartaoGrafico, Kpi, Segmentos } from '@/components/financeiro/Kpi'
 import { HistoricoObras } from '@/components/financeiro/HistoricoObras'
 import { GraficoArea, GraficoBarras } from '@/components/graficos/Graficos'
@@ -66,13 +67,7 @@ export default async function PessoaPage(props: PageProps<'/admin/utilizadores/[
             >
               <BarChart3 size={16} strokeWidth={1.5} /> {tf.comparar}
             </Link>
-            <a
-              href={`/admin/utilizadores/${ficha.perfil.id}/exportar`}
-              download
-              className={buttonClass({ variant: 'secondary', size: 'sm' })}
-            >
-              <Download size={16} strokeWidth={1.5} /> {t.obras.exportarCsv}
-            </a>
+            <Exportar href={`/admin/utilizadores/${ficha.perfil.id}/exportar`} label={t.obras.exportarCsv} />
           </>
         }
       />
@@ -125,7 +120,7 @@ export default async function PessoaPage(props: PageProps<'/admin/utilizadores/[
         />
       </section>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <CartaoGrafico titulo={tf.horasPorSemana} className="xl:col-span-2">
           {ficha.horasPorSemana.length ? (
             <GraficoArea
@@ -154,7 +149,7 @@ export default async function PessoaPage(props: PageProps<'/admin/utilizadores/[
         </CartaoGrafico>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[2fr_1fr]">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
         <CartaoGrafico titulo={tf.horasPorObra} subtitulo={t.rotulos.periodo[periodo]}>
           {ficha.horasPorObra.length ? (
             <GraficoBarras dados={ficha.horasPorObra} x="obra" horizontal formato="horas" series={[{ chave: 'horas', label: tf.horas }]} />

@@ -137,7 +137,7 @@ export function Destaque({ passo, numero, total, podeVoltar, onSeguinte, onAnter
         <div className="flex items-center justify-between gap-4">
           <p className="text-[13px] font-medium text-accent">{t.guia.passoDe(numero, total)}</p>
           {!ultimo && (
-            <button type="button" onClick={onSair} className="text-[13px] font-medium text-text-dim hover:text-accent">
+            <button type="button" onClick={onSair} className="toque text-[13px] font-medium text-text-dim hover:text-accent">
               {t.guia.saltar}
             </button>
           )}

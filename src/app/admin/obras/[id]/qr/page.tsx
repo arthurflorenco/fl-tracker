@@ -39,7 +39,7 @@ export default async function QrObraPage(props: PageProps<'/admin/obras/[id]/qr'
         />
       </div>
 
-      <div className="grid gap-6 print:block md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 print:block md:grid-cols-2 xl:grid-cols-3">
         <EtiquetaQr titulo={t.comum.obraCodigo(obra.codigo)} subtitulo={obra.titulo} svg={await qrSvg(urlObra)} url={urlObra} destaque />
         {elementos.map((e) => (
           <EtiquetaQr

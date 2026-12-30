@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { notFound } from 'next/navigation'
-import { Download, QrCode, Timer } from 'lucide-react'
+import { QrCode, Timer } from 'lucide-react'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
 import { Badge } from '@/components/ui/Badge'
 import { buttonClass } from '@/components/ui/Button'
+import { Exportar } from '@/components/ui/Exportar'
 import { Card } from '@/components/ui/Card'
 import { Info } from '@/components/ui/Info'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -95,7 +96,7 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
     <>
       <PageHeader
         eyebrow={
-          <span className="flex flex-wrap items-center gap-3">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {t.comum.obraCodigo(obra.codigo)}
             {obra.atrasada ? (
               <Badge tom="perigo">{t.obras.atrasada}</Badge>
@@ -113,7 +114,11 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
         }
         acoes={
           <>
-            <Link href={destinoRegistoObra(eu, obra.id)} data-guia="obra-registar" className={buttonClass()}>
+            <Link
+              href={destinoRegistoObra(eu, obra.id)}
+              data-guia="obra-registar"
+              className={buttonClass({ className: 'max-md:grow max-sm:px-3 max-[374px]:gap-1.5 max-[374px]:text-[14px]' })}
+            >
               <Timer size={16} strokeWidth={1.5} /> {t.nav.registar}
             </Link>
             {eAdmin(eu) && (
@@ -127,15 +132,19 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
               />
             )}
             {gestor && usaQrObras(eu) && (
-              <Link href={`${base}/qr`} className={buttonClass({ variant: 'secondary' })}>
-                <QrCode size={16} strokeWidth={1.5} /> {to.qr}
+              <Link
+                href={`${base}/qr`}
+                aria-label={to.qr}
+                className={buttonClass({ variant: 'secondary', className: 'max-sm:size-12 max-sm:shrink-0 max-sm:p-0' })}
+              >
+                <QrCode size={18} strokeWidth={1.75} /> <span className="hidden sm:inline">{to.qr}</span>
               </Link>
             )}
           </>
         }
       />
 
-      <Card className="mb-6 flex flex-col gap-5">
+      <Card className="mb-5 flex flex-col gap-4 md:mb-6 md:gap-5">
         <div>
           <div className="mb-2 flex justify-between text-[15px]">
             <span className="font-medium">{obra.etapaAtual?.nome ?? to.todasConcluidas}</span>
@@ -163,7 +172,7 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
                     <button
                       type="submit"
                       aria-label={t.comum.removerNome(r.perfil.nome)}
-                      className="-my-1.5 -mr-2 grid size-8 place-items-center text-[18px] text-text-mid hover:text-accent"
+                      className="-my-1.5 -mr-2 grid size-8 place-items-center max-md:-my-3 max-md:-mr-3 max-md:size-11 text-[18px] text-text-mid hover:text-accent"
                     >
                       ×
                     </button>
@@ -175,7 +184,9 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
         </div>
         {gestor && candidatos.length > 0 && (
           <details className="-mt-2">
-            <summary className="cursor-pointer text-[14px] font-medium text-text-mid hover:text-accent">{to.adicionarResponsavel}</summary>
+            <summary className="toque cursor-pointer text-[14px] font-medium text-text-mid hover:text-accent">
+              {to.adicionarResponsavel}
+            </summary>
             <div className="mt-3">
               <ActionForm action={adicionarResponsavel} className="flex flex-wrap items-end gap-3">
                 <input type="hidden" name="obraId" value={obra.id} />
@@ -218,9 +229,9 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
           {(() => {
             const minutos = minutosPorEtapa(obra.id)
             return etapas.map((e) => (
-              <div key={e.id} className="flex flex-wrap items-center justify-between gap-3 p-4 md:px-6">
-                <div className="flex min-w-0 items-center gap-4">
-                  <span className="w-6 text-[13px] font-bold text-text-dim tabular-nums">{String(e.ordem).padStart(2, '0')}</span>
+              <div key={e.id} className="flex items-center justify-between gap-3 p-4 md:px-6">
+                <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-4">
+                  <span className="w-6 shrink-0 text-[13px] font-bold text-text-dim tabular-nums">{String(e.ordem).padStart(2, '0')}</span>
                   <div className="min-w-0">
                     <p className="text-[15px] font-normal">{e.nome}</p>
                     <p className="text-[12px] text-text-dim">
@@ -250,7 +261,7 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
       )}
 
       {tab === 'elementos' && (
-        <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.6fr_1fr]">
           <div>
             {elementos.length === 0 ? (
               <EmptyState titulo={to.semElementos} texto={to.semElementosTexto} />
@@ -272,7 +283,7 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
                     <div className="flex items-center gap-3">
                       {gestor && (
                         <form action={alternarQrElemento.bind(null, el.id)}>
-                          <button type="submit" className="text-[13px] font-medium text-text-mid hover:text-accent">
+                          <button type="submit" className="toque text-[13px] font-medium text-text-mid hover:text-accent">
                             {el.qrAtivo ? to.desativarQr : to.ativarQr}
                           </button>
                         </form>
@@ -330,16 +341,14 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
         <div className="flex flex-col gap-4">
           {eAdmin(eu) && registos.length > 0 && (
             <div className="flex justify-end">
-              <a href={`/admin/obras/${obra.id}/exportar`} download className={buttonClass({ variant: 'secondary', size: 'sm' })}>
-                <Download size={16} strokeWidth={1.5} /> {t.obras.exportarCsv}
-              </a>
+              <Exportar href={`/admin/obras/${obra.id}/exportar`} label={t.obras.exportarCsv} />
             </div>
           )}
           <Card className="overflow-hidden overflow-x-auto p-0 md:p-0">
             {registos.length === 0 ? (
               <p className="p-5 text-[14px] text-text-dim">{to.semTempo}</p>
             ) : (
-              <table className="w-full min-w-[640px] text-left text-[13px]">
+              <table className="tabela w-full sm:min-w-[640px] text-left text-[13px]">
                 <thead className="text-[13px] font-medium text-text-dim">
                   <tr className="border-b border-line">
                     <th className="px-5 py-3 font-semibold">{to.colPessoa}</th>
@@ -353,21 +362,25 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
                 <tbody className="divide-y divide-line font-normal">
                   {registos.map((r) => (
                     <tr key={r.id}>
-                      <td className="px-5 py-3 font-normal">{r.perfil?.nome}</td>
-                      <td className="px-3 py-3">
+                      <td data-titulo className="px-5 py-3 font-normal">
+                        {r.perfil?.nome}
+                      </td>
+                      <td data-larga className="px-3 py-3">
                         {r.etapa?.nome}
                         {r.atividade ? <span className="text-text-mid"> · {r.atividade.nome}</span> : null}
                       </td>
-                      <td className="px-3 py-3 text-text-mid">{r.elemento?.referencia ?? '—'}</td>
-                      <td className="px-3 py-3 text-text-mid">
+                      <td data-l={to.colElemento} className="px-3 py-3 text-text-mid">
+                        {r.elemento?.referencia ?? '—'}
+                      </td>
+                      <td data-l={to.colData} className="px-3 py-3 text-text-mid">
                         {f.data(r.inicio)} {f.hora(r.inicio)}–{r.fim ? f.hora(r.fim) : ''}
                       </td>
-                      <td className="px-3 py-3 text-right font-bold">
+                      <td data-l={to.colDuracao} className="px-3 py-3 text-right font-bold">
                         {r.fim ? f.duracao(r.duracaoMin) : <span className="text-accent">{t.comum.emCurso}</span>}
                       </td>
-                      <td className="px-5 py-3 text-right">
+                      <td data-acao className="px-5 py-3 text-right">
                         {r.fim && (r.perfilId === eu.id || eAdmin(eu)) && (
-                          <Link href={`/admin/tempos/${r.id}`} className="text-[13px] font-medium text-text-mid hover:text-accent">
+                          <Link href={`/admin/tempos/${r.id}`} className="toque text-[13px] font-medium text-text-mid hover:text-accent">
                             {podeEditarRegisto(eu, r) ? to.corrigir : t.comum.ver}
                           </Link>
                         )}
@@ -382,7 +395,7 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
       )}
 
       {tab === 'notas' && (
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.5fr]">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_1.5fr]">
           <Card className="lg:sticky lg:top-6">
             <h2 className="mb-4 text-[22px]">{t.anotar.titulo}</h2>
             <Anotar

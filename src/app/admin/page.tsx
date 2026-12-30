@@ -57,7 +57,7 @@ export default async function Painel(props: PageProps<'/admin'>) {
   return (
     <>
       <PageHeader
-        eyebrow={t.painel.ola(primeiroNome)}
+        eyebrow={<>{t.painel.ola(primeiroNome)}</>}
         titulo={t.titulos.painel}
         acoes={
           <div className="grid w-full grid-cols-[auto_1fr] gap-2 sm:flex sm:w-auto">
@@ -73,7 +73,7 @@ export default async function Painel(props: PageProps<'/admin'>) {
 
       {financeiro && (
         <>
-          <div className="-mt-2 mb-6 flex justify-end">
+          <div className="mb-4 flex justify-end md:-mt-2 md:mb-6">
             <Segmentos
               atual={periodo}
               opcoes={PERIODOS.map((p) => ({ id: p, label: t.rotulos.periodo[p], href: `/admin?periodo=${p}` }))}
@@ -99,10 +99,10 @@ export default async function Painel(props: PageProps<'/admin'>) {
         </section>
       )}
 
-      <section className="mt-12" data-guia="painel-obras">
+      <section className="mt-9 md:mt-12" data-guia="painel-obras">
         <SectionTitle
           acoes={
-            <Link href="/admin/obras" className="text-[13px] font-medium text-accent">
+            <Link href="/admin/obras" className="-my-3 py-3 text-[14px] font-medium text-accent">
               {t.painel.verTodas}
             </Link>
           }
@@ -112,7 +112,7 @@ export default async function Painel(props: PageProps<'/admin'>) {
         {obras.length === 0 ? (
           <EmptyState titulo={t.painel.semObras} texto={t.painel.semObrasTexto} />
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {obras.slice(0, 6).map((o) => (
               <ObraCard key={o.id} obra={o} foto={capas[o.id]} />
             ))}
@@ -120,7 +120,7 @@ export default async function Painel(props: PageProps<'/admin'>) {
         )}
       </section>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-2">
+      <div className="mt-9 grid grid-cols-1 gap-9 md:mt-12 md:gap-10 lg:grid-cols-2">
         <section>
           <SectionTitle>{t.painel.aTrabalharAgora}</SectionTitle>
           <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">

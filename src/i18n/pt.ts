@@ -528,6 +528,7 @@ export const pt = {
     alterar: 'Alterar',
   },
   dashboard: {
+    filtros: 'Filtros',
     titulo: 'Horas',
     periodoDe: (de: string, ate: string) => `De ${de} a ${ate}`,
     exportar: 'Exportar CSV',

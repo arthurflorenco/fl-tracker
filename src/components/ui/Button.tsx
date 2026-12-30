@@ -6,7 +6,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ink'
 type Size = 'sm' | 'md' | 'lg'
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-full font-sans font-semibold transition-colors duration-200 cursor-pointer select-none disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+  'inline-flex items-center justify-center gap-2 rounded-full font-sans font-semibold max-sm:whitespace-nowrap transition-colors duration-200 cursor-pointer select-none disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
 const variants: Record<Variant, string> = {
   primary: 'bg-accent text-on-accent hover:bg-accent-dk',
@@ -17,7 +17,7 @@ const variants: Record<Variant, string> = {
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'text-[14px] px-4 py-2.5',
+  sm: 'text-[14px] px-4 py-2.5 max-md:min-h-11',
   md: 'text-[15px] px-5 py-3',
   // Modo registo (tablet com luvas): alvos grandes.
   lg: 'text-[16px] px-8 py-4 min-h-[60px] w-full',

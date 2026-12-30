@@ -516,6 +516,7 @@ export const en: Dicionario = {
     alterar: 'Edit',
   },
   dashboard: {
+    filtros: 'Filters',
     titulo: 'Hours',
     periodoDe: (de, ate) => `From ${de} to ${ate}`,
     exportar: 'Export CSV',

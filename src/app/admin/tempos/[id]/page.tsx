@@ -45,7 +45,7 @@ export default async function TempoPage(props: PageProps<'/admin/tempos/[id]'>) 
         titulo={tt.titulo}
         descricao={`${r.perfil?.nome} · ${r.etapa?.nome}${r.atividade ? ` · ${r.atividade.nome}` : ''}${r.elemento ? ` · ${r.elemento.referencia}` : ''}`}
       />
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <Card className="grid grid-cols-2 gap-5">
           <Info label={tt.inicio} valor={f.dataHora(r.inicio)} destaque />
           <Info label={tt.fim} valor={f.dataHora(r.fim)} destaque />
@@ -102,7 +102,7 @@ export default async function TempoPage(props: PageProps<'/admin/tempos/[id]'>) 
                   </Select>
                 </Field>
               )}
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label={tt.inicio} name="inicio">
                   <Input type="datetime-local" name="inicio" step={900} defaultValue={isoParaInputLisboa(r.inicio)} required />
                 </Field>

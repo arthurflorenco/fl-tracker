@@ -24,7 +24,7 @@ export default async function ProjetosPage() {
       <PageHeader
         eyebrow={t.projetos.eyebrow}
         titulo={t.titulos.projetos}
-        descricao={t.projetos.descricao}
+        ajuda={t.projetos.descricao}
         acoes={
           <Link href="/admin/projetos/novo" className={buttonClass()}>
             {t.projetos.novo}
@@ -49,7 +49,7 @@ async function Lista({ titulo, projetos }: { titulo: string; projetos: ReturnTyp
           <Link
             key={p.id}
             href={`/admin/projetos/${p.id}`}
-            className="grid gap-2 p-4 hover:bg-dark3 md:grid-cols-[110px_1fr_auto_auto] md:items-center md:gap-6 md:px-6"
+            className="grid grid-cols-1 gap-2 p-4 hover:bg-dark3 md:grid-cols-[110px_1fr_auto_auto] md:items-center md:gap-6 md:px-6"
           >
             <span className="text-[13px] font-medium text-accent">{p.referencia}</span>
             <span className="min-w-0">

@@ -55,9 +55,9 @@ export default async function ProjetoPage(props: PageProps<'/admin/projetos/[id]
         }
       />
 
-      <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr]">
         <div className="flex flex-col gap-8">
-          <Card className="grid gap-5 sm:grid-cols-2">
+          <Card className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Info label={tp.cliente} valor={cliente?.nome ?? '—'} />
             <Info label={tp.contacto} valor={[cliente?.telefone, cliente?.email].filter(Boolean).join(' · ') || '—'} />
             <Info label={tp.morada} valor={p.morada ?? '—'} />
@@ -129,7 +129,7 @@ export default async function ProjetoPage(props: PageProps<'/admin/projetos/[id]
                       <Input type="date" name="dataPrevistaFim" />
                     </Field>
                     <details className="group">
-                      <summary className="cursor-pointer text-[13px] font-medium text-text-mid hover:text-accent">
+                      <summary className="toque cursor-pointer text-[13px] font-medium text-text-mid hover:text-accent">
                         {tp.horasPrevistas}
                       </summary>
                       <p className="mt-2 text-[12px] text-text-dim">{tp.horasPrevistasTexto}</p>

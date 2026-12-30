@@ -524,6 +524,7 @@ export const de: Dicionario = {
     alterar: 'Ändern',
   },
   dashboard: {
+    filtros: 'Filter',
     titulo: 'Stunden',
     periodoDe: (de, ate) => `Vom ${de} bis ${ate}`,
     exportar: 'CSV exportieren',

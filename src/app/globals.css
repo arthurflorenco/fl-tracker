@@ -313,5 +313,31 @@ h2, h3, .titulo { font-weight: 600; }
 }
 @media (prefers-reduced-motion: reduce) { .opcoes-lista:popover-open { animation: none; } }
 
+/* Ligações e botões só de texto: a zona de toque é maior do que as letras. */
+@media (max-width: 767px) {
+  .toque { position: relative; }
+  .toque::after { content: ''; position: absolute; inset: -13px -7px; }
+}
+
+/* Filas que deslizam: sem barra à vista, com a ponta direita a desvanecer (há mais para o lado). */
+.desliza { scrollbar-width: none; }
+.desliza::-webkit-scrollbar { display: none; }
+@media (max-width: 639px) {
+  .desliza { mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 28px), transparent); }
+
+  /* Tabelas no telemóvel: cada linha passa a um bloco, com o nome em cima e os valores com o rótulo da coluna.
+     data-titulo: nome · data-l: rótulo · data-larga: a toda a largura · data-acao: canto direito · data-vazio: esconde. */
+  .tabela, .tabela :is(tbody, tfoot) { display: block; }
+  .tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabela tr { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; padding: 14px 16px; }
+  .tabela td { display: block; padding: 0; text-align: left; white-space: normal; font-size: 14px; }
+  .tabela td[data-titulo] { grid-column: 1 / -1; padding-right: 6.5rem; font-size: 16px; font-weight: 500; }
+  .tabela td[data-larga] { grid-column: 1 / -1; }
+  .tabela td[data-larga]:not([data-l]) { margin-top: -6px; }
+  .tabela td[data-acao] { position: absolute; top: 14px; right: 16px; text-align: right; font-size: 15px; }
+  .tabela td[data-vazio] { display: none; }
+  .tabela td[data-l]::before { content: attr(data-l); display: block; margin-bottom: 2px; font-size: 12px; font-weight: 400; color: var(--text-dim); }
+}
+
 /* O toque responde logo. */
 :is(button, a, summary) { touch-action: manipulation; }

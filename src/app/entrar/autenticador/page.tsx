@@ -66,7 +66,7 @@ export default async function AtivarAutenticadorPage() {
         </Field>
         <SubmitButton>{a.confirmar}</SubmitButton>
       </ActionForm>
-      <Link href="/entrar" className="mt-6 text-[13px] text-accent">
+      <Link href="/entrar" className="toque mt-6 text-[13px] text-accent">
         ← {a.voltar}
       </Link>
     </main>

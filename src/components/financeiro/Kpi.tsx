@@ -30,11 +30,11 @@ export function Kpi({
   className?: string
 }) {
   return (
-    <Card destaque={destaque} noite={noite} className={cn('flex flex-col justify-between gap-6', className)}>
+    <Card destaque={destaque} noite={noite} className={cn('flex flex-col justify-between gap-4 max-md:p-4 md:gap-6', className)}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-[15px] leading-tight text-text-mid">{label}</p>
         {Icone && !noite && !destaque && (
-          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--forma-3)] text-white">
+          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--forma-3)] text-white">
             <Icone size={17} strokeWidth={1.75} />
           </span>
         )}
@@ -43,14 +43,14 @@ export function Kpi({
         <p
           className={cn(
             'numero whitespace-nowrap leading-none',
-            destaque || noite ? 'text-[42px] md:text-[52px]' : 'text-[32px] md:text-[38px]',
+            destaque || noite ? 'text-[36px] md:text-[52px]' : 'text-[25px] md:text-[38px]',
             tom === 'perigo' && 'text-danger',
             tom === 'ok' && 'text-ok',
           )}
         >
           {valor}
         </p>
-        {detalhe && <p className="mt-2.5 text-[13px] text-text-mid">{detalhe}</p>}
+        {detalhe && <p className="mt-2 text-[13px] md:mt-2.5 text-text-mid">{detalhe}</p>}
       </div>
     </Card>
   )
@@ -108,7 +108,7 @@ export async function Segmentos({ opcoes, atual }: { opcoes: { id: string; label
           scroll={false}
           aria-current={o.id === atual ? 'page' : undefined}
           className={cn(
-            'flex-1 whitespace-nowrap rounded-full px-3 py-2 text-center text-[14px] sm:px-4 font-medium transition-colors sm:flex-none',
+            'flex-1 whitespace-nowrap rounded-full px-3 py-2.5 text-center text-[14px] sm:py-2 sm:px-4 font-medium transition-colors sm:flex-none',
             o.id === atual ? 'bg-ink text-on-ink' : 'text-text-mid hover:text-white',
           )}
         >

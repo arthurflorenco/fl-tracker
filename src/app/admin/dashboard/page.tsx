@@ -1,9 +1,11 @@
+import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import Link from 'next/link'
-import { Download } from 'lucide-react'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { CORES, GraficoArea, GraficoBarras } from '@/components/graficos/Graficos'
 import { buttonClass } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
+import { Exportar } from '@/components/ui/Exportar'
+import { Desliza } from '@/components/ui/Desliza'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -65,9 +67,7 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
         acoes={
           <>
             {comPlanilhas && <SincronizarPlanilha pendentes={porEnviar} />}
-            <a href={exportar} className={buttonClass({ variant: 'secondary' })}>
-              <Download size={16} strokeWidth={1.5} /> {td.exportar}
-            </a>
+            <Exportar href={exportar} label={td.exportar} />
           </>
         }
       />
@@ -89,7 +89,7 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
         <EmptyState titulo={td.semDados} texto={td.semDadosTexto} />
       ) : (
         <div className="flex flex-col gap-6">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 max-md:[&>*:last-child:nth-child(odd)]:col-span-2 md:grid-cols-3 xl:grid-cols-6">
             <Numero label={td.lancadas} valor={f.horas(h1(d.totais.lancado))} destaque />
             {d.comPresenca && d.temPresencas && (
               <>
@@ -116,7 +116,7 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
             />
           </Cartao>
 
-          <div className="grid gap-6 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <Cartao titulo={td.porTarefa} subtitulo={td.cliqueParaFiltrar}>
               <GraficoBarras
                 dados={d.porTarefa.map(([tarefa, m]) => ({ tarefa, h: h1(m) }))}
@@ -156,7 +156,7 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
               />
             )}
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[560px] text-[14px]">
+              <table className="tabela w-full sm:min-w-[560px] text-[14px]">
                 <thead>
                   <tr className="text-left text-[13px] font-medium text-text-dim">
                     <th className="py-2 pr-4 font-semibold">{td.pessoa}</th>
@@ -173,19 +173,29 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
                 <tbody className="divide-y divide-line">
                   {d.porPessoa.map((p) => (
                     <tr key={p.perfilId}>
-                      <td className="py-2.5 pr-4">
+                      <td data-titulo className="py-2.5 pr-4">
                         <Link href={com({ pessoa: p.perfilId })} className="hover:text-accent">
                           {nome(p.perfilId)}
                         </Link>
                       </td>
-                      <td className="py-2.5 pr-4 text-right font-bold tabular-nums">{f.duracao(p.lancado)}</td>
+                      <td data-l={td.lancadas} className="py-2.5 pr-4 text-right font-bold tabular-nums">
+                        {f.duracao(p.lancado)}
+                      </td>
                       {d.comPresenca && d.temPresencas && (
                         <>
-                          <td className="py-2.5 pr-4 text-right tabular-nums">{p.presente ? f.duracao(p.presente) : '—'}</td>
-                          <td className={cn('py-2.5 pr-4 text-right tabular-nums', p.porLancar > 60 && 'text-danger')}>
+                          <td data-l={td.presentes} className="py-2.5 pr-4 text-right tabular-nums">
+                            {p.presente ? f.duracao(p.presente) : '—'}
+                          </td>
+                          <td
+                            data-l={td.porLancar}
+                            className={cn('py-2.5 pr-4 text-right tabular-nums', p.porLancar > 60 && 'text-danger')}
+                          >
                             {p.presente ? f.duracao(p.porLancar) : '—'}
                           </td>
-                          <td className={cn('py-2.5 text-right tabular-nums', p.diasSemHoras > 0 && 'text-danger')}>
+                          <td
+                            data-l={td.diasSemHoras}
+                            className={cn('py-2.5 text-right tabular-nums', p.diasSemHoras > 0 && 'text-danger')}
+                          >
                             {p.presente ? p.diasSemHoras : '—'}
                           </td>
                         </>
@@ -199,7 +209,7 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
 
           <Cartao titulo={td.obrasTabela(d.porObra.length)}>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-[14px]">
+              <table className="tabela w-full sm:min-w-[560px] text-[14px]">
                 <thead>
                   <tr className="text-left text-[13px] font-medium text-text-dim">
                     <th className="py-2 pr-4 font-semibold">{td.obra}</th>
@@ -211,15 +221,21 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
                 <tbody className="divide-y divide-line">
                   {d.porObra.slice(0, 50).map((o) => (
                     <tr key={o.obraId}>
-                      <td className="max-w-[340px] py-2.5 pr-4">
+                      <td data-titulo className="max-w-[340px] py-2.5 pr-4">
                         <Link href={com({ obra: o.obraId })} className="block truncate hover:text-accent">
                           <span className="mr-2 text-[12px] font-semibold text-accent">{obra(o.obraId)?.codigo}</span>
                           {obra(o.obraId)?.titulo}
                         </Link>
                       </td>
-                      <td className="py-2.5 pr-4 text-right font-bold tabular-nums">{f.duracao(o.minutos)}</td>
-                      <td className="py-2.5 pr-4 text-right tabular-nums">{o.pessoas}</td>
-                      <td className="py-2.5 text-right tabular-nums text-text-mid">{f.data(`${o.ultimoDia}T12:00:00Z`)}</td>
+                      <td data-l={td.lancadas} className="py-2.5 pr-4 text-right font-bold tabular-nums">
+                        {f.duracao(o.minutos)}
+                      </td>
+                      <td data-l={td.pessoas} className="py-2.5 pr-4 text-right tabular-nums">
+                        {o.pessoas}
+                      </td>
+                      <td data-l={td.ultimoDia} className="py-2.5 text-right tabular-nums text-text-mid">
+                        {f.data(`${o.ultimoDia}T12:00:00Z`)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -239,24 +255,39 @@ type TD = Awaited<ReturnType<typeof getI18n>>['t']['dashboard']
 /** Filtros num formulário GET: funcionam sem JavaScript e o URL pode ser partilhado. */
 function Filtros({ fl, d, td, com }: { fl: FiltrosDashboard; d: Dados; td: TD; com: (m: Record<string, string | null>) => string }) {
   const sel =
-    'w-full rounded-[var(--radius-ctl)] bg-dark3 px-3 py-2.5 text-[14px] font-normal normal-case tracking-normal text-white outline-none shadow-[inset_0_0_0_1px_var(--linha-campo)] focus:shadow-[inset_0_0_0_2px_var(--accent)]'
+    'w-full rounded-[var(--radius-ctl)] bg-dark3 px-3 py-2.5 text-[16px] font-normal normal-case tracking-normal text-white outline-none md:text-[14px] shadow-[inset_0_0_0_1px_var(--linha-campo)] focus:shadow-[inset_0_0_0_2px_var(--accent)]'
   return (
-    <Card className="mb-6 flex flex-col gap-4">
-      <div className="flex flex-wrap gap-2" role="group" aria-label={td.periodo}>
+    <Card className="mb-5 flex flex-col gap-3 max-md:p-4 md:mb-6 md:gap-4">
+      <Desliza className="max-md:pb-0" aria-label={td.periodo}>
         {PERIODOS_DASHBOARD.map((p) => (
           <Link
             key={p}
             href={com({ p })}
+            aria-current={fl.periodo === p ? 'page' : undefined}
             className={cn(
-              'rounded-full px-3.5 py-1.5 text-[13px] font-medium',
+              'shrink-0 rounded-full px-4 py-3 text-[14px] font-medium md:px-3.5 md:py-1.5 md:text-[13px]',
               fl.periodo === p ? 'bg-ink text-on-ink' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
             )}
           >
             {td.periodos[p]}
           </Link>
         ))}
-      </div>
-      <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-end">
+      </Desliza>
+      {/* No telemóvel os filtros abrem com um toque, para os números aparecerem logo. Sem JavaScript também funciona. */}
+      <input type="checkbox" id="abrir-filtros" className="peer sr-only md:hidden" />
+      <label
+        htmlFor="abrir-filtros"
+        className="flex min-h-11 cursor-pointer items-center justify-between rounded-[var(--radius-ctl)] px-1 text-[15px] font-medium peer-focus-visible:outline-2 peer-focus-visible:outline-accent md:hidden peer-checked:[&>svg]:rotate-180"
+      >
+        <span className="flex items-center gap-2.5">
+          <SlidersHorizontal size={18} strokeWidth={1.75} /> {td.filtros}
+        </span>
+        <ChevronDown size={18} strokeWidth={1.75} className="transition-transform" />
+      </label>
+      <form
+        method="get"
+        className="hidden grid-cols-2 gap-3 peer-checked:grid md:grid max-md:[&>button]:col-span-2 max-md:[&>label:nth-of-type(n+3)]:col-span-2 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-end"
+      >
         <label className="text-[13px] font-medium text-text-mid">
           {td.de}
           <input type="date" name="de" defaultValue={fl.de} className={cn(sel, 'mt-1.5')} />
@@ -344,7 +375,10 @@ function ListaLinks({ itens }: { itens: { href: string; label: string; valor: st
     <ul className="mt-4 flex flex-wrap gap-2">
       {itens.map((i) => (
         <li key={i.label}>
-          <Link href={i.href} className="flex gap-2 rounded-full bg-dark3 px-3 py-1 text-[12px] hover:text-accent">
+          <Link
+            href={i.href}
+            className="flex gap-2 rounded-full bg-dark3 px-3 py-1 text-[12px] max-md:px-4 max-md:py-3 max-md:text-[13px] hover:text-accent"
+          >
             {i.label} <span className="text-text-dim">{i.valor}</span>
           </Link>
         </li>

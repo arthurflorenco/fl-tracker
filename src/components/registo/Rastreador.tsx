@@ -14,6 +14,7 @@ import { Field, Input, Textarea } from '@/components/ui/Field'
 import { agoraParaCima, HoraQuartos } from '@/components/ui/HoraQuartos'
 import { useI18n } from '@/i18n/client'
 import { COOKIE_OBRA_DO_DIA } from '@/lib/obra-do-dia'
+import { Desliza } from '@/components/ui/Desliza'
 import { cn } from '@/lib/utils'
 import { minutosPeriodo, sobreposicaoAlmoco } from '@/lib/horario'
 import { registarHoras } from '@/modules/tempos/actions'
@@ -184,7 +185,7 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
           {botaoQr}
         </div>
 
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label={t.registo.dia}>
+        <Desliza aria-label={t.registo.dia}>
           {dias.map((d, i) => (
             <button
               key={d}
@@ -196,14 +197,14 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
                 setFimManual(null)
               }}
               className={cn(
-                'shrink-0 rounded-full px-4 py-2 text-[13px] font-medium transition-colors',
+                'shrink-0 rounded-full px-4 py-3 text-[14px] font-medium transition-colors md:py-2',
                 d === dia ? 'bg-ink text-on-ink' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
               )}
             >
               {rotuloDia(d, i)}
             </button>
           ))}
-        </div>
+        </Desliza>
 
         <Relogio minutos={duracao} className="lg:max-w-[420px]">
           <span className="text-[12px] text-text-mid">
@@ -267,10 +268,10 @@ export function Rastreador({ perfilId, obraDoDia, ultimaTarefa, obras, tarefas, 
           </div>
 
           <details className="group">
-            <summary className="cursor-pointer text-[13px] font-medium text-text-mid hover:text-accent">
+            <summary className="toque cursor-pointer text-[13px] font-medium text-text-mid hover:text-accent">
               {t.rastreador.maisDetalhes}
             </summary>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label={t.rastreador.km} name="km">
                 <Input key={`km-${clientId}`} name="km" inputMode="decimal" placeholder="0" />
               </Field>
@@ -383,7 +384,7 @@ function EscolherObra({
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-[22px] font-medium tracking-[-0.5px]">{t.rastreador.qualObra}</h2>
         {onCancelar && (
-          <button type="button" onClick={onCancelar} className="text-[13px] font-medium text-text-mid hover:text-accent">
+          <button type="button" onClick={onCancelar} className="toque text-[13px] font-medium text-text-mid hover:text-accent">
             {t.rastreador.cancelar}
           </button>
         )}
@@ -403,7 +404,7 @@ function EscolherObra({
         {botaoQr}
       </div>
       {!busca && <p className="text-[12px] text-text-dim">{obras.some((o) => o.ativa) ? t.rastreador.soAtivas : t.rastreador.recentes}</p>}
-      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {lista.map((o) => (
           <li key={o.id}>
             <button

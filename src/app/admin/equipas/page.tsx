@@ -1,3 +1,5 @@
+import { Plus } from 'lucide-react'
+import { buttonClass } from '@/components/ui/Button'
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
@@ -18,9 +20,18 @@ export default async function EquipasPage() {
   const equipas = listarEquipas(eu.empresaId)
   return (
     <>
-      <PageHeader eyebrow={te.eyebrow} titulo={t.titulos.equipas} descricao={te.descricao} />
-      <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
-        <div className="grid gap-4 md:grid-cols-2">
+      <PageHeader
+        eyebrow={te.eyebrow}
+        titulo={t.titulos.equipas}
+        ajuda={te.descricao}
+        acoes={
+          <a href="#novo" className={buttonClass({ className: 'whitespace-nowrap lg:hidden' })}>
+            <Plus size={16} strokeWidth={1.75} /> {te.nova}
+          </a>
+        }
+      />
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {equipas.map((e) => {
             const membros = membrosDe(e.id)
             return (
@@ -40,7 +51,7 @@ export default async function EquipasPage() {
             )
           })}
         </div>
-        <section>
+        <section id="novo" className="scroll-mt-6">
           <SectionTitle>{te.nova}</SectionTitle>
           <Card>
             <ActionForm action={criarEquipa} className="flex flex-col gap-4">

@@ -82,7 +82,7 @@ export function PresencaDia({
             <span className="ml-3 font-bold">{f.duracao(minutosPresentes(atual))}</span>
           </p>
         </div>
-        <button type="button" onClick={() => setAEditar(true)} className="text-[13px] font-medium text-text-mid hover:text-accent">
+        <button type="button" onClick={() => setAEditar(true)} className="toque text-[13px] font-medium text-text-mid hover:text-accent">
           {t.rastreador.alterar}
         </button>
       </div>
@@ -113,7 +113,7 @@ export function PresencaDia({
             {t.rastreador.guardarPresenca}
           </SubmitButton>
           {(atual || folga) && (
-            <button type="button" onClick={() => setAEditar(false)} className="text-[12px] text-text-mid hover:text-accent">
+            <button type="button" onClick={() => setAEditar(false)} className="toque text-[12px] text-text-mid hover:text-accent">
               {t.rastreador.cancelar}
             </button>
           )}

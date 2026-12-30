@@ -26,7 +26,7 @@ export default async function NovoProjetoPage() {
           <Field label={tp.titulo} name="titulo">
             <Input name="titulo" required placeholder={tp.tituloExemplo} />
           </Field>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <Field label={tp.cliente} name="clienteNome">
               <Input name="clienteNome" required />
             </Field>

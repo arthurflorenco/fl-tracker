@@ -1,8 +1,9 @@
 import Link from 'next/link'
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { LOCALE } from '@/i18n/config'
 import { Badge } from '@/components/ui/Badge'
+import { Exportar } from '@/components/ui/Exportar'
 import { Card } from '@/components/ui/Card'
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
@@ -57,7 +58,7 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
           href={s.href}
           aria-current={vista === s.id && (s.id === 'equipa' || pessoa.id === eu.id) ? 'page' : undefined}
           className={cn(
-            'rounded-full px-4 py-2 text-[13px] font-medium',
+            'rounded-full px-4 py-3 text-[14px] font-medium md:py-2',
             vista === s.id && (s.id === 'equipa' || pessoa.id === eu.id)
               ? 'bg-ink text-on-ink'
               : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
@@ -74,7 +75,7 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
       <Link
         href={url({ mes: somarMes(mes, -1) })}
         aria-label={th.mesAnterior}
-        className="grid size-10 place-items-center rounded-full bg-dark2 shadow-suave hover:text-accent"
+        className="grid size-12 place-items-center rounded-full bg-dark2 shadow-suave hover:text-accent"
       >
         <ChevronLeft size={18} />
       </Link>
@@ -83,12 +84,12 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
         <Link
           href={url({ mes: somarMes(mes, 1) })}
           aria-label={th.mesSeguinte}
-          className="grid size-10 place-items-center rounded-full bg-dark2 shadow-suave hover:text-accent"
+          className="grid size-12 place-items-center rounded-full bg-dark2 shadow-suave hover:text-accent"
         >
           <ChevronRight size={18} />
         </Link>
       ) : (
-        <span className="size-10" />
+        <span className="size-12" />
       )}
     </div>
   )
@@ -100,20 +101,13 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
         <PageHeader
           eyebrow={t.nav.bancoHoras}
           titulo={th.titulo}
-          descricao={th.descricao}
-          acoes={
-            <a
-              href={`/admin/horas/exportar?mes=${mes}`}
-              className="inline-flex items-center gap-2 rounded-full bg-dark2 px-4 py-2.5 text-[13px] font-medium shadow-suave hover:text-accent"
-            >
-              <Download size={16} /> {th.exportar}
-            </a>
-          }
+          ajuda={th.descricao}
+          acoes={<Exportar href={`/admin/horas/exportar?mes=${mes}`} label={th.exportar} />}
         />
         {separadores}
         {seletorMes}
         <Card className="overflow-x-auto p-0">
-          <table className="w-full min-w-[640px] text-[14px]">
+          <table className="tabela w-full sm:min-w-[640px] text-[14px]">
             <thead>
               <tr className="text-left text-[13px] font-medium text-text-dim">
                 <th className="px-4 py-3 font-medium">{th.pessoa}</th>
@@ -127,7 +121,7 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
             <tbody className="divide-y divide-line">
               {linhas.map((l) => (
                 <tr key={l.perfil.id} className="hover:bg-dark3/40">
-                  <td className="px-4 py-3">
+                  <td data-titulo className="px-4 py-3">
                     <Link
                       href={`/admin/horas?pessoa=${l.perfil.id}&mes=${mes}`}
                       className="font-medium hover:text-accent"
@@ -137,11 +131,19 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
                     </Link>
                     <span className="block text-[12px] text-text-dim">{th.diasComPresenca(l.diasComPresenca)}</span>
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums">{f.duracao(l.trabalhados)}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-ok">{l.extra ? `+${f.duracao(l.extra)}` : '—'}</td>
-                  <td className="px-4 py-3 text-right tabular-nums text-danger">{l.emFalta ? `−${f.duracao(l.emFalta)}` : '—'}</td>
-                  <td className="px-4 py-3 text-right tabular-nums">{l.usadas ? f.duracao(l.usadas) : '—'}</td>
-                  <td className="px-4 py-3 text-right">
+                  <td data-l={th.trabalhadas} className="px-4 py-3 text-right tabular-nums">
+                    {f.duracao(l.trabalhados)}
+                  </td>
+                  <td data-l={th.extra} className="px-4 py-3 text-right tabular-nums text-ok">
+                    {l.extra ? `+${f.duracao(l.extra)}` : '—'}
+                  </td>
+                  <td data-l={th.emFalta} className="px-4 py-3 text-right tabular-nums text-danger">
+                    {l.emFalta ? `−${f.duracao(l.emFalta)}` : '—'}
+                  </td>
+                  <td data-l={th.usadas} className="px-4 py-3 text-right tabular-nums">
+                    {l.usadas ? f.duracao(l.usadas) : '—'}
+                  </td>
+                  <td data-l={th.saldo} className="px-4 py-3 text-right">
                     <Badge tom={l.saldo > 0 ? 'ok' : l.saldo < 0 ? 'perigo' : 'apagado'}>{sinal(l.saldo)}</Badge>
                   </td>
                 </tr>
@@ -168,18 +170,23 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
       {eOutro && (
         <Link
           href={`/admin/horas?vista=equipa&mes=${mes}`}
-          className="mb-4 inline-flex items-center gap-1 text-[13px] text-text-mid hover:text-accent"
+          className="toque mb-4 inline-flex items-center gap-1 text-[13px] text-text-mid hover:text-accent"
         >
           <ChevronLeft size={16} /> {th.voltarEquipa}
         </Link>
       )}
       {seletorMes}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="flex flex-col gap-4">
           <Card className={cn('flex flex-col gap-1', b.saldo < 0 && 'shadow-[inset_0_0_0_1.5px_var(--danger)]')}>
             <p className="text-[13px] font-medium text-text-dim">{th.saldo}</p>
-            <p className={cn('numero text-[56px] leading-none tabular-nums', b.saldo > 0 ? 'text-ok' : b.saldo < 0 ? 'text-danger' : '')}>
+            <p
+              className={cn(
+                'numero text-[44px] md:text-[56px] leading-none tabular-nums',
+                b.saldo > 0 ? 'text-ok' : b.saldo < 0 ? 'text-danger' : '',
+              )}
+            >
               {sinal(b.saldo)}
             </p>
             <p className="text-[14px] font-medium">{b.saldo > 0 ? th.aHaver : b.saldo < 0 ? th.emDivida : th.emDia}</p>
@@ -194,7 +201,7 @@ export default async function HorasPage(props: PageProps<'/admin/horas'>) {
             ].map((k) => (
               <div key={k.l} className="rounded-[var(--radius-card)] bg-dark2 p-4 shadow-suave">
                 <p className="text-[13px] font-medium text-text-dim">{k.l}</p>
-                <p className={cn('mt-1 text-[24px] font-normal tabular-nums', k.c)}>{k.v}</p>
+                <p className={cn('mt-1 text-[20px] font-normal md:text-[24px] tabular-nums', k.c)}>{k.v}</p>
               </div>
             ))}
           </div>

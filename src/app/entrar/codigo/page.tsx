@@ -39,7 +39,7 @@ export default async function CodigoPage() {
         <SubmitButton>{a.confirmar}</SubmitButton>
       </ActionForm>
       <p className="mt-6 text-[13px] text-text-dim">{a.perdido}</p>
-      <Link href="/entrar" className="mt-2 text-[13px] text-accent">
+      <Link href="/entrar" className="toque mt-2 text-[13px] text-accent">
         ← {a.voltar}
       </Link>
     </main>

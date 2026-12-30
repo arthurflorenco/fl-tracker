@@ -63,7 +63,7 @@ export async function PainelEmpresa({ empresaId, periodo }: { empresaId: string;
         />
       </section>
 
-      <div className="mt-4 grid gap-4 md:gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:gap-4 xl:grid-cols-3">
         <CartaoGrafico titulo={tf.horasPorSemana} subtitulo={tf.horasPorSemanaSub} className="xl:col-span-2">
           <GraficoArea
             dados={r.horasPorSemana}
@@ -83,7 +83,7 @@ export async function PainelEmpresa({ empresaId, periodo }: { empresaId: string;
         </CartaoGrafico>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
         <CartaoGrafico titulo={tf.valorVsCusto} subtitulo={tf.valorVsCustoSub}>
           <GraficoBarras
             dados={obrasGrafico.map((o) => ({
@@ -119,7 +119,7 @@ export async function PainelEmpresa({ empresaId, periodo }: { empresaId: string;
         </CartaoGrafico>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1.2fr_1fr]">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[1.2fr_1fr]">
         <section>
           <SectionTitle>{tf.obrasAAcompanhar}</SectionTitle>
           <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
@@ -153,7 +153,7 @@ export async function PainelEmpresa({ empresaId, periodo }: { empresaId: string;
         <section>
           <SectionTitle
             acoes={
-              <Link href="/admin/analise?tab=funcionarios" className="text-[13px] font-medium text-accent">
+              <Link href="/admin/analise?tab=funcionarios" className="toque text-[13px] font-medium text-accent">
                 {tf.verEquipa}
               </Link>
             }

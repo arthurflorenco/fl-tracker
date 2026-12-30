@@ -85,7 +85,7 @@ export function UseiHoras({ perfilId, hoje, admin, rotulo }: { perfilId: string;
                   <SubmitButton size="lg" className="w-full rounded-full normal-case tracking-normal">
                     {th.guardar}
                   </SubmitButton>
-                  <button type="button" onClick={() => setAberta(false)} className="text-[12px] text-text-mid hover:text-accent">
+                  <button type="button" onClick={() => setAberta(false)} className="toque text-[12px] text-text-mid hover:text-accent">
                     {th.cancelar}
                   </button>
                 </div>

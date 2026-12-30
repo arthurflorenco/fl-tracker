@@ -27,7 +27,7 @@ export default async function AnalisePage(props: PageProps<'/admin/analise'>) {
 
   return (
     <>
-      <PageHeader eyebrow={ta.eyebrow} titulo={t.titulos.analise} descricao={ta.descricao} />
+      <PageHeader eyebrow={ta.eyebrow} titulo={t.titulos.analise} ajuda={ta.descricao} />
       <Tabs
         base="/admin/analise"
         atual={tab}
@@ -61,7 +61,7 @@ async function Obras({ empresaId, selecionadas }: { empresaId: string; seleciona
       <form action="/admin/analise" className="flex flex-col gap-4">
         <input type="hidden" name="tab" value="obras" />
         <Card data-guia="analise-obras" className="overflow-x-auto p-0 md:p-0">
-          <table className="w-full min-w-[980px] text-left text-[13px]">
+          <table className="tabela w-full sm:min-w-[980px] text-left text-[13px]">
             <thead className="text-[13px] font-medium text-text-dim">
               <tr className="border-b border-line">
                 <th className="w-10 px-5 py-3" aria-label={ta.comparar} />
@@ -89,7 +89,7 @@ async function Obras({ empresaId, selecionadas }: { empresaId: string; seleciona
                 const margemPct = ativa ? (o.valorContratado ? ((o.margemProjetada ?? 0) / o.valorContratado) * 100 : null) : o.margemPct
                 return (
                   <tr key={o.obra.id} className="hover:bg-dark3">
-                    <td className="px-5 py-3">
+                    <td data-acao className="px-5 py-3">
                       <input
                         type="checkbox"
                         name="c"
@@ -99,30 +99,44 @@ async function Obras({ empresaId, selecionadas }: { empresaId: string; seleciona
                         className="h-4 w-4 accent-accent"
                       />
                     </td>
-                    <td className="px-3 py-3">
+                    <td data-titulo className="px-3 py-3">
                       <Link href={`/admin/obras/${o.obra.id}?tab=resumo`} className="font-normal hover:text-accent">
                         {o.obra.codigo} · {o.obra.titulo}
                       </Link>
                       <span className="block text-[12px] text-text-dim">{t.rotulos.estadoObra[o.obra.estado]}</span>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{f.euro(o.valorContratado)}</td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{f.euro(o.custoTotal)}</td>
+                    <td data-l={ta.colValor} className="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                      {f.euro(o.valorContratado)}
+                    </td>
+                    <td data-l={ta.colCusto} className="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                      {f.euro(o.custoTotal)}
+                    </td>
                     <td
+                      data-l={ta.colMargem}
                       className={cn('whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums', (margemPct ?? 0) < 0 && 'text-danger')}
                     >
                       {f.pct(margemPct)}
                       {ativa && <span className="block text-[12px] font-normal text-text-dim">{ta.projetada}</span>}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{f.horas(horas)}</td>
+                    <td data-l={ta.colHoras} className="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                      {f.horas(horas)}
+                    </td>
                     <td
+                      data-l={ta.colDesvio}
                       className={cn('whitespace-nowrap px-3 py-3 text-right tabular-nums', desvio != null && desvio > 0 && 'text-danger')}
                     >
                       {f.pct(desvio, { sinal: true })}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{f.euro(o.euroPorHora)}</td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{f.horas(o.horasPorElemento)}</td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{f.euro(o.custoPorElemento)}</td>
-                    <td className="px-5 py-3">
+                    <td data-l={ta.colEuroHora} className="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                      {f.euro(o.euroPorHora)}
+                    </td>
+                    <td data-l={ta.colHElemento} className="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                      {f.horas(o.horasPorElemento)}
+                    </td>
+                    <td data-l={ta.colEuroElemento} className="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                      {f.euro(o.custoPorElemento)}
+                    </td>
+                    <td data-l={ta.colEstado} className="px-5 py-3">
                       <BadgeFinanceiro estado={o.estado} />
                     </td>
                   </tr>
@@ -151,7 +165,7 @@ async function Obras({ empresaId, selecionadas }: { empresaId: string; seleciona
               series={comp.resumos.map((r, i) => ({ chave: r.obra.id, label: r.obra.codigo, cor: CORES[i] }))}
             />
           </CartaoGrafico>
-          <div className="grid gap-4 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
             <CartaoGrafico titulo={ta.margem} subtitulo={ta.margemSub}>
               <GraficoBarras
                 dados={comp.resumos.map((r) => ({
@@ -246,7 +260,7 @@ async function Funcionarios({ empresaId, periodo, selecionadas }: { empresaId: s
         <input type="hidden" name="tab" value="funcionarios" />
         <input type="hidden" name="periodo" value={periodo} />
         <Card className="overflow-hidden overflow-x-auto p-0 md:p-0">
-          <table className="w-full min-w-[800px] text-left text-[13px]">
+          <table className="tabela w-full sm:min-w-[800px] text-left text-[13px]">
             <thead className="text-[13px] font-medium text-text-dim">
               <tr className="border-b border-line">
                 <th className="w-10 px-5 py-3" aria-label={ta.comparar} />
@@ -260,7 +274,7 @@ async function Funcionarios({ empresaId, periodo, selecionadas }: { empresaId: s
             <tbody className="divide-y divide-line font-normal">
               {pessoas.map((p) => (
                 <tr key={p.perfil.id} className="hover:bg-dark3">
-                  <td className="px-5 py-3">
+                  <td data-acao className="px-5 py-3">
                     <input
                       type="checkbox"
                       name="p"
@@ -270,18 +284,22 @@ async function Funcionarios({ empresaId, periodo, selecionadas }: { empresaId: s
                       className="h-4 w-4 accent-accent"
                     />
                   </td>
-                  <td className="px-3 py-3">
+                  <td data-titulo className="px-3 py-3">
                     <Link href={`/admin/utilizadores/${p.perfil.id}?periodo=${periodo}`} className="font-normal hover:text-accent">
                       {p.perfil.nome}
                     </Link>
                     <span className="block text-[12px] text-text-dim">{p.equipa?.nome ?? t.comum.semEquipa}</span>
                   </td>
-                  <td className={cn('px-3 py-3 text-right tabular-nums', p.custoHora == null && 'text-danger')}>
+                  <td data-l={ta.colCustoHora} className={cn('px-3 py-3 text-right tabular-nums', p.custoHora == null && 'text-danger')}>
                     {p.custoHora != null ? f.euro(p.custoHora, { cent: true }) : ta.porDefinir}
                   </td>
-                  <td className="px-3 py-3 text-right font-bold tabular-nums">{f.horas(h1(p.minutos))}</td>
-                  <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{f.euro(p.custo)}</td>
-                  <td className="px-5 py-3 text-text-mid">
+                  <td data-l={ta.colHoras} className="px-3 py-3 text-right font-bold tabular-nums">
+                    {f.horas(h1(p.minutos))}
+                  </td>
+                  <td data-l={ta.colCustoGerado} className="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                    {f.euro(p.custo)}
+                  </td>
+                  <td data-l={ta.colObras} data-larga className="px-5 py-3 text-text-mid">
                     {p.obras.length
                       ? p.obras.map((o, i) => (
                           <span key={o.id}>
@@ -363,7 +381,7 @@ async function ComparacaoPessoas({ comp, periodo }: { comp: ReturnType<typeof co
           </tbody>
         </table>
       </Card>
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <CartaoGrafico titulo={ta.horasPorEtapa}>
           {comp.porEtapa.length ? (
             <GraficoBarras dados={comp.porEtapa} x="etapa" horizontal formato="horas" series={series} />

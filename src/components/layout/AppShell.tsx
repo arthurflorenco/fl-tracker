@@ -49,12 +49,14 @@ export async function AppShell({ perfil, children }: { perfil: Perfil; children:
       />
 
       <div className="flex min-w-0 flex-col">
-        <header className="no-print px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:hidden">
+        <header className="no-print relative z-30 px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:hidden">
           <div className="vidro flex items-center justify-between gap-3 rounded-full py-1.5 pl-5 pr-1.5">
             <Link href="/admin" className="flex min-w-0 items-center gap-2.5 py-2" aria-label={t.nav.marca}>
               <Logo crop="icon" className="h-7 w-auto" />
               <Logo crop="nome" className="h-3 w-auto" />
             </Link>
+            {/* O guia da demonstração põe aqui o seu botão, para não tapar a página (components/guia/Guia.tsx). */}
+            <span id="lugar-guia" className="relative ml-auto" />
             <Avatar nome={perfil.nome} imagem={empresa?.logoUrl} tamanho={42} />
           </div>
         </header>

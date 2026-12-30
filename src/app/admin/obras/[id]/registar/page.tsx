@@ -40,7 +40,7 @@ export default async function RegistarObraPage(props: PageProps<'/admin/obras/[i
         titulo={obra.titulo}
         descricao={`${obra.cliente?.nome ?? ''} · ${eu.nome}`}
       />
-      <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_1fr]">
         <ModoRegisto
           obraId={obra.id}
           etapas={etapas.map((e) => ({ id: e.id, nome: e.nome, estado: e.estado }))}

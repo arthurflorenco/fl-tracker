@@ -14,7 +14,7 @@ export function Badge({ tom = 'neutro', children, className }: { tom?: Tom; chil
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-medium whitespace-nowrap',
+        'inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-medium whitespace-nowrap in-[.tabela]:max-sm:whitespace-normal',
         tons[tom],
         className,
       )}

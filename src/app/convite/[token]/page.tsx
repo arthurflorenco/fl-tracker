@@ -80,7 +80,7 @@ export default async function ConvitePage(props: PageProps<'/convite/[token]'>) 
         <div className="card-premium flex flex-col gap-4 rounded-[var(--radius-card)] bg-dark2 p-6 lg:bg-transparent lg:p-0 lg:shadow-none">
           <h1 className="text-[28px] font-medium leading-[1.05] tracking-[-1px]">{t.convite.invalido}</h1>
           <p className="text-[14px] text-text-mid">{t.convite.invalidoTexto}</p>
-          <Link href="/entrar" className="text-[13px] text-accent">
+          <Link href="/entrar" className="toque text-[13px] text-accent">
             {t.convite.irEntrar} →
           </Link>
         </div>

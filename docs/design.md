@@ -2,6 +2,18 @@
 
 Tokens em `src/app/globals.css`. Não inventar cores novas: usar os tokens.
 
+## Telemóvel primeiro
+
+A app usa-se sobretudo no telemóvel, muitas vezes com uma mão. Rever cada ecrã novo a 360 e 390 px antes do computador.
+
+- **Cabeçalho baixo:** `PageHeader` esconde no telemóvel a `ajuda` (explicação da página) e o sobretítulo só de texto. Em `descricao` fica apenas informação (datas, cliente). A ação principal cabe ao lado do título ou enche a linha.
+- **Tabelas:** classe `.tabela`; abaixo de 640 px cada linha passa a um bloco. Marcar as células com `data-titulo` (nome), `data-l={rótulo}`, `data-larga`, `data-acao` (canto direito) e `data-vazio` (esconder).
+- **Filas de opções:** `<Desliza>`; a opção ativa fica à vista e a ponta desvanece quando há mais para o lado.
+- **Toque:** alvos de 44 px ou mais. Ligações e botões só de texto levam `toque`, que alarga a zona sem mudar o desenho.
+- **Campos** com letra de 16 px ou mais (menos do que isso faz o iPhone aumentar a página).
+- **Grelhas** com colunas só a partir de `md`/`lg` levam sempre `grid-cols-1`; sem isso o conteúdo alarga a página.
+- **Exportar** é só ícone; filtros e formulários secundários abrem com um toque ou têm um atalho no cabeçalho.
+
 ## Cores (tokens)
 
 O estilo do website da FL Tracker, com superfícies de **vidro**: fundo névoa com papel quadriculado e grandes formas

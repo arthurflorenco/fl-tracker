@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
-import { ChevronRight, Download } from 'lucide-react'
+import { ChevronRight, Plus } from 'lucide-react'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
 import { Badge } from '@/components/ui/Badge'
 import { buttonClass } from '@/components/ui/Button'
+import { Exportar } from '@/components/ui/Exportar'
 import { Card } from '@/components/ui/Card'
 import { Field, Input, Select } from '@/components/ui/Field'
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
@@ -34,18 +35,24 @@ export default async function UtilizadoresPage() {
       <PageHeader
         eyebrow={tu.eyebrow}
         titulo={t.titulos.utilizadores}
-        descricao={tu.descricao}
+        ajuda={tu.descricao}
         acoes={
-          <a href="/admin/utilizadores/exportar?periodo=90d" download className={buttonClass({ variant: 'secondary', size: 'sm' })}>
-            <Download size={16} strokeWidth={1.5} /> {t.obras.exportarCsv}
-          </a>
+          <>
+            <a href="#novo" className={buttonClass({ className: 'whitespace-nowrap lg:hidden' })}>
+              <Plus size={16} strokeWidth={1.75} /> {tu.novo}
+            </a>
+            <Exportar href="/admin/utilizadores/exportar?periodo=90d" label={t.obras.exportarCsv} />
+          </>
         }
       />
-      <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.6fr_1fr]">
         <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
           {perfis.map((p) => (
             <div key={p.id} className={`flex flex-wrap items-center justify-between gap-3 p-4 md:px-6 ${p.ativo ? '' : 'opacity-50'}`}>
-              <Link href={`/admin/utilizadores/${p.id}`} className="group flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-0">
+              <Link
+                href={`/admin/utilizadores/${p.id}`}
+                className="group flex min-w-0 basis-full items-center gap-2 max-sm:justify-between sm:flex-1 sm:basis-0"
+              >
                 <span className="min-w-0">
                   <span className="block text-[15px] font-normal group-hover:text-accent">{p.nome}</span>
                   <span className="block truncate text-[12px] text-text-mid">
@@ -67,7 +74,7 @@ export default async function UtilizadoresPage() {
                 <Badge tom={p.papel === 'admin' ? 'destaque' : 'neutro'}>{t.rotulos.papel[p.papel]}</Badge>
                 {p.id !== eu.id && (
                   <form action={alternarUtilizadorAtivo.bind(null, p.id)}>
-                    <button type="submit" className="text-[13px] font-medium text-text-mid hover:text-accent">
+                    <button type="submit" className="toque text-[13px] font-medium text-text-mid hover:text-accent">
                       {p.ativo ? tu.desativar : tu.reativar}
                     </button>
                   </form>
@@ -122,7 +129,9 @@ export default async function UtilizadoresPage() {
                 </ActionForm>
               </Card>
               <details className="mt-3">
-                <summary className="cursor-pointer text-[13px] font-medium text-text-mid hover:text-accent">{tu.historicoCustos}</summary>
+                <summary className="toque cursor-pointer text-[13px] font-medium text-text-mid hover:text-accent">
+                  {tu.historicoCustos}
+                </summary>
                 <Card className="overflow-hidden mt-3 divide-y divide-line p-0 md:p-0">
                   {perfis.flatMap((p) =>
                     historicoCustoHora(p.id).map((c) => (
@@ -136,7 +145,7 @@ export default async function UtilizadoresPage() {
               </details>
             </section>
           )}
-          <section>
+          <section id="novo" className="scroll-mt-6">
             <SectionTitle>{tu.novo}</SectionTitle>
             <Card>
               <ActionForm action={criarUtilizador} className="flex flex-col gap-4">

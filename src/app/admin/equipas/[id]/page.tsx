@@ -58,7 +58,7 @@ export default async function EquipaPage(props: PageProps<'/admin/equipas/[id]'>
         <Kpi label={te.obrasEmCurso} valor={String(ativas)} detalhe={te.atribuidas} />
       </section>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[2fr_1fr]">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
         <CartaoGrafico titulo={t.ficha.horasPorSemana} subtitulo={te.porPessoa}>
           {ficha.horasPorSemana.length ? (
             <GraficoArea

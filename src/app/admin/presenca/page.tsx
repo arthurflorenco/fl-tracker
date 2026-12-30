@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
+import { Desliza } from '@/components/ui/Desliza'
 import { Card } from '@/components/ui/Card'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PresencaDia } from '@/components/registo/PresencaDia'
@@ -58,22 +59,23 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
 
   return (
     <>
-      <PageHeader eyebrow={t.nav.presenca} titulo={tp.titulo} descricao={tp.descricao} />
+      <PageHeader eyebrow={t.nav.presenca} titulo={tp.titulo} ajuda={tp.descricao} />
 
-      <nav className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1" aria-label={t.registo.dia}>
+      <Desliza className="mb-4" aria-label={t.registo.dia}>
         {dias.map((d) => (
           <Link
             key={d}
             href={`/admin/presenca?dia=${d}`}
+            aria-current={d === dia ? 'page' : undefined}
             className={cn(
-              'shrink-0 rounded-full px-4 py-2 text-[13px] font-medium',
+              'shrink-0 rounded-full px-4 py-3 text-[14px] font-medium md:py-2',
               d === dia ? 'bg-ink text-on-ink' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
             )}
           >
             {rotuloDia(d)}
           </Link>
         ))}
-      </nav>
+      </Desliza>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <div className="w-full max-w-[480px] lg:max-w-none">
@@ -95,7 +97,7 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
               {emFalta > 0 && <span className="ml-3 text-danger">{tp.emFalta(emFalta)}</span>}
             </h2>
             <Card className="overflow-hidden overflow-x-auto p-0 md:p-0">
-              <table className="w-full min-w-[480px] text-[14px]">
+              <table className="tabela w-full sm:min-w-[480px] text-[14px]">
                 <thead>
                   <tr className="text-left text-[13px] font-medium text-text-dim">
                     <th className="px-4 py-3 font-semibold">{tp.pessoa}</th>
@@ -110,19 +112,35 @@ export default async function PresencaPage(props: PageProps<'/admin/presenca'>) 
                     const falta = presenca ? Math.max(0, minutosPresentes(presenca) - lancado) : 0
                     return (
                       <tr key={perfil.id}>
-                        <td className="px-4 py-2.5">{perfil.nome}</td>
+                        <td data-titulo className="px-4 py-2.5">
+                          {perfil.nome}
+                        </td>
                         {presenca ? (
                           <>
-                            <td className="px-4 py-2.5 tabular-nums">{periodo(presenca)}</td>
-                            <td className="px-4 py-2.5 text-right font-bold tabular-nums">{f.duracao(minutosPresentes(presenca))}</td>
+                            <td data-l={tp.entradaSaida} className="px-4 py-2.5 tabular-nums">
+                              {periodo(presenca)}
+                            </td>
+                            <td data-l={tp.presente} className="px-4 py-2.5 text-right font-bold tabular-nums">
+                              {f.duracao(minutosPresentes(presenca))}
+                            </td>
                           </>
                         ) : (
-                          <td colSpan={2} className={cn('px-4 py-2.5', !folgaDoDia && 'text-danger')}>
+                          <td data-larga colSpan={2} className={cn('px-4 py-2.5', !folgaDoDia && 'text-danger')}>
                             {folgaDoDia ? <Badge tom="apagado">{tp.folga}</Badge> : tp.semPresenca}
                           </td>
                         )}
-                        <td className="px-4 py-2.5 text-right tabular-nums">{lancado ? f.duracao(lancado) : '—'}</td>
-                        <td className={cn('px-4 py-2.5 text-right tabular-nums', falta > 0 && 'text-danger')}>
+                        <td
+                          data-l={tp.lancado}
+                          data-vazio={!presenca && !lancado ? '' : undefined}
+                          className="px-4 py-2.5 text-right tabular-nums"
+                        >
+                          {lancado ? f.duracao(lancado) : '—'}
+                        </td>
+                        <td
+                          data-l={tp.porLancar}
+                          data-vazio={presenca ? undefined : ''}
+                          className={cn('px-4 py-2.5 text-right tabular-nums', falta > 0 && 'text-danger')}
+                        >
                           {presenca ? f.duracao(falta) : '—'}
                         </td>
                       </tr>
