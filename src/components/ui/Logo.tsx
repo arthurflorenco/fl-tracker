@@ -1,49 +1,42 @@
 /**
- * Logótipo (provisório): o símbolo F/ da Florenço's Studio — um F de barras e uma barra inclinada.
- * Desenhado numa grelha de 113×100 a partir de florencostudio/public/images/icon.png.
- * Cores: a barra de cima do F em laranja (o destaque da app); o resto em tinta (escuro no claro, branco no escuro).
- * O ícone da app (src/app/icon.svg e apple-icon.png) é gerado por scripts/gerar-icone.py com as mesmas formas.
+ * Logótipo do FL Tracker: o símbolo "Dobra" (um F em duas peças, separadas por uma fenda diagonal)
+ * e o nome desenhado à medida, com o mesmo corte diagonal nas pontas. As letras são formas, não texto:
+ * não dependem de nenhuma fonte. Sempre de uma só cor: tinta no claro, branco no escuro.
+ * O ícone da app (src/app/icon.svg e apple-icon.png) é gerado por scripts/gerar-icone.py com o mesmo símbolo.
  */
 
-/** Barra de cima do F (destaque laranja da app). */
-const VERDE_PATHS = ['M0 0H62.4V22.4H0Z']
-/** Resto do F e a barra inclinada (tinta). */
-const BASE_PATHS = ['M0 45.9H58.8V67H22.4V100H0Z', 'M91 0H113L93.5 100H71Z']
+/** Símbolo, na grelha 100×140. */
+const SIMBOLO =
+  'M0.00 4.00A4.00 4.00 0 0 1 4.00 0.00L96.00 0.00A4.00 4.00 0 0 1 100.00 4.00L100.00 26.39A3.00 3.00 0 0 1 98.65 28.89L4.65 90.93A3.00 3.00 0 0 1 0.00 88.43ZM0.00 105.61A3.00 3.00 0 0 1 1.35 103.11L45.25 74.10A3.00 3.00 0 0 1 46.90 73.60L76.00 73.60A4.00 4.00 0 0 1 80.00 77.60L80.00 86.39A3.00 3.00 0 0 1 78.66 88.89L39.78 114.81A4.00 4.00 0 0 0 38.00 118.14L38.00 136.00A4.00 4.00 0 0 1 34.00 140.00L4.00 140.00A4.00 4.00 0 0 1 0.00 136.00Z'
+/** Nome "FL TRACKER", com 100 de altura e 896.00 de largura. */
+const NOME =
+  'M0.00 1.60A1.60 1.60 0 0 1 1.60 0.00L80.40 0.00A1.60 1.60 0 0 1 82.00 1.60L82.00 6.64A1.60 1.60 0 0 1 81.28 7.97L68.01 16.74A1.60 1.60 0 0 1 67.13 17.00L19.70 17.00A1.20 1.20 0 0 0 18.50 18.20L18.50 40.30A1.20 1.20 0 0 0 19.70 41.50L68.40 41.50A1.60 1.60 0 0 1 70.00 43.10L70.00 48.14A1.60 1.60 0 0 1 69.28 49.47L56.01 58.24A1.60 1.60 0 0 1 55.13 58.50L19.70 58.50A1.20 1.20 0 0 0 18.50 59.70L18.50 98.40A1.60 1.60 0 0 1 16.90 100.00L1.60 100.00A1.60 1.60 0 0 1 0.00 98.40ZM100.00 1.60A1.60 1.60 0 0 1 101.60 0.00L116.90 0.00A1.60 1.60 0 0 1 118.50 1.60L118.50 81.80A1.20 1.20 0 0 0 119.70 83.00L174.40 83.00A1.60 1.60 0 0 1 176.00 84.60L176.00 89.64A1.60 1.60 0 0 1 175.28 90.97L162.01 99.74A1.60 1.60 0 0 1 161.13 100.00L101.60 100.00A1.60 1.60 0 0 1 100.00 98.40ZM212.00 1.60A1.60 1.60 0 0 1 213.60 0.00L298.40 0.00A1.60 1.60 0 0 1 300.00 1.60L300.00 6.64A1.60 1.60 0 0 1 299.28 7.97L286.01 16.74A1.60 1.60 0 0 1 285.13 17.00L266.45 17.00A1.20 1.20 0 0 0 265.25 18.20L265.25 98.40A1.60 1.60 0 0 1 263.65 100.00L248.35 100.00A1.60 1.60 0 0 1 246.75 98.40L246.75 18.20A1.20 1.20 0 0 0 245.55 17.00L213.60 17.00A1.60 1.60 0 0 1 212.00 15.40ZM316.00 1.60A1.60 1.60 0 0 1 317.60 0.00L377.00 0.00A25.00 25.00 0 0 1 402.00 25.00L402.00 37.00A25.00 25.00 0 0 1 377.00 62.00L378.00 62.00L402.29 97.50A1.60 1.60 0 0 1 400.97 100.00L382.84 100.00A1.60 1.60 0 0 1 381.52 99.30L356.36 62.52A1.20 1.20 0 0 0 355.37 62.00L335.70 62.00A1.20 1.20 0 0 0 334.50 63.20L334.50 98.40A1.60 1.60 0 0 1 332.90 100.00L317.60 100.00A1.60 1.60 0 0 1 316.00 98.40ZM335.70 17.00A1.20 1.20 0 0 0 334.50 18.20L334.50 43.80A1.20 1.20 0 0 0 335.70 45.00L374.00 45.00A9.50 9.50 0 0 0 383.50 35.50L383.50 26.50A9.50 9.50 0 0 0 374.00 17.00ZM410.31 100.00A1.60 1.60 0 0 1 408.81 97.84L445.11 1.04A1.60 1.60 0 0 1 446.61 0.00L467.39 0.00A1.60 1.60 0 0 1 468.89 1.04L505.19 97.84A1.60 1.60 0 0 1 503.69 100.00L485.62 100.00A1.60 1.60 0 0 1 484.12 98.94L458.41 27.90A1.50 1.50 0 0 0 455.59 27.90L429.88 98.94A1.60 1.60 0 0 1 428.38 100.00ZM510.00 25.00A25.00 25.00 0 0 1 535.00 0.00L592.40 0.00A1.60 1.60 0 0 1 594.00 1.60L594.00 6.64A1.60 1.60 0 0 1 593.28 7.97L580.01 16.74A1.60 1.60 0 0 1 579.13 17.00L538.00 17.00A9.50 9.50 0 0 0 528.50 26.50L528.50 73.50A9.50 9.50 0 0 0 538.00 83.00L592.40 83.00A1.60 1.60 0 0 1 594.00 84.60L594.00 89.64A1.60 1.60 0 0 1 593.28 90.97L580.01 99.74A1.60 1.60 0 0 1 579.13 100.00L535.00 100.00A25.00 25.00 0 0 1 510.00 75.00ZM611.00 1.60A1.60 1.60 0 0 1 612.60 0.00L627.90 0.00A1.60 1.60 0 0 1 629.50 1.60L629.50 40.80A1.20 1.20 0 0 0 630.70 42.00L636.44 42.00A1.20 1.20 0 0 0 637.36 41.57L671.52 0.58A1.60 1.60 0 0 1 672.75 0.00L692.62 0.00A1.60 1.60 0 0 1 693.86 2.61L655.00 50.00L694.79 97.37A1.60 1.60 0 0 1 693.57 100.00L673.74 100.00A1.60 1.60 0 0 1 672.52 99.44L637.36 58.42A1.20 1.20 0 0 0 636.45 58.00L630.70 58.00A1.20 1.20 0 0 0 629.50 59.20L629.50 98.40A1.60 1.60 0 0 1 627.90 100.00L612.60 100.00A1.60 1.60 0 0 1 611.00 98.40ZM711.00 1.60A1.60 1.60 0 0 1 712.60 0.00L789.40 0.00A1.60 1.60 0 0 1 791.00 1.60L791.00 6.64A1.60 1.60 0 0 1 790.28 7.97L777.01 16.74A1.60 1.60 0 0 1 776.13 17.00L730.70 17.00A1.20 1.20 0 0 0 729.50 18.20L729.50 40.30A1.20 1.20 0 0 0 730.70 41.50L781.40 41.50A1.60 1.60 0 0 1 783.00 43.10L783.00 48.14A1.60 1.60 0 0 1 782.28 49.47L769.01 58.24A1.60 1.60 0 0 1 768.13 58.50L730.70 58.50A1.20 1.20 0 0 0 729.50 59.70L729.50 81.80A1.20 1.20 0 0 0 730.70 83.00L789.40 83.00A1.60 1.60 0 0 1 791.00 84.60L791.00 89.64A1.60 1.60 0 0 1 790.28 90.97L777.01 99.74A1.60 1.60 0 0 1 776.13 100.00L712.60 100.00A1.60 1.60 0 0 1 711.00 98.40ZM808.00 1.60A1.60 1.60 0 0 1 809.60 0.00L869.00 0.00A25.00 25.00 0 0 1 894.00 25.00L894.00 37.00A25.00 25.00 0 0 1 869.00 62.00L870.00 62.00L894.29 97.50A1.60 1.60 0 0 1 892.97 100.00L874.84 100.00A1.60 1.60 0 0 1 873.52 99.30L848.36 62.52A1.20 1.20 0 0 0 847.37 62.00L827.70 62.00A1.20 1.20 0 0 0 826.50 63.20L826.50 98.40A1.60 1.60 0 0 1 824.90 100.00L809.60 100.00A1.60 1.60 0 0 1 808.00 98.40ZM827.70 17.00A1.20 1.20 0 0 0 826.50 18.20L826.50 43.80A1.20 1.20 0 0 0 827.70 45.00L866.00 45.00A9.50 9.50 0 0 0 875.50 35.50L875.50 26.50A9.50 9.50 0 0 0 866.00 17.00Z'
 
-const ICON_VIEWBOX = '0 0 113 100'
-const FULL_VIEWBOX = '0 0 420 100'
-
-const THEME_FILLS = {
-  dark: { base: '#FFFFFF', verde: '#FF6A3D' }, // data-theme="dark"
-  light: { base: '#151515', verde: '#F4511E' }, // data-theme="light"
+const VIEWBOX = {
+  icon: '0 0 100 140',
+  nome: '0 0 896.00 100',
+  full: '0 0 657.60 112',
 } as const
 
-function Marca({ base, verde, crop }: { base: string; verde: string; crop: 'icon' | 'full' }) {
+/** Cor por tema ([data-theme]). */
+const TINTA = { dark: '#FFFFFF', light: '#151515' } as const
+
+type Recorte = keyof typeof VIEWBOX
+
+function Marca({ cor, crop }: { cor: string; crop: Recorte }) {
+  if (crop === 'icon') return <path fill={cor} d={SIMBOLO} />
+  if (crop === 'nome') return <path fill={cor} d={NOME} />
   return (
     <>
-      {VERDE_PATHS.map((d, i) => (
-        <path key={`v${i}`} fill={verde} d={d} />
-      ))}
-      {BASE_PATHS.map((d, i) => (
-        <path key={i} fill={base} d={d} />
-      ))}
-      {crop === 'full' && (
-        <>
-          <text x="140" y="56" fill={base} style={{ font: '600 42px var(--font-sans), system-ui, sans-serif', letterSpacing: '-1px' }}>
-            FL Tracker
-          </text>
-          <text x="142" y="90" fill={base} opacity={0.55} style={{ font: '400 19px var(--font-sans), system-ui, sans-serif' }}>
-            by Florenço&apos;s Studio
-          </text>
-        </>
-      )}
+      <path fill={cor} transform="scale(0.8)" d={SIMBOLO} />
+      <path fill={cor} transform="translate(120 26) scale(0.6)" d={NOME} />
     </>
   )
 }
 
 export interface LogoProps {
-  /** Só o símbolo, ou o símbolo com o nome "FL Tracker". */
-  crop?: 'icon' | 'full'
+  /** Só o símbolo, só o nome, ou os dois lado a lado. */
+  crop?: Recorte
   /** 'auto' (padrão) segue o [data-theme] do <html>; 'dark'/'light' fixam a variante (ex.: etiqueta impressa). */
   theme?: 'auto' | 'dark' | 'light'
   /** Tudo numa só cor (`currentColor`) — para marcas de água. */
@@ -57,7 +50,7 @@ export interface LogoProps {
 export default function Logo({ crop = 'full', theme = 'auto', mono = false, className, style, title }: LogoProps) {
   return (
     <svg
-      viewBox={crop === 'full' ? FULL_VIEWBOX : ICON_VIEWBOX}
+      viewBox={VIEWBOX[crop]}
       className={className}
       style={style}
       role={title ? 'img' : undefined}
@@ -65,18 +58,18 @@ export default function Logo({ crop = 'full', theme = 'auto', mono = false, clas
       aria-hidden={title ? undefined : true}
     >
       {mono ? (
-        <Marca base="currentColor" verde="currentColor" crop={crop} />
+        <Marca cor="currentColor" crop={crop} />
       ) : theme === 'auto' ? (
         <>
           <g className="logo-theme-dark">
-            <Marca {...THEME_FILLS.dark} crop={crop} />
+            <Marca cor={TINTA.dark} crop={crop} />
           </g>
           <g className="logo-theme-light">
-            <Marca {...THEME_FILLS.light} crop={crop} />
+            <Marca cor={TINTA.light} crop={crop} />
           </g>
         </>
       ) : (
-        <Marca {...THEME_FILLS[theme]} crop={crop} />
+        <Marca cor={TINTA[theme]} crop={crop} />
       )}
     </svg>
   )

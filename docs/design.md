@@ -40,11 +40,12 @@ maiúsculas, `tracking-[1.2px]`, `text-text-dim`. O relógio do registo usa a Ge
 
 ## Componentes (`src/components/ui`)
 
-`Button`/`buttonClass` (pílula; variantes `primary | secondary | ghost | danger | ink`; tamanho `lg` para o modo tablet), `Card` (arredondado com sombra; `destaque` = cartão laranja), `Badge` (tons `neutro | destaque | ok | perigo | apagado`), `Field`/`Input`/`Select`/`Textarea`, `ProgressBar`, `PageHeader`, `Tabs`, `EmptyState` (logótipo em marca de água), `Logo` (símbolo F/; troca de cor com o tema), `Avatar`, `ThemeSwitch`.
+`Button`/`buttonClass` (pílula; variantes `primary | secondary | ghost | danger | ink`; tamanho `lg` para o modo tablet), `Card` (arredondado com sombra; `destaque` = cartão laranja), `Badge` (tons `neutro | destaque | ok | perigo | apagado`), `Field`/`Input`/`Select`/`Textarea`, `ProgressBar`, `PageHeader`, `Tabs`, `EmptyState` (logótipo em marca de água), `Logo` (símbolo, nome ou os dois; troca de cor com o tema), `Avatar`, `ThemeSwitch`.
 
-Logótipo (provisório): o símbolo **F/ da Florenço's Studio** (`Logo`, grelha 113×100; barra de cima do F em laranja
-(`accent`), resto em tinta). `scripts/gerar-icone.py` gera `src/app/icon.svg` e `src/app/apple-icon.png` (F/ laranja
-sobre `#151515`) a partir das mesmas formas.
+Logótipo: o símbolo **Dobra** (um F em duas peças, com uma fenda diagonal) e o nome desenhado à medida, com o mesmo
+corte nas pontas (`Logo`, recortes `icon | nome | full`). Sempre de uma só cor: `#151515` no claro, branco no escuro.
+`scripts/gerar-icone.py` gera `src/app/icon.svg` e `src/app/apple-icon.png` (símbolo branco sobre laranja) a partir das
+mesmas formas.
 
 O logótipo da empresa cliente não aparece na barra lateral: é a "foto" de cada pessoa (`Avatar`, as pessoas não
 põem fotos suas); sem logótipo, mostra as iniciais. Fica no Supabase Storage, nunca no repositório.

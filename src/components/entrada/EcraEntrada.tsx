@@ -15,8 +15,8 @@ export function EcraEntrada({ topo, children, largo }: { topo?: ReactNode; child
         <section
           className={cn('flex flex-col justify-center lg:overflow-y-auto lg:bg-dark2 lg:px-14 lg:py-12', largo && 'lg:justify-start')}
         >
-          <div className="mb-10 flex items-center justify-between">
-            <Logo crop="full" className="h-12 w-auto" title="FL Tracker" />
+          <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+            <Logo crop="full" className="h-9 w-auto shrink-0" title="FL Tracker" />
             {topo}
           </div>
           {children}
@@ -26,8 +26,7 @@ export function EcraEntrada({ topo, children, largo }: { topo?: ReactNode; child
           {/* Véu quente: a foto casa com o fundo e o laranja da app. */}
           <div className="absolute inset-0 bg-[linear-gradient(160deg,rgba(244,81,30,0.18),transparent_45%,rgba(20,10,5,0.35))]" />
           <div className="vidro absolute bottom-6 left-6 right-6 flex items-center gap-3 rounded-2xl px-5 py-4">
-            <Logo crop="icon" mono className="h-6 w-auto text-white" />
-            <p className="text-[14px] font-normal text-white">Florenço&apos;s Studio</p>
+            <p className="text-[14px] font-normal text-white">by Florenço&apos;s Studio</p>
           </div>
         </div>
       </div>
