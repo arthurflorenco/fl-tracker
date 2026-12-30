@@ -1,18 +1,19 @@
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { notFound } from 'next/navigation'
-import { QrCode, Timer } from 'lucide-react'
+import { Timer } from 'lucide-react'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
 import { Badge } from '@/components/ui/Badge'
 import { buttonClass } from '@/components/ui/Button'
 import { Exportar } from '@/components/ui/Exportar'
 import { Card } from '@/components/ui/Card'
-import { Info } from '@/components/ui/Info'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Field, Input, Select } from '@/components/ui/Field'
-import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
-import { ProgressBar } from '@/components/ui/ProgressBar'
+import { SectionTitle } from '@/components/ui/PageHeader'
 import { Tabs } from '@/components/ui/Tabs'
+import { CapaObra } from '@/components/obras/CapaObra'
+import { VisaoObra } from '@/components/obras/VisaoObra'
+import { resumoFinanceiroObra } from '@/modules/financeiro/queries'
 import { SelectEstado } from '@/components/obras/SelectEstado'
 import { tomEtapa } from '@/components/obras/estadoTom'
 import { Anotar } from '@/components/anotar/Anotar'
@@ -38,7 +39,9 @@ import { listarPerfis, nomeDe } from '@/modules/utilizadores/queries'
 
 export const generateMetadata = tituloDaPagina('obra')
 
-const TABS = ['resumo', 'notas', 'etapas', 'elementos', 'tempos', 'historico'] as const
+const TABS = ['geral', 'notas', 'trabalho', 'tempos', 'resumo', 'historico'] as const
+/** Nomes antigos em links já guardados, QR Codes de elementos incluídos. */
+const ANTIGOS: Record<string, string> = { fotografias: 'notas', etapas: 'trabalho', elementos: 'trabalho' }
 type Tab = (typeof TABS)[number]
 
 export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
@@ -56,12 +59,9 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
   const comNotas = mod('notas')
   const comFotos = mod('fotografias')
   const anota = comNotas || comFotos
-  const tabLigado = (x: Tab) => (x !== 'elementos' || mod('elementos')) && (x !== 'notas' || anota)
-  // As fotografias já tiveram separador próprio: os links antigos abrem "Notas e fotos".
-  const nomeTab = (sp.tab === 'fotografias' ? 'notas' : sp.tab) as Tab
-  const pedido = TABS.includes(nomeTab) && tabLigado(nomeTab) ? nomeTab : null
-  // O separador financeiro só existe para a administração (e é o primeiro para ela).
-  const tab: Tab = pedido && (pedido !== 'resumo' || financeiro) ? pedido : financeiro ? 'resumo' : anota ? 'notas' : 'tempos'
+  const nomeTab = (ANTIGOS[String(sp.tab)] ?? sp.tab) as Tab
+  const tabLigado = (x: Tab) => TABS.includes(x) && (x !== 'notas' || anota) && (x !== 'resumo' || financeiro)
+  const tab: Tab = tabLigado(nomeTab) ? nomeTab : 'geral'
   const etapas = etapasDaObra(obra.id)
   const elementos = elementosDaObra(obra.id)
   const registos = registosDaObra(obra.id)
@@ -91,178 +91,181 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
   const responsaveis = responsaveisDaObra(obra.id)
   const candidatos = gestor ? listarPerfis(eu.empresaId).filter((p) => p.ativo && !responsaveis.some((r) => r.perfilId === p.id)) : []
   const base = `/admin/obras/${obra.id}`
+  const capa = fotosVisiveis[0]?.id
+  const comQr = gestor && usaQrObras(eu)
+  const problemas = notasVisiveis.filter((n) => TIPOS_NOTA_ALERTA.includes(n.tipo) && !n.resolvida)
 
   return (
     <>
-      <PageHeader
-        eyebrow={
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {t.comum.obraCodigo(obra.codigo)}
-            {obra.atrasada ? (
-              <Badge tom="perigo">{t.obras.atrasada}</Badge>
-            ) : (
-              <Badge tom="apagado">{t.rotulos.estadoObra[obra.estado]}</Badge>
-            )}
-          </span>
-        }
-        titulo={obra.titulo}
-        descricao={
-          <>
-            {obra.cliente?.nome}
-            {obra.morada ? ` · ${obra.morada}` : ''} · {to.equipas(obra.equipas.map((e) => e.nome).join(', ') || '—')}
-          </>
-        }
-        acoes={
-          <>
-            <Link
-              href={destinoRegistoObra(eu, obra.id)}
-              data-guia="obra-registar"
-              className={buttonClass({ className: 'max-md:grow max-sm:px-3 max-[374px]:gap-1.5 max-[374px]:text-[14px]' })}
-            >
-              <Timer size={16} strokeWidth={1.5} /> {t.nav.registar}
-            </Link>
-            {eAdmin(eu) && (
-              <SelectEstado
-                action={alterarEstadoObra}
-                campoId="obraId"
-                id={obra.id}
-                valor={obra.estado}
-                opcoes={t.rotulos.estadoObra}
-                label={to.estadoDaObra}
-              />
-            )}
-            {gestor && usaQrObras(eu) && (
-              <Link
-                href={`${base}/qr`}
-                aria-label={to.qr}
-                className={buttonClass({ variant: 'secondary', className: 'max-sm:size-12 max-sm:shrink-0 max-sm:p-0' })}
-              >
-                <QrCode size={18} strokeWidth={1.75} /> <span className="hidden sm:inline">{to.qr}</span>
-              </Link>
-            )}
-          </>
-        }
-      />
-
-      <Card className="mb-5 flex flex-col gap-4 md:mb-6 md:gap-5">
-        <div>
-          <div className="mb-2 flex justify-between text-[15px]">
-            <span className="font-medium">{obra.etapaAtual?.nome ?? to.todasConcluidas}</span>
-            <span className="text-text-mid tabular-nums">{obra.progresso}%</span>
-          </div>
-          <ProgressBar valor={obra.progresso} />
-        </div>
-        <div className="grid grid-cols-3 gap-3">
-          <Info label={to.inicio} valor={f.data(obra.dataInicio)} destaque />
-          <Info label={to.fimPrevisto} valor={f.data(obra.dataPrevistaFim)} destaque />
-          <Info label={to.tempoRegistado} valor={f.duracao(registos.reduce((s, r) => s + (r.duracaoMin ?? 0), 0))} destaque />
-        </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-4">
-          <span className="text-[14px] text-text-mid">{to.responsaveis}</span>
-          <ul className="flex flex-wrap gap-2">
-            {responsaveis.length === 0 && <li className="text-[14px] text-text-mid">{to.semResponsaveis}</li>}
-            {responsaveis.map((r) => (
-              <li
-                key={r.id}
-                className="flex items-center gap-2 rounded-full bg-dark3 px-3 py-1.5 text-[14px] shadow-[inset_0_0_0_1px_var(--line)]"
-              >
-                {r.perfil.nome}
-                {gestor && (
-                  <form action={removerResponsavel.bind(null, r.id)}>
-                    <button
-                      type="submit"
-                      aria-label={t.comum.removerNome(r.perfil.nome)}
-                      className="-my-1.5 -mr-2 grid size-8 place-items-center max-md:-my-3 max-md:-mr-3 max-md:size-11 text-[18px] text-text-mid hover:text-accent"
-                    >
-                      ×
-                    </button>
-                  </form>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-        {gestor && candidatos.length > 0 && (
-          <details className="-mt-2">
-            <summary className="toque cursor-pointer text-[14px] font-medium text-text-mid hover:text-accent">
-              {to.adicionarResponsavel}
-            </summary>
-            <div className="mt-3">
-              <ActionForm action={adicionarResponsavel} className="flex flex-wrap items-end gap-3">
-                <input type="hidden" name="obraId" value={obra.id} />
-                <Field label={to.adicionarResponsavel} name="perfilId">
-                  <Select name="perfilId" defaultValue="" required>
-                    <option value="" disabled>
-                      {t.comum.escolherPessoa}
-                    </option>
-                    {candidatos.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.nome}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <SubmitButton variant="secondary">{t.comum.adicionar}</SubmitButton>
-              </ActionForm>
-            </div>
-          </details>
-        )}
-      </Card>
-
       <Tabs
         base={base}
         atual={tab}
         tabs={[
-          ...(financeiro ? [{ id: 'resumo', label: to.tabs.resumo }] : []),
+          { id: 'geral', label: to.tabs.geral },
           ...(anota ? [{ id: 'notas', label: to.tabs.notas, contador: anotacoes.length }] : []),
-          { id: 'etapas', label: to.tabs.etapas },
-          ...(mod('elementos') ? [{ id: 'elementos', label: to.tabs.elementos, contador: elementos.length }] : []),
-          { id: 'tempos', label: to.tabs.tempos, contador: registos.length },
+          ...(etapas.length || mod('elementos') ? [{ id: 'trabalho', label: to.tabs.trabalho }] : []),
+          { id: 'tempos', label: to.tabs.tempos },
+          ...(financeiro ? [{ id: 'resumo', label: to.tabs.resumo }] : []),
           { id: 'historico', label: to.tabs.historico },
         ]}
       />
 
-      {tab === 'resumo' && financeiro && <ResumoObra empresaId={eu.empresaId} obraId={obra.id} etapas={etapas} />}
-
-      {tab === 'etapas' && (
-        <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
-          {(() => {
-            const minutos = minutosPorEtapa(obra.id)
-            return etapas.map((e) => (
-              <div key={e.id} className="flex items-center justify-between gap-3 p-4 md:px-6">
-                <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-4">
-                  <span className="w-6 shrink-0 text-[13px] font-bold text-text-dim tabular-nums">{String(e.ordem).padStart(2, '0')}</span>
-                  <div className="min-w-0">
-                    <p className="text-[15px] font-normal">{e.nome}</p>
-                    <p className="text-[12px] text-text-dim">
-                      {to.previsto(f.data(e.dataPrevista))}
-                      {minutos[e.id] ? to.registados(f.duracao(minutos[e.id])) : ''}
-                    </p>
-                  </div>
-                </div>
-                {gestor || eu.papel === 'fabricacao' || eu.papel === 'montagem' ? (
+      {tab === 'geral' && (
+        <VisaoObra
+          obra={obra}
+          capa={capa}
+          nFotos={fotosVisiveis.length}
+          etapas={etapas}
+          elementos={
+            mod('elementos')
+              ? { prontos: elementos.filter((e) => e.estado === 'montado' || e.estado === 'verificado').length, total: elementos.length }
+              : null
+          }
+          minutos={registos.reduce((s, r) => s + (r.duracaoMin ?? 0), 0)}
+          minutosEtapas={minutosPorEtapa(obra.id)}
+          problemas={problemas.map((n) => ({ id: n.id, titulo: t.rotulos.tipoNota[n.tipo], texto: n.texto }))}
+          financeiro={financeiro ? resumoFinanceiroObra(eu.empresaId, obra.id) : null}
+          destinoRegisto={destinoRegistoObra(eu, obra.id)}
+          comNotas={comNotas}
+          comFotos={comFotos}
+          comQr={comQr}
+          gerir={
+            <Card className="flex grow flex-col gap-4">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-[17px]">{gestor ? to.gerir : to.responsaveisEquipas}</h2>
+                {eAdmin(eu) && (
                   <SelectEstado
-                    key={e.estado}
-                    action={alterarEstadoEtapa}
-                    campoId="obraEtapaId"
-                    id={e.id}
-                    valor={e.estado}
-                    opcoes={t.rotulos.estadoEtapa}
-                    disabled={e.estado === 'concluida' && !eAdmin(eu)}
-                    label={to.estadoDe(e.nome)}
+                    action={alterarEstadoObra}
+                    campoId="obraId"
+                    id={obra.id}
+                    valor={obra.estado}
+                    opcoes={t.rotulos.estadoObra}
+                    label={to.estadoDaObra}
                   />
-                ) : (
-                  <Badge tom={tomEtapa[e.estado]}>{t.rotulos.estadoEtapa[e.estado]}</Badge>
                 )}
               </div>
-            ))
-          })()}
-        </Card>
+              <p className="text-[14px] text-text-mid">{to.equipas(obra.equipas.map((e) => e.nome).join(', ') || '—')}</p>
+              <ul className="flex flex-wrap gap-2">
+                {responsaveis.length === 0 && <li className="text-[14px] text-text-mid">{to.semResponsaveis}</li>}
+                {responsaveis.map((r) => (
+                  <li
+                    key={r.id}
+                    className="flex items-center gap-2 rounded-full bg-dark3 px-3 py-1.5 text-[14px] shadow-[inset_0_0_0_1px_var(--line)]"
+                  >
+                    {r.perfil.nome}
+                    {gestor && (
+                      <form action={removerResponsavel.bind(null, r.id)}>
+                        <button
+                          type="submit"
+                          aria-label={t.comum.removerNome(r.perfil.nome)}
+                          className="-my-1.5 -mr-2 grid size-8 place-items-center max-md:-my-3 max-md:-mr-3 max-md:size-11 text-[18px] text-text-mid hover:text-accent"
+                        >
+                          ×
+                        </button>
+                      </form>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {gestor && candidatos.length > 0 && (
+                <details>
+                  <summary className="toque cursor-pointer text-[14px] font-medium text-text-mid hover:text-accent">
+                    {to.adicionarResponsavel}
+                  </summary>
+                  <div className="mt-3">
+                    <ActionForm action={adicionarResponsavel} className="flex flex-wrap items-end gap-3">
+                      <input type="hidden" name="obraId" value={obra.id} />
+                      <Field label={to.adicionarResponsavel} name="perfilId">
+                        <Select name="perfilId" defaultValue="" required>
+                          <option value="" disabled>
+                            {t.comum.escolherPessoa}
+                          </option>
+                          {candidatos.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.nome}
+                            </option>
+                          ))}
+                        </Select>
+                      </Field>
+                      <SubmitButton variant="secondary">{t.comum.adicionar}</SubmitButton>
+                    </ActionForm>
+                  </div>
+                </details>
+              )}
+            </Card>
+          }
+        />
       )}
 
-      {tab === 'elementos' && (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.6fr_1fr]">
+      {tab !== 'geral' && (
+        <div className="mb-5 flex items-center gap-3 md:mb-6 md:gap-4">
+          <Link href={base} aria-hidden tabIndex={-1} className="size-14 shrink-0 overflow-hidden rounded-2xl shadow-suave md:size-16">
+            <CapaObra obraId={obra.id} foto={capa} mini />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[22px] leading-tight md:text-[30px]">{obra.titulo}</h1>
+            <p className="truncate text-[14px] text-text-mid">
+              {t.comum.obraCodigo(obra.codigo)}
+              {obra.etapaAtual ? ` · ${obra.etapaAtual.nome}` : ''}
+            </p>
+          </div>
+          <Link
+            href={destinoRegistoObra(eu, obra.id)}
+            aria-label={t.nav.registar}
+            className={buttonClass({ className: 'max-sm:size-12 max-sm:shrink-0 max-sm:p-0' })}
+          >
+            <Timer size={18} strokeWidth={1.75} /> <span className="hidden sm:inline">{t.nav.registar}</span>
+          </Link>
+        </div>
+      )}
+
+      {tab === 'resumo' && financeiro && <ResumoObra empresaId={eu.empresaId} obraId={obra.id} etapas={etapas} />}
+
+      {tab === 'trabalho' && etapas.length > 0 && (
+        <section>
+          <SectionTitle>{to.tabs.etapas}</SectionTitle>
+          <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
+            {(() => {
+              const minutos = minutosPorEtapa(obra.id)
+              return etapas.map((e) => (
+                <div key={e.id} className="flex items-center justify-between gap-3 p-4 md:px-6">
+                  <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-4">
+                    <span className="w-6 shrink-0 text-[13px] font-bold text-text-dim tabular-nums">
+                      {String(e.ordem).padStart(2, '0')}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[15px] font-normal">{e.nome}</p>
+                      <p className="text-[12px] text-text-dim">
+                        {to.previsto(f.data(e.dataPrevista))}
+                        {minutos[e.id] ? to.registados(f.duracao(minutos[e.id])) : ''}
+                      </p>
+                    </div>
+                  </div>
+                  {gestor || eu.papel === 'fabricacao' || eu.papel === 'montagem' ? (
+                    <SelectEstado
+                      key={e.estado}
+                      action={alterarEstadoEtapa}
+                      campoId="obraEtapaId"
+                      id={e.id}
+                      valor={e.estado}
+                      opcoes={t.rotulos.estadoEtapa}
+                      disabled={e.estado === 'concluida' && !eAdmin(eu)}
+                      label={to.estadoDe(e.nome)}
+                    />
+                  ) : (
+                    <Badge tom={tomEtapa[e.estado]}>{t.rotulos.estadoEtapa[e.estado]}</Badge>
+                  )}
+                </div>
+              ))
+            })()}
+          </Card>
+        </section>
+      )}
+
+      {tab === 'trabalho' && mod('elementos') && (
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1.6fr_1fr]">
           <div>
+            <SectionTitle>{to.tabs.elementos}</SectionTitle>
             {elementos.length === 0 ? (
               <EmptyState titulo={to.semElementos} texto={to.semElementosTexto} />
             ) : (

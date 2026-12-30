@@ -27,6 +27,7 @@ export function Select({
   const botao = useRef<HTMLButtonElement>(null)
   const lista = useRef<HTMLDivElement>(null)
   const estavaAberta = useRef(false)
+  const sitio = useRef({ top: 0, left: 0 })
   const procura = useRef({ texto: '', quando: 0 })
   const [aberta, setAberta] = useState(false)
   const [opcoes, setOpcoes] = useState<Opcao[]>([])
@@ -46,16 +47,19 @@ export function Select({
     return () => f?.removeEventListener('reset', aoRepor)
   }, [])
 
-  // A lista está presa ao sítio do botão: se a página andar, fecha.
+  // A lista está presa ao sítio do botão: se o botão sair do sítio, fecha. Conta a posição e não o evento, porque o
+  // último "scroll" de um deslize pode chegar já depois do toque que abriu a lista.
   useEffect(() => {
     if (!aberta) return
-    const fechar = (e: Event) => {
-      if (!(e.target instanceof Node && lista.current?.contains(e.target))) lista.current?.hidePopover()
+    const fechar = () => lista.current?.hidePopover()
+    const aoAndar = () => {
+      const r = botao.current?.getBoundingClientRect()
+      if (!r || Math.abs(r.top - sitio.current.top) > 4 || Math.abs(r.left - sitio.current.left) > 4) fechar()
     }
-    window.addEventListener('scroll', fechar, true)
+    window.addEventListener('scroll', aoAndar, true)
     window.addEventListener('resize', fechar)
     return () => {
-      window.removeEventListener('scroll', fechar, true)
+      window.removeEventListener('scroll', aoAndar, true)
       window.removeEventListener('resize', fechar)
     }
   }, [aberta])
@@ -67,6 +71,7 @@ export function Select({
     const s = nativo.current!
     const l = lista.current!
     const r = botao.current!.getBoundingClientRect()
+    sitio.current = { top: r.top, left: r.left }
     const abaixo = innerHeight - r.bottom - 20
     const acima = r.top - 20
     const paraCima = abaixo < Math.min(300, s.options.length * 46 + 12) && acima > abaixo
