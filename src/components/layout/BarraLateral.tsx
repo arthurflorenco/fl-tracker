@@ -55,8 +55,8 @@ export function BarraLateral({
             <Logo crop="icon" className="h-8 w-auto shrink-0" />
             {!recolhida && (
               <span className="min-w-0">
-                <span className="block text-[15px] font-semibold tracking-[-0.3px]">FL Tracker</span>
-                {empresa && <span className="block truncate text-[11px] text-text-dim">{empresa}</span>}
+                <Logo crop="nome" className="block h-3.5 w-auto" />
+                {empresa && <span className="mt-1 block truncate text-[11px] text-text-dim">{empresa}</span>}
               </span>
             )}
           </Link>

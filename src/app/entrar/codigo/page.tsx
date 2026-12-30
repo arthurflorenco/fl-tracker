@@ -17,8 +17,8 @@ export default async function CodigoPage() {
   const a = t.autenticador
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-5 py-12">
-      <div className="mb-10 flex items-center justify-between">
-        <Logo crop="full" className="h-16 w-auto" title="FL Tracker" />
+      <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+        <Logo crop="full" className="h-9 w-auto shrink-0" title="FL Tracker" />
         <IdiomaSwitch />
       </div>
       <h1 className="text-[32px] font-medium leading-[1.05] tracking-[-1px]">{a.codigoTitulo}</h1>
