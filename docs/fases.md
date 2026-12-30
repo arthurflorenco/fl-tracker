@@ -11,7 +11,7 @@
 | QR Code da obra (impressão) e leitura no leitor da app ou na câmara nativa → página da obra | ✅ |
 | Registo em quartos de hora (início ↓, fim ↑), horas à mão até 7 dias, sem sobreposições | ✅ |
 | Registo individual de tempo (iniciar/terminar, um de cada vez) | ✅ |
-| Notas classificadas e fotografias (comprimidas no dispositivo) | ✅ (fotos em memória até haver Storage) |
+| Notas classificadas e fotografias (comprimidas no dispositivo) | ✅ (bucket privado do Supabase; na demonstração, Netlify Blobs) |
 | Histórico de alterações; correção dos próprios registos durante 24 h (depois, só a administração) | ✅ |
 | Etapas e atividades configuráveis | ✅ |
 | Painel básico (equipas de campo) | ✅ |

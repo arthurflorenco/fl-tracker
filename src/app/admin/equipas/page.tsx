@@ -1,3 +1,5 @@
+import { Plus } from 'lucide-react'
+import { buttonClass } from '@/components/ui/Button'
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
@@ -18,15 +20,24 @@ export default async function EquipasPage() {
   const equipas = listarEquipas(eu.empresaId)
   return (
     <>
-      <PageHeader eyebrow={te.eyebrow} titulo={t.titulos.equipas} descricao={te.descricao} />
-      <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
-        <div className="grid gap-4 md:grid-cols-2">
+      <PageHeader
+        eyebrow={te.eyebrow}
+        titulo={t.titulos.equipas}
+        ajuda={te.descricao}
+        acoes={
+          <a href="#novo" className={buttonClass({ className: 'whitespace-nowrap lg:hidden' })}>
+            <Plus size={16} strokeWidth={1.75} /> {te.nova}
+          </a>
+        }
+      />
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {equipas.map((e) => {
             const membros = membrosDe(e.id)
             return (
               <Link key={e.id} href={`/admin/equipas/${e.id}`} className="group">
                 <Card className="flex h-full flex-col gap-3 transition-shadow group-hover:shadow-[inset_0_0_0_2px_var(--accent)]">
-                  <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-accent">{t.rotulos.tipoEquipa[e.tipo]}</p>
+                  <p className="text-[13px] font-medium text-accent">{t.rotulos.tipoEquipa[e.tipo]}</p>
                   <p className="text-[19px] font-bold">{e.nome}</p>
                   <ul className="text-[13px] text-text-mid">
                     {membros.length === 0 && <li className="text-text-dim">{te.semMembros}</li>}
@@ -34,13 +45,13 @@ export default async function EquipasPage() {
                       <li key={m.id}>{m.nome}</li>
                     ))}
                   </ul>
-                  <span className="mt-auto text-[11px] font-medium uppercase tracking-[1.2px] text-accent">{te.verObrasEHoras}</span>
+                  <span className="mt-auto text-[13px] font-medium text-accent">{te.verObrasEHoras}</span>
                 </Card>
               </Link>
             )
           })}
         </div>
-        <section>
+        <section id="novo" className="scroll-mt-6">
           <SectionTitle>{te.nova}</SectionTitle>
           <Card>
             <ActionForm action={criarEquipa} className="flex flex-col gap-4">

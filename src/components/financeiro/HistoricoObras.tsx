@@ -22,8 +22,8 @@ export async function HistoricoObras({ obras, vazio }: { obras: LinhaObra[]; vaz
       {obras.length === 0 ? (
         <p className="p-5 text-[14px] text-text-dim">{vazio}</p>
       ) : (
-        <table className="w-full min-w-[720px] text-left text-[13px]">
-          <thead className="text-[10px] font-medium uppercase tracking-[1.2px] text-text-dim">
+        <table className="tabela w-full sm:min-w-[720px] text-left text-[13px]">
+          <thead className="text-[13px] font-medium text-text-dim">
             <tr className="border-b border-line">
               <th className="px-5 py-3 font-semibold">{t.ficha.colObra}</th>
               <th className="px-3 py-3 font-semibold">{t.ficha.colPeriodo}</th>
@@ -32,24 +32,30 @@ export async function HistoricoObras({ obras, vazio }: { obras: LinhaObra[]; vaz
               <th className="px-5 py-3 font-semibold">{t.ficha.colEtapas}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line font-light">
+          <tbody className="divide-y divide-line font-normal">
             {obras.map((o) => (
               <tr key={o.obra.id} className="hover:bg-dark3">
-                <td className="px-5 py-3">
+                <td data-titulo className="px-5 py-3">
                   <Link href={`/admin/obras/${o.obra.id}?tab=resumo`} className="font-normal hover:text-accent">
                     {o.obra.codigo} · {o.obra.titulo}
                   </Link>
-                  <span className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-text-dim">
+                  <span className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-text-dim">
                     {t.rotulos.estadoObra[o.obra.estado]}
                     {o.atribuida === false && <Badge tom="apagado">{t.ficha.apoio}</Badge>}
                   </span>
                 </td>
-                <td className="whitespace-nowrap px-3 py-3 tabular-nums text-text-mid">
+                <td data-l={t.ficha.colPeriodo} className="whitespace-nowrap px-3 py-3 tabular-nums text-text-mid">
                   {o.primeiro ? `${f.data(o.primeiro)} – ${f.data(o.ultimo)}` : t.ficha.semHoras}
                 </td>
-                <td className="whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums">{f.horas(Math.round(o.minutos / 6) / 10)}</td>
-                <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{f.euro(o.custo)}</td>
-                <td className="px-5 py-3 text-text-mid">{o.etapas.join(', ') || '—'}</td>
+                <td data-l={t.ficha.colHoras} className="whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums">
+                  {f.horas(Math.round(o.minutos / 6) / 10)}
+                </td>
+                <td data-l={t.ficha.colCusto} className="whitespace-nowrap px-3 py-3 text-right tabular-nums">
+                  {f.euro(o.custo)}
+                </td>
+                <td data-l={t.ficha.colEtapas} className="px-5 py-3 text-text-mid">
+                  {o.etapas.join(', ') || '—'}
+                </td>
               </tr>
             ))}
           </tbody>

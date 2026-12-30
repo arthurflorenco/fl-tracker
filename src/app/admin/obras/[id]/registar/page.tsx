@@ -4,8 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 import { Card } from '@/components/ui/Card'
 import { PageHeader, SectionTitle } from '@/components/ui/PageHeader'
 import { ModoRegisto } from '@/components/registo/ModoRegisto'
-import { NotaRapida } from '@/components/registo/NotaRapida'
-import { FotoRapida } from '@/components/registo/FotoRapida'
+import { Anotar } from '@/components/anotar/Anotar'
 import { exigirArea } from '@/lib/session'
 import { temModulo } from '@/lib/modulos'
 import { obraParaPerfil } from '@/modules/obras/queries'
@@ -30,6 +29,8 @@ export default async function RegistarObraPage(props: PageProps<'/admin/obras/[i
   const ativo = registoAtivo(eu.id)
   const elementoSugerido = typeof elemento === 'string' && elementos.some((e) => e.id === elemento) ? elemento : null
   const etapaContexto = ativo?.obraId === obra.id ? ativo.obraEtapaId : (obra.etapaAtual?.id ?? null)
+  const comNotas = temModulo(eu, 'notas')
+  const comFotos = temModulo(eu, 'fotografias')
   const elementoContexto = ativo?.obraId === obra.id ? ativo.elementoId : elementoSugerido
 
   return (
@@ -39,7 +40,7 @@ export default async function RegistarObraPage(props: PageProps<'/admin/obras/[i
         titulo={obra.titulo}
         descricao={`${obra.cliente?.nome ?? ''} · ${eu.nome}`}
       />
-      <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_1fr]">
         <ModoRegisto
           obraId={obra.id}
           etapas={etapas.map((e) => ({ id: e.id, nome: e.nome, estado: e.estado }))}
@@ -65,20 +66,21 @@ export default async function RegistarObraPage(props: PageProps<'/admin/obras/[i
               : null
           }
         />
-        <div className="flex flex-col gap-8" data-guia="registo-nota">
-          <section>
-            <SectionTitle>{t.registar.notaOuProblema}</SectionTitle>
+        {(comNotas || comFotos) && (
+          <section data-guia="registo-nota">
+            <SectionTitle>{t.anotar.titulo}</SectionTitle>
             <Card>
-              <NotaRapida obraId={obra.id} obraEtapaId={etapaContexto} elementoId={elementoContexto} />
+              <Anotar
+                key={`${etapaContexto}:${elementoContexto}`}
+                obraId={obra.id}
+                obraEtapaId={etapaContexto}
+                elementoId={elementoContexto}
+                comNotas={comNotas}
+                comFotos={comFotos}
+              />
             </Card>
           </section>
-          <section>
-            <SectionTitle>{t.registar.fotografia}</SectionTitle>
-            <Card>
-              <FotoRapida obraId={obra.id} obraEtapaId={etapaContexto} elementoId={elementoContexto} />
-            </Card>
-          </section>
-        </div>
+        )}
       </div>
     </>
   )

@@ -63,7 +63,7 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
         createPortal(
           <div
             aria-live="polite"
-            className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[70] flex flex-col items-center gap-2 px-4 lg:bottom-8"
+            className="pointer-events-none fixed inset-x-0 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-[70] flex flex-col items-center gap-2 px-4 lg:bottom-8"
           >
             {itens.map((i) => (
               <button
@@ -72,7 +72,7 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
                 role="status"
                 aria-label={t.aviso.fechar}
                 onClick={() => fechar(i.id)}
-                className="aviso-entra vidro pointer-events-auto flex w-full max-w-[420px] items-center gap-3 rounded-full py-2.5 pl-2.5 pr-5 text-left shadow-suave"
+                className="aviso-entra vidro-forte pointer-events-auto flex w-full max-w-[420px] items-center gap-3 rounded-full py-2.5 pl-2.5 pr-5 text-left shadow-suave"
               >
                 <Icone tipo={i.tipo} />
                 <span className="min-w-0 flex-1">
@@ -91,7 +91,7 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
 function Icone({ tipo }: { tipo: Tipo }) {
   if (tipo === 'ok')
     return (
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ok text-on-accent">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ok text-solido">
         <svg
           viewBox="0 0 24 24"
           className="size-5"
@@ -106,8 +106,6 @@ function Icone({ tipo }: { tipo: Tipo }) {
       </span>
     )
   return (
-    <span className="aviso-abana grid size-10 shrink-0 place-items-center rounded-full bg-danger text-[20px] font-bold text-on-accent">
-      !
-    </span>
+    <span className="aviso-abana grid size-10 shrink-0 place-items-center rounded-full bg-danger text-[20px] font-bold text-solido">!</span>
   )
 }

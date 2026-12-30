@@ -51,24 +51,28 @@ export function GerirPessoa({ pessoa }: { pessoa: PessoaGerivel }) {
 
   return (
     <div className="flex w-full flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium uppercase tracking-[1.2px]">
+      <div className="flex flex-wrap items-center gap-3 text-[13px] max-md:gap-x-5 max-md:py-1 max-md:text-[14px] font-medium">
         <span className={cn(pessoa.conviteAceiteEm ? 'text-ok' : pendente ? 'text-accent' : 'text-text-dim')}>{estado}</span>
         {pessoa.ativo && (
           <button
             type="button"
             onClick={() => setAberto(aberto === 'convidar' ? null : 'convidar')}
-            className="text-text-mid hover:text-accent"
+            className="toque text-text-mid hover:text-accent"
           >
             {pendente || pessoa.conviteAceiteEm ? tu.novoConvite : tu.convidar}
           </button>
         )}
-        <button type="button" onClick={() => setAberto(aberto === 'editar' ? null : 'editar')} className="text-text-mid hover:text-accent">
+        <button
+          type="button"
+          onClick={() => setAberto(aberto === 'editar' ? null : 'editar')}
+          className="toque text-text-mid hover:text-accent"
+        >
           {tu.editar}
         </button>
         {pessoa.temConta && (
           <ActionForm action={reporAutenticador} resetOnSuccess={false} className="contents">
             <input type="hidden" name="perfilId" value={pessoa.id} />
-            <button type="submit" className="text-text-mid hover:text-accent" title={tu.reporAutenticadorAjuda}>
+            <button type="submit" className="toque text-text-mid hover:text-accent" title={tu.reporAutenticadorAjuda}>
               {tu.reporAutenticador}
             </button>
           </ActionForm>
@@ -118,7 +122,7 @@ export function GerirPessoa({ pessoa }: { pessoa: PessoaGerivel }) {
           action={alterarPessoa}
           resetOnSuccess={false}
           onSuccess={() => setAberto(null)}
-          className="grid gap-3 sm:grid-cols-3 sm:items-end"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end"
         >
           <input type="hidden" name="perfilId" value={pessoa.id} />
           <Field label={tu.nome} name="nome">

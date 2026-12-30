@@ -1,18 +1,21 @@
 import Link from 'next/link'
-import { Download, Plus, Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { ObraCard } from '@/components/obras/ObraCard'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
+import { Exportar } from '@/components/ui/Exportar'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { buttonClass } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Field'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { normalizar } from '@/lib/importar/limpeza'
+import { temModulo } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
 import { eAdmin } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import { criarObra } from '@/modules/obras/actions'
+import { capasDasObras } from '@/modules/fotografias/queries'
 import { obrasVisiveis, proximoCodigoObra } from '@/modules/obras/queries'
 import { ultimoDiaPorObra } from '@/modules/tempos/queries'
 
@@ -40,6 +43,7 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
     .filter((o) => estado === 'todas' || (estado === 'ativa' ? o.estado === 'ativa' : o.estado !== 'ativa'))
     .filter((o) => !termo || normalizar(`${o.codigo} ${o.titulo} ${o.cliente?.nome ?? ''}`).includes(termo))
     .sort((a, b) => Number(b.estado === 'ativa') - Number(a.estado === 'ativa') || (ultimo[b.id] ?? '').localeCompare(ultimo[a.id] ?? ''))
+  const capas = temModulo(eu, 'fotografias') ? capasDasObras() : {}
   const mostradas = encontradas.slice(0, MAX)
   const url = (m: Record<string, string | null>) => {
     const p = new URLSearchParams()
@@ -50,18 +54,15 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
   return (
     <>
       <PageHeader
-        eyebrow={t.titulos.obras}
         titulo={t.titulos.obras}
-        descricao={eu.papel === 'fabricacao' || eu.papel === 'montagem' ? t.obras.descricaoCampo : t.obras.descricaoEscritorio}
+        ajuda={eu.papel === 'fabricacao' || eu.papel === 'montagem' ? t.obras.descricaoCampo : t.obras.descricaoEscritorio}
         acoes={
           eAdmin(eu) && (
             <>
-              <Link href={url({ nova: nova ? null : '1' })} className={buttonClass({ size: 'sm' })}>
+              <Link href={url({ nova: nova ? null : '1' })} className={buttonClass({ className: 'whitespace-nowrap' })}>
                 <Plus size={16} strokeWidth={1.5} /> {t.obras.novaObra}
               </Link>
-              <a href="/admin/obras/exportar" download className={buttonClass({ variant: 'secondary', size: 'sm' })}>
-                <Download size={16} strokeWidth={1.5} /> {t.obras.exportarCsv}
-              </a>
+              <Exportar href="/admin/obras/exportar" label={t.obras.exportarCsv} />
             </>
           )
         }
@@ -69,8 +70,8 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
 
       {nova && (
         <Card className="mb-6">
-          <h2 className="mb-4 text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">{t.obras.novaObra}</h2>
-          <ActionForm action={criarObra} className="grid gap-4 sm:grid-cols-2">
+          <h2 className="mb-4 text-[13px] font-medium text-text-mid">{t.obras.novaObra}</h2>
+          <ActionForm action={criarObra} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={t.obras.nome} name="titulo">
               <Input name="titulo" required placeholder={t.obras.nomeExemplo} autoFocus />
             </Field>
@@ -85,7 +86,7 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
             </Field>
             <div className="flex items-center gap-4 sm:col-span-2">
               <SubmitButton>{t.obras.criar}</SubmitButton>
-              <Link href={url({ nova: null })} className="text-[13px] text-text-mid hover:text-accent">
+              <Link href={url({ nova: null })} className="toque text-[13px] text-text-mid hover:text-accent">
                 {t.rastreador.cancelar}
               </Link>
             </div>
@@ -93,22 +94,30 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
         </Card>
       )}
 
-      <form method="get" className="mb-6 flex flex-wrap items-center gap-3">
+      <form method="get" className="mb-5 flex flex-wrap items-center gap-3 md:mb-6">
         <label className="relative min-w-[240px] flex-1">
           <Search size={18} strokeWidth={1.5} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-dim" />
-          <Input name="q" defaultValue={q} placeholder={t.obras.procurar} aria-label={t.obras.procurar} className="pl-11" />
+          <Input
+            type="search"
+            enterKeyHint="search"
+            name="q"
+            defaultValue={q}
+            placeholder={t.obras.procurar}
+            aria-label={t.obras.procurar}
+            className="pl-11"
+          />
         </label>
         <input type="hidden" name="estado" value={estado} />
-        <button type="submit" className={buttonClass({ variant: 'secondary' })}>
+        <button type="submit" className={buttonClass({ variant: 'secondary', className: 'max-sm:hidden' })}>
           {t.obras.pesquisar}
         </button>
-        <div className="flex gap-2">
+        <div className="flex gap-2 max-sm:w-full">
           {ESTADOS.map((e) => (
             <Link
               key={e}
               href={url({ estado: e })}
               className={cn(
-                'rounded-full px-3.5 py-1.5 text-[13px] font-medium',
+                'rounded-full px-4 py-3 text-center text-[15px] font-medium max-sm:grow max-sm:px-2 sm:py-2.5',
                 estado === e ? 'bg-ink text-on-ink' : 'text-text-mid shadow-[inset_0_0_0_1px_var(--line)] hover:text-accent',
               )}
             >
@@ -121,10 +130,10 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
       {todas.length === 0 && <EmptyState titulo={t.obras.semObras} texto={t.obras.semObrasTexto} />}
       {todas.length > 0 && encontradas.length === 0 && <EmptyState titulo={t.obras.nenhumaEncontrada} />}
       {encontradas.length > MAX && <p className="mb-4 text-[13px] text-text-mid">{t.obras.aMostrar(MAX, encontradas.length)}</p>}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {mostradas.map((o) => (
           <div key={o.id} className={cn(o.estado !== 'ativa' && 'opacity-80')}>
-            <ObraCard obra={o} />
+            <ObraCard obra={o} foto={capas[o.id]} />
           </div>
         ))}
       </div>

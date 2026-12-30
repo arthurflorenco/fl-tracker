@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
+import type { LucideIcon } from 'lucide-react'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { cn } from '@/lib/utils'
@@ -13,6 +14,9 @@ export function Kpi({
   detalhe,
   tom,
   destaque,
+  noite,
+  Icone,
+  className,
 }: {
   label: string
   valor: string
@@ -20,20 +24,34 @@ export function Kpi({
   tom?: 'perigo' | 'ok'
   /** Cartão laranja: o número principal do painel. */
   destaque?: boolean
+  /** Cartão escuro: o segundo número principal. */
+  noite?: boolean
+  Icone?: LucideIcon
+  className?: string
 }) {
   return (
-    <Card destaque={destaque} className="flex flex-col gap-2">
-      <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{label}</p>
-      <p
-        className={cn(
-          'text-[34px] font-light leading-none tracking-[-1.5px] tabular-nums md:text-[40px]',
-          tom === 'perigo' && 'text-danger',
-          tom === 'ok' && 'text-ok',
+    <Card destaque={destaque} noite={noite} className={cn('flex flex-col justify-between gap-4 max-md:p-4 md:gap-6', className)}>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[15px] leading-tight text-text-mid">{label}</p>
+        {Icone && !noite && !destaque && (
+          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--forma-3)] text-white">
+            <Icone size={17} strokeWidth={1.75} />
+          </span>
         )}
-      >
-        {valor}
-      </p>
-      {detalhe && <p className="text-[12px] text-text-mid">{detalhe}</p>}
+      </div>
+      <div>
+        <p
+          className={cn(
+            'numero whitespace-nowrap leading-none',
+            destaque || noite ? 'text-[36px] md:text-[52px]' : 'text-[25px] md:text-[38px]',
+            tom === 'perigo' && 'text-danger',
+            tom === 'ok' && 'text-ok',
+          )}
+        >
+          {valor}
+        </p>
+        {detalhe && <p className="mt-2 text-[13px] md:mt-2.5 text-text-mid">{detalhe}</p>}
+      </div>
     </Card>
   )
 }
@@ -56,8 +74,8 @@ export function CartaoGrafico({
     <Card className={cn('flex min-w-0 flex-col gap-4', className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-[15px] font-medium tracking-[-0.2px]">{titulo}</h3>
-          {subtitulo && <p className="mt-1 text-[12px] text-text-dim">{subtitulo}</p>}
+          <h3 className="text-[20px]">{titulo}</h3>
+          {subtitulo && <p className="mt-1 text-[14px] text-text-mid">{subtitulo}</p>}
         </div>
         {acoes}
       </div>
@@ -90,7 +108,7 @@ export async function Segmentos({ opcoes, atual }: { opcoes: { id: string; label
           scroll={false}
           aria-current={o.id === atual ? 'page' : undefined}
           className={cn(
-            'flex-1 whitespace-nowrap rounded-full px-4 py-2 text-center text-[13px] font-medium transition-colors sm:flex-none',
+            'flex-1 whitespace-nowrap rounded-full px-3 py-2.5 text-center text-[14px] sm:py-2 sm:px-4 font-medium transition-colors sm:flex-none',
             o.id === atual ? 'bg-ink text-on-ink' : 'text-text-mid hover:text-white',
           )}
         >

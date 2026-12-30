@@ -60,6 +60,7 @@ Convenções:
 
 - Fundação completa a funcionar com **dados fictícios em memória** — no Netlify partilhados entre instâncias por Netlify Blobs (`sincronizarDb`/`agendarGravacao` em `lib/mock/store.ts`) (reiniciam quando o servidor reinicia; subir `VERSAO_SEED` em `lib/mock/store.ts` quando o formato muda). O seed gera duas empresas fictícias (Atlântico Alumínios, Ribeira Window Systems), cada uma com ~6 meses de histórico determinístico (7 obras, 4 concluídas, uma com prejuízo, uma em risco); a empresa B tem ids com prefixo `b-`.
 - Esquema SQL escrito e validado com PGlite (`npm run db:verificar`), **ainda não aplicado** num projeto Supabase.
+- Fotografias: ficheiros em `src/lib/fotos-loja.ts` (bucket privado `fotografias/<obraId>/<id>.jpg`, Netlify Blobs na demonstração ou memória), servidos só por `/admin/fotografias/[id]`, que verifica o acesso à obra. Precisam dos módulos `notas`/`fotografias` ligados na empresa.
 - Sem service worker / offline.
 - **Modo demonstração sempre ligado no site publicado**: guia interativo passo a passo, mostrado só na primeira visita de cada browser (`src/components/guia/`, textos em `passos.ts`), faixa "dados fictícios", `/demo/qr` e "Repor dados". Em desenvolvimento desliga-se com `NEXT_PUBLIC_MODO_DEMO=0` no `.env.local`; para a versão real, mudar `src/lib/demo.ts`.
 
@@ -68,8 +69,7 @@ Convenções:
 1. Criar o projeto Supabase, preencher `.env.local`, aplicar `supabase/migrations`.
 2. Trocar `lib/session.ts` por Supabase Auth (convite por email) e `/entrar` por login real.
 3. Trocar `queries.ts`/`actions.ts` de `lib/mock` para Supabase, módulo a módulo (ver `docs/arquitetura.md`).
-4. Fotografias para o bucket privado `fotografias/<obraId>/<id>.jpg` com URLs assinados.
-5. Interface: concluir a tradução EN/PT de todos os ecrãs (`src/i18n/`).
+4. Interface: concluir a tradução EN/PT de todos os ecrãs (`src/i18n/`).
 
 ## Comandos
 

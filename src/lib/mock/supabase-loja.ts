@@ -54,7 +54,8 @@ const s = globalThis as unknown as {
   __sbFoto?: Map<string, string>
 }
 
-async function cliente(): Promise<SupabaseClient> {
+/** Cliente com a chave secreta (só no servidor). Também usado pelas fotografias (lib/fotos-loja.ts). */
+export async function cliente(): Promise<SupabaseClient> {
   if (s.__sbCliente) return s.__sbCliente
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const chave = process.env.SUPABASE_SERVICE_ROLE_KEY

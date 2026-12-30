@@ -14,7 +14,7 @@ export function IdiomaSwitch({ className, grande = false }: { className?: string
     <div
       role="group"
       aria-label={t.idioma.rotulo}
-      className={cn('flex rounded-full bg-dark3 p-0.5 font-semibold tracking-[1px]', grande ? 'text-[15px]' : 'text-[11px]', className)}
+      className={cn('flex rounded-full bg-dark3 p-0.5 font-semibold tracking-[1px]', grande ? 'text-[15px]' : 'text-[12px]', className)}
     >
       {IDIOMAS.map((i) => (
         <button

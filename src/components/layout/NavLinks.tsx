@@ -1,28 +1,29 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   CalendarCheck,
   CalendarRange,
   ChartColumn,
   ClipboardList,
+  Ellipsis,
   Gauge,
   FolderKanban,
   History,
   LayoutGrid,
   LogOut,
-  Menu,
   Settings2,
   Timer,
   Users,
   UsersRound,
-  X,
   Hourglass,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { sair } from '@/app/entrar/actions'
+import { BotaoAnotar } from '@/components/anotar/BotaoAnotar'
 import { Avatar } from '@/components/ui/Avatar'
+import { Gaveta } from '@/components/ui/Gaveta'
 import { IdiomaSwitch } from '@/components/ui/IdiomaSwitch'
 import ThemeSwitch from '@/components/ui/ThemeSwitch'
 
@@ -45,164 +46,175 @@ const ICONES = {
 export interface Item {
   href: string
   label: string
+  /** Nome curto para a barra de baixo do telemóvel (só as páginas que lá podem estar). */
+  curto?: string
   icone: keyof typeof ICONES
-  principal?: boolean
-  contador?: number
+}
+export interface GrupoNav {
+  id: string
+  label: string
+  itens: Item[]
+}
+/** O que se pode anotar nesta empresa (módulos `notas` e `fotografias`). */
+export interface PodeAnotar {
+  comNotas: boolean
+  comFotos: boolean
 }
 
 const ativo = (pathname: string, href: string) => (href === '/admin' ? pathname === '/admin' : pathname.startsWith(href))
 
-/** Lateral em desktop/tablet horizontal. */
-export function SideNav({ itens, rotulo, recolhida }: { itens: Item[]; rotulo: string; recolhida?: boolean }) {
+/** Lateral em desktop/tablet horizontal: páginas por grupos, a atual numa pílula em tinta. */
+export function SideNav({ grupos, rotulo, recolhida }: { grupos: GrupoNav[]; rotulo: string; recolhida?: boolean }) {
   const pathname = usePathname()
   return (
-    <nav className="flex flex-col gap-1" aria-label={rotulo}>
-      {itens.map((i) => {
-        const Icone = ICONES[i.icone]
-        const on = ativo(pathname, i.href)
-        return (
-          <Link
-            key={i.href}
-            href={i.href}
-            data-guia={`nav-${i.icone}`}
-            aria-current={on ? 'page' : undefined}
-            aria-label={recolhida ? i.label : undefined}
-            title={recolhida ? i.label : undefined}
-            className={cn(
-              'group flex items-center gap-3 rounded-2xl py-2.5 text-[14px] font-normal transition-colors',
-              recolhida ? 'justify-center px-0' : 'px-3.5',
-              on ? 'bg-dark2 text-white shadow-suave' : 'text-text-mid hover:bg-dark2/60 hover:text-white',
-            )}
-          >
-            <Icone size={18} strokeWidth={1.5} />
-            {!recolhida && <span className="flex-1">{i.label}</span>}
-            {!recolhida && !!i.contador && <span className="rounded-full bg-ink px-1.5 text-[10px] text-on-ink">{i.contador}</span>}
-          </Link>
-        )
-      })}
+    <nav className="-mx-1 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-1" aria-label={rotulo}>
+      {grupos.map((g, n) => (
+        <div key={g.id} role="group" aria-label={g.label} className="flex flex-col gap-0.5">
+          {recolhida ? (
+            n > 0 && <span className="mx-3 mb-2 border-t border-line" />
+          ) : (
+            <span className="px-4 pb-0.5 text-[13px] font-medium text-text-dim">{g.label}</span>
+          )}
+          {g.itens.map((i) => {
+            const Icone = ICONES[i.icone]
+            const on = ativo(pathname, i.href)
+            return (
+              <Link
+                key={i.href}
+                href={i.href}
+                data-guia={`nav-${i.icone}`}
+                aria-current={on ? 'page' : undefined}
+                aria-label={recolhida ? i.label : undefined}
+                title={recolhida ? i.label : undefined}
+                className={cn(
+                  'flex h-9 shrink-0 items-center gap-3 rounded-full text-[15px] transition-colors',
+                  recolhida ? 'justify-center px-0' : 'px-4',
+                  on ? 'bg-ink text-on-ink' : 'text-white hover:bg-dark3',
+                )}
+              >
+                <Icone size={18} strokeWidth={1.75} className="shrink-0" />
+                {!recolhida && <span className="min-w-0 flex-1 truncate">{i.label}</span>}
+              </Link>
+            )
+          })}
+        </div>
+      ))}
     </nav>
   )
 }
 
+const TECLA = 'flex h-14 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-[24px] px-0.5 text-[12px] font-medium'
+
 /**
- * Telemóvel e tablet: no topo só a pílula da pessoa e o hambúrguer. O hambúrguer abre um menu de vidro
- * com todas as páginas e, em baixo, o idioma, o tema e sair.
+ * Telemóvel e tablet: barra de vidro em baixo com as páginas do dia a dia, o botão de anotar ao centro
+ * e "Mais", que abre todas as páginas, o tema, o idioma e sair.
  */
-export function MenuMovel({
-  itens,
+export function BarraInferior({
+  grupos,
+  anotar,
   rotulo,
   nome,
   papel,
   imagem,
   textos,
 }: {
-  itens: Item[]
+  grupos: GrupoNav[]
+  anotar: PodeAnotar | null
   rotulo: string
   nome: string
   papel: string
   imagem?: string | null
-  textos: { abrir: string; fechar: string; sair: string }
+  textos: { mais: string; maisTitulo: string; fechar: string; sair: string }
 }) {
   const pathname = usePathname()
   const [aberto, setAberto] = useState(false)
-  // Fecha com Esc (e ao tocar num link); enquanto aberto, a página por trás não rola.
-  useEffect(() => {
-    if (!aberto) return
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setAberto(false)
-    window.addEventListener('keydown', esc)
-    const antes = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', esc)
-      document.body.style.overflow = antes
-    }
-  }, [aberto])
-  const primeiro = nome.split(' ')[0]
+  const naBarra = grupos
+    .flatMap((g) => g.itens)
+    .filter((i) => i.curto)
+    .slice(0, 3)
+  const teclas = naBarra.map((i) => {
+    const Icone = ICONES[i.icone]
+    const on = ativo(pathname, i.href)
+    return (
+      <Link key={i.href} href={i.href} aria-current={on ? 'page' : undefined} className={cn(TECLA, on && 'bg-ink text-on-ink')}>
+        <Icone size={21} strokeWidth={1.75} />
+        <span className="max-w-full truncate">{i.curto}</span>
+      </Link>
+    )
+  })
+  const noMais = !naBarra.some((i) => ativo(pathname, i.href))
 
   return (
-    <>
-      <div className="flex items-center gap-2">
-        <span className="vidro flex items-center gap-2.5 rounded-full py-1 pl-1 pr-4">
-          <Avatar nome={nome} imagem={imagem} tamanho={42} />
-          <span className="max-w-[9rem] truncate text-[16px] font-medium">{primeiro}</span>
-        </span>
-        <button
-          type="button"
-          onClick={() => setAberto(true)}
-          aria-expanded={aberto}
-          aria-label={textos.abrir}
-          className="vidro grid size-[52px] place-items-center rounded-full"
-        >
-          <Menu size={26} strokeWidth={2} />
-        </button>
-      </div>
+    <nav
+      aria-label={rotulo}
+      className="vidro-barra no-print fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto grid max-w-[560px] auto-cols-fr grid-flow-col items-center gap-0.5 rounded-[30px] p-1.5 lg:hidden"
+    >
+      {teclas.slice(0, 2)}
+      {anotar && (
+        <BotaoAnotar
+          {...anotar}
+          soIcone
+          className="mx-auto grid size-14 place-items-center rounded-full bg-accent text-on-accent transition-transform active:scale-95"
+        />
+      )}
+      {teclas.slice(2)}
+      <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" className={cn(TECLA, noMais && 'bg-ink text-on-ink')}>
+        <Ellipsis size={21} strokeWidth={1.75} />
+        <span className="max-w-full truncate">{textos.mais}</span>
+      </button>
 
       {aberto && (
-        <div className="fixed inset-0 z-[70] bg-black/25 lg:hidden" onClick={() => setAberto(false)}>
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={rotulo}
-            onClick={(e) => e.stopPropagation()}
-            className="vidro absolute inset-2 flex flex-col rounded-[var(--radius-card)] p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
-          >
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <span className="flex min-w-0 items-center gap-3">
-                <Avatar nome={nome} imagem={imagem} tamanho={52} />
-                <span className="min-w-0">
-                  <span className="block truncate text-[18px] font-medium">{nome}</span>
-                  <span className="block text-[14px] text-text-dim">{papel}</span>
-                </span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setAberto(false)}
-                aria-label={textos.fechar}
-                className="grid size-[52px] shrink-0 place-items-center rounded-full bg-ink text-on-ink"
-              >
-                <X size={26} strokeWidth={2} />
-              </button>
+        <Gaveta titulo={textos.maisTitulo} fechar={textos.fechar} onFechar={() => setAberto(false)} tocarForaFecha>
+          {grupos.map((g) => (
+            <div key={g.id} role="group" aria-label={g.label}>
+              <p className="mb-2 text-[14px] font-medium text-text-dim">{g.label}</p>
+              <ul className="grid grid-cols-2 gap-2">
+                {g.itens.map((i) => {
+                  const Icone = ICONES[i.icone]
+                  const on = ativo(pathname, i.href)
+                  return (
+                    <li key={i.href}>
+                      <Link
+                        href={i.href}
+                        onClick={() => setAberto(false)}
+                        aria-current={on ? 'page' : undefined}
+                        className={cn(
+                          'flex min-h-14 items-center gap-2.5 rounded-[22px] px-3.5 py-2 text-[15px] font-medium leading-tight',
+                          on ? 'bg-ink text-on-ink' : 'bg-dark3 shadow-[inset_0_0_0_1px_var(--line)]',
+                        )}
+                      >
+                        <Icone size={20} strokeWidth={1.75} className="shrink-0" />
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{i.label}</span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
             </div>
-            <nav aria-label={rotulo} className="flex flex-1 flex-col gap-1 overflow-y-auto">
-              {itens.map((i) => {
-                const Icone = ICONES[i.icone]
-                const on = ativo(pathname, i.href)
-                return (
-                  <Link
-                    key={i.href}
-                    href={i.href}
-                    data-guia={`nav-${i.icone}`}
-                    aria-current={on ? 'page' : undefined}
-                    onClick={() => setAberto(false)}
-                    className={cn(
-                      'flex items-center gap-4 rounded-2xl px-4 py-4 text-[20px] tracking-[-0.3px] transition-colors',
-                      on ? 'bg-ink text-on-ink' : 'hover:bg-dark3',
-                    )}
-                  >
-                    <Icone size={26} strokeWidth={1.75} />
-                    <span className="flex-1">{i.label}</span>
-                    {!!i.contador && <span className="rounded-full bg-accent px-2.5 text-[13px] text-on-accent">{i.contador}</span>}
-                  </Link>
-                )
-              })}
-            </nav>
-            <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
-              <div className="flex items-center justify-between gap-2">
-                <ThemeSwitch grande />
-                <IdiomaSwitch grande />
-              </div>
+          ))}
+          <div className="flex flex-col gap-3 border-t border-line pt-4">
+            <div className="flex items-center gap-3">
+              <Avatar nome={nome} imagem={imagem} tamanho={44} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[16px] font-medium">{nome}</span>
+                <span className="block text-[14px] text-text-dim">{papel}</span>
+              </span>
               <form action={sair}>
                 <button
                   type="submit"
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-dark3 px-5 py-3.5 text-[16px] font-medium"
+                  className="flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium shadow-[inset_0_0_0_1px_var(--linha-campo)]"
                 >
-                  <LogOut size={20} strokeWidth={1.5} /> {textos.sair}
+                  <LogOut size={18} strokeWidth={1.75} /> {textos.sair}
                 </button>
               </form>
             </div>
+            <div className="flex items-center justify-between gap-2">
+              <ThemeSwitch grande />
+              <IdiomaSwitch grande />
+            </div>
           </div>
-        </div>
+        </Gaveta>
       )}
-    </>
+    </nav>
   )
 }

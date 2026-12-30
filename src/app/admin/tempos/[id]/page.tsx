@@ -45,7 +45,7 @@ export default async function TempoPage(props: PageProps<'/admin/tempos/[id]'>) 
         titulo={tt.titulo}
         descricao={`${r.perfil?.nome} · ${r.etapa?.nome}${r.atividade ? ` · ${r.atividade.nome}` : ''}${r.elemento ? ` · ${r.elemento.referencia}` : ''}`}
       />
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <Card className="grid grid-cols-2 gap-5">
           <Info label={tt.inicio} valor={f.dataHora(r.inicio)} destaque />
           <Info label={tt.fim} valor={f.dataHora(r.fim)} destaque />
@@ -57,7 +57,7 @@ export default async function TempoPage(props: PageProps<'/admin/tempos/[id]'>) 
 
         {fechar && (
           <Card>
-            <p className="mb-1 text-[12px] font-medium uppercase tracking-[1.2px] text-accent">{tt.terminarRegisto}</p>
+            <p className="mb-1 text-[13px] font-medium text-accent">{tt.terminarRegisto}</p>
             <p className="mb-5 text-[13px] text-text-mid">{tt.terminarTexto}</p>
             <ActionForm action={corrigirTempo} resetOnSuccess={false} className="flex flex-col gap-4">
               <input type="hidden" name="registoId" value={r.id} />
@@ -75,14 +75,14 @@ export default async function TempoPage(props: PageProps<'/admin/tempos/[id]'>) 
 
         {r.fim && !arquivado && !direto && (
           <Card>
-            <p className="mb-1 text-[12px] font-medium uppercase tracking-[1.2px] text-text-dim">{tt.fechado}</p>
+            <p className="mb-1 text-[13px] font-medium text-text-dim">{tt.fechado}</p>
             <p className="text-[14px] text-text-mid">{tt.fechadoTexto}</p>
           </Card>
         )}
 
         {r.fim && direto && (
           <Card>
-            <p className="mb-1 text-[12px] font-medium uppercase tracking-[1.2px] text-accent">{tt.corrigir}</p>
+            <p className="mb-1 text-[13px] font-medium text-accent">{tt.corrigir}</p>
             <p className="mb-5 text-[13px] text-text-mid">{admin ? tt.corrigirAdmin : tt.corrigirProprio}</p>
             <ActionForm action={corrigirTempo} resetOnSuccess={false} className="flex flex-col gap-4">
               <input type="hidden" name="registoId" value={r.id} />
@@ -102,7 +102,7 @@ export default async function TempoPage(props: PageProps<'/admin/tempos/[id]'>) 
                   </Select>
                 </Field>
               )}
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label={tt.inicio} name="inicio">
                   <Input type="datetime-local" name="inicio" step={900} defaultValue={isoParaInputLisboa(r.inicio)} required />
                 </Field>
@@ -120,7 +120,7 @@ export default async function TempoPage(props: PageProps<'/admin/tempos/[id]'>) 
 
         {admin && !arquivado && (
           <Card>
-            <p className="mb-1 text-[12px] font-medium uppercase tracking-[1.2px] text-accent">{tt.arquivarRegisto}</p>
+            <p className="mb-1 text-[13px] font-medium text-accent">{tt.arquivarRegisto}</p>
             <p className="mb-5 text-[13px] text-text-mid">{tt.arquivarTexto}</p>
             <ActionForm action={arquivarTempo} resetOnSuccess={false} className="flex flex-col gap-4">
               <input type="hidden" name="registoId" value={r.id} />

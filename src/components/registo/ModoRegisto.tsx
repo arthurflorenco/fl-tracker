@@ -1,7 +1,7 @@
 'use client'
 import { useI18n } from '@/i18n/client'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
 import { Card } from '@/components/ui/Card'
 import { Field, Select, Textarea } from '@/components/ui/Field'
@@ -45,7 +45,7 @@ interface Props {
   } | null
 }
 
-const grande = 'py-4 text-[17px]'
+const grande = 'text-[17px] md:py-4'
 
 /** Etapa, atividade e elemento — comum a "Iniciar" e "Lançar horas". */
 function CamposTrabalho({
@@ -54,7 +54,10 @@ function CamposTrabalho({
   elementos,
   etapaSugerida,
   elementoSugerido,
-}: Omit<Props, 'obraId' | 'relogio' | 'ativo'>) {
+  aoLado,
+}: Omit<Props, 'obraId' | 'relogio' | 'ativo'> & {
+  /** Campo na mesma linha do elemento, para o botão se ver sem deslizar. */ aoLado?: ReactNode
+}) {
   const [etapa, setEtapa] = useState(etapaSugerida ?? etapas[0]?.id ?? '')
   const { t } = useI18n()
   const atividades = useMemo(() => atividadesPorEtapa[etapa] ?? [], [atividadesPorEtapa, etapa])
@@ -80,16 +83,24 @@ function CamposTrabalho({
           ))}
         </Select>
       </Field>
-      <Field label={t.registo.elemento} name="elementoId">
-        <Select name="elementoId" defaultValue={elementoSugerido ?? ''} className={grande}>
-          <option value="">{t.registo.obraCompleta}</option>
-          {elementos.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.referencia} — {e.descricao}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      <div
+        className={cn(
+          aoLado &&
+            'grid grid-cols-[1fr_1.25fr] gap-2 sm:grid-cols-2 sm:gap-3 max-sm:[&_select]:pl-3 max-sm:[&_select]:pr-7 max-sm:[&_select]:text-[15px]',
+        )}
+      >
+        <Field label={t.registo.elemento} name="elementoId">
+          <Select name="elementoId" defaultValue={elementoSugerido ?? ''} className={grande}>
+            <option value="">{t.registo.obraCompleta}</option>
+            {elementos.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.referencia} — {e.descricao}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {aoLado}
+      </div>
     </>
   )
 }
@@ -155,7 +166,7 @@ export function ModoRegisto(props: Props) {
             aria-selected={modo === id}
             onClick={() => setModo(id)}
             className={cn(
-              'rounded-full py-3 text-[13px] font-medium transition-colors',
+              'rounded-full py-3 text-[15px] font-medium transition-colors',
               modo === id ? 'bg-ink text-on-ink' : 'text-text-mid hover:text-white',
             )}
           >
@@ -166,7 +177,7 @@ export function ModoRegisto(props: Props) {
 
       {modo === 'horas' ? (
         <Card>
-          <ActionForm action={registarHoras} resetOnSuccess={false} onSuccess={novoClientId} className="flex flex-col gap-5">
+          <ActionForm action={registarHoras} resetOnSuccess={false} onSuccess={novoClientId} className="flex flex-col gap-4 md:gap-5">
             <input type="hidden" name="clientId" value={clientId} />
             <input type="hidden" name="obraId" value={obraId} />
             <p className="text-[13px] text-text-mid">{t.registo.lancarTexto}</p>
@@ -195,14 +206,14 @@ export function ModoRegisto(props: Props) {
           <p className="text-[15px]">
             {t.registo.emCursoNoutraObra} <strong className="font-bold">{ativo.obraCodigo}</strong>. {t.registo.termineAntes}
           </p>
-          <Link href={`/admin/obras/${ativo.obraId}/registar`} className="text-[12px] font-medium uppercase tracking-[1.2px] text-accent">
+          <Link href={`/admin/obras/${ativo.obraId}/registar`} className="toque text-[13px] font-medium text-accent">
             {t.registo.irParaObra(ativo.obraCodigo)}
           </Link>
         </Card>
       ) : ativo ? (
         <Card data-guia="registo-terminar" className="flex flex-col gap-6">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-accent">{t.registo.aTrabalhar}</p>
+            <p className="text-[13px] font-medium text-accent">{t.registo.aTrabalhar}</p>
             <p className="mt-2 text-[20px] font-bold leading-tight">
               {ativo.etapa}
               {ativo.atividade ? ` · ${ativo.atividade}` : ''}
@@ -212,7 +223,7 @@ export function ModoRegisto(props: Props) {
           <div className="flex flex-col gap-2">
             <TempoDecorrido
               comecou={ativo.criadoEm}
-              className="text-[48px] font-light leading-none tracking-[-1.5px] tabular-nums md:text-[56px]"
+              className="text-[48px] font-normal leading-none tracking-[-1.5px] tabular-nums md:text-[56px]"
             />
             <PrevisaoRegisto inicio={ativo.inicio} className="text-[13px] text-text-mid tabular-nums" />
           </div>
@@ -234,15 +245,19 @@ export function ModoRegisto(props: Props) {
         </Card>
       ) : (
         <Card data-guia="registo-iniciar">
-          <ActionForm action={iniciarTempo} resetOnSuccess={false} onSuccess={novoClientId} className="flex flex-col gap-5">
+          <ActionForm action={iniciarTempo} resetOnSuccess={false} onSuccess={novoClientId} className="flex flex-col gap-4 md:gap-5">
             <input type="hidden" name="clientId" value={clientId} />
             <input type="hidden" name="obraId" value={obraId} />
-            <CamposTrabalho {...props} />
-            <SeletorHora
-              name="inicio"
-              label={t.registo.comecouAs}
-              opcoes={opcoesHoras(relogio.inicioMin, relogio.inicioPadrao)}
-              agora={relogio.inicioPadrao}
+            <CamposTrabalho
+              {...props}
+              aoLado={
+                <SeletorHora
+                  name="inicio"
+                  label={t.registo.comecouAs}
+                  opcoes={opcoesHoras(relogio.inicioMin, relogio.inicioPadrao)}
+                  agora={relogio.inicioPadrao}
+                />
+              }
             />
             <SubmitButton size="lg" pendente={t.registo.aIniciar}>
               {t.registo.iniciar}

@@ -1,7 +1,7 @@
 'use client'
 import { useActionState } from 'react'
 import type { Resultado } from '@/lib/acao'
-import { cn } from '@/lib/utils'
+import { Select } from '@/components/ui/Select'
 import { useI18n } from '@/i18n/client'
 
 /** Select que grava ao mudar (estado de etapa/elemento). */
@@ -27,23 +27,22 @@ export function SelectEstado({
   return (
     <form action={formAction} className="flex flex-col items-end gap-1">
       <input type="hidden" name={campoId} value={id} />
-      <select
+      <Select
+        id={`${campoId}-${id}`}
+        forma="pilula"
         name="estado"
         defaultValue={valor}
         disabled={disabled || pendente}
         aria-label={label}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
-        className={cn(
-          'rounded-full bg-dark3 px-3 py-2 text-[12px] font-normal text-white outline-none focus:shadow-[inset_0_0_0_2px_var(--accent)] disabled:opacity-50',
-        )}
       >
         {Object.entries(opcoes).map(([k, v]) => (
           <option key={k} value={k}>
             {v}
           </option>
         ))}
-      </select>
-      {estado && !estado.ok && <span className="text-[11px] text-danger">{msg(estado.erro)}</span>}
+      </Select>
+      {estado && !estado.ok && <span className="text-[12px] text-danger">{msg(estado.erro)}</span>}
     </form>
   )
 }

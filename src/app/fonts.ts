@@ -1,4 +1,5 @@
-// Geist (Vercel): letra "grotesca" das referências de design, servida pela própria app (pacote `geist`,
-// sem pedidos à internet na construção). A Pixel Circle (pontos) só nos números grandes de destaque.
+// As letras do website, servidas pela própria app (sem pedidos à internet na construção):
+// Geist (pacote `geist`) no texto; Oxanium (SIL Open Font License) nos títulos e nos números grandes.
+import localFont from 'next/font/local'
 export { GeistSans as fonteSans } from 'geist/font/sans'
-export { GeistPixelCircle as fontePixel } from 'geist/font/pixel/circle'
+export const fonteTitulo = localFont({ src: './oxanium.woff2', weight: '200 800', variable: '--font-oxanium', display: 'swap' })

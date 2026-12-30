@@ -2,18 +2,22 @@
 import { revalidatePath } from 'next/cache'
 import { db, novoId } from '@/lib/mock/store'
 import { exigirSessao } from '@/lib/session'
+import { temModulo } from '@/lib/modulos'
 import { podeVerObra } from '@/lib/permissions'
-import { falhaValidacao, lerForm, type Resultado } from '@/lib/acao'
+import { falhaValidacao, lerForm, naoEncontrado, semPermissao, type Resultado } from '@/lib/acao'
 import { registarHistorico } from '@/modules/auditoria/registar'
 import { acessoObra } from '@/modules/equipas/queries'
+import { contextoDaObra } from '@/modules/obras/contexto'
 import { TIPO_NOTA_LABEL, novaNotaSchema } from './schema'
 
 export async function criarNota(_: Resultado | null, formData: FormData): Promise<Resultado> {
   const eu = await exigirSessao()
+  if (!temModulo(eu, 'notas')) return semPermissao()
   const v = novaNotaSchema.safeParse(lerForm(formData))
   if (!v.success) return falhaValidacao(v.error)
   if (!podeVerObra(eu, acessoObra(v.data.obraId))) return { ok: false, erro: 'Não tem acesso a esta obra.' }
   const d = db()
+  if (!contextoDaObra(v.data)) return naoEncontrado('Elemento')
   if (d.notas.some((n) => n.clientId === v.data.clientId)) return { ok: true }
   const nota = {
     id: novoId(),

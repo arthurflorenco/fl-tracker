@@ -41,7 +41,7 @@ export async function ResumoObra({ empresaId, obraId, etapas }: { empresaId: str
         )}
       </div>
 
-      <section className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 max-xl:[&>*:last-child]:col-span-2 md:gap-4 xl:grid-cols-5">
         <Kpi
           label={tr.valorContratado}
           valor={f.euro(r.valorContratado)}
@@ -80,7 +80,7 @@ export async function ResumoObra({ empresaId, obraId, etapas }: { empresaId: str
         />
       </section>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <CartaoGrafico titulo={tr.previstoVsReal} subtitulo={tr.previstoVsRealSub}>
           {etapasComDados.length ? (
             <>
@@ -169,7 +169,7 @@ export async function ResumoObra({ empresaId, obraId, etapas }: { empresaId: str
         </CartaoGrafico>
       </div>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1.6fr_1fr]">
         <section>
           <SectionTitle>{tr.custosDiretos}</SectionTitle>
           <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
@@ -185,7 +185,7 @@ export async function ResumoObra({ empresaId, obraId, etapas }: { empresaId: str
                 <div className="flex items-center gap-4">
                   <span className="text-[15px] font-bold tabular-nums">{f.euro(c.valor, { cent: true })}</span>
                   <form action={arquivarCustoDireto.bind(null, c.id)}>
-                    <button type="submit" className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-mid hover:text-accent">
+                    <button type="submit" className="toque text-[13px] font-medium text-text-mid hover:text-accent">
                       {tr.arquivar}
                     </button>
                   </form>

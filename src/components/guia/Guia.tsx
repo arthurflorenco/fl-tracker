@@ -1,10 +1,12 @@
 'use client'
 import { useI18n } from '@/i18n/client'
 import { usePathname, useRouter } from 'next/navigation'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { Compass, RotateCcw } from 'lucide-react'
 import { entrar } from '@/app/entrar/actions'
 import { reporDemo } from '@/app/demo/actions'
+import { cn } from '@/lib/utils'
 import { buttonClass } from '@/components/ui/Button'
 import { Destaque } from './Destaque'
 import { PASSOS, type Passo } from './passos'
@@ -42,6 +44,20 @@ function gravar(e: Estado) {
   } catch {}
 }
 
+/** No telemóvel e no tablet, o botão do guia fica na barra de cima; no ecrã de entrada e no computador flutua. */
+const estreito = '(max-width: 1023px)'
+const lerLugar = () => (window.matchMedia(estreito).matches ? document.getElementById('lugar-guia') : null)
+function seguirLugar(avisar: () => void) {
+  const m = window.matchMedia(estreito)
+  const o = new MutationObserver(avisar)
+  m.addEventListener('change', avisar)
+  o.observe(document.body, { childList: true, subtree: true })
+  return () => {
+    m.removeEventListener('change', avisar)
+    o.disconnect()
+  }
+}
+
 /** O passo vê-se nesta página e com esta pessoa? */
 const noSitio = (p: Passo, pathname: string, perfilId: string | null) =>
   p.pagina === '*' || (p.pagina === pathname && (p.perfil === null || p.perfil === perfilId))
@@ -52,6 +68,7 @@ const noSitio = (p: Passo, pathname: string, perfilId: string | null) =>
  */
 export function Guia({ perfilId }: { perfilId: string | null }) {
   const pathname = usePathname()
+  const lugar = useSyncExternalStore(seguirLugar, lerLugar, () => null)
   const router = useRouter()
   const [estado, setEstado] = useState<Estado | null>(null)
 
@@ -103,16 +120,25 @@ export function Guia({ perfilId }: { perfilId: string | null }) {
         numero={estado.passo + 1}
         total={PASSOS.length}
         podeVoltar={!!antes && !antes.ate && !antes.acao && noSitio(antes, pathname, perfilId)}
-        onSeguinte={seguinte}
+        // Sem o alvo à vista (no telemóvel, parte do menu está em "Mais"), "Seguinte" abre a página do passo.
+        onSeguinte={() => (paginaSeguinte && paginaSeguinte !== pathname ? router.push(paginaSeguinte) : seguinte())}
         onAnterior={anterior}
         onSair={sair}
       />
     )
   }
 
-  const pill = 'card-premium flex items-center gap-2 bg-dark2 px-4 py-3 text-[11px] font-medium uppercase tracking-[1.2px]'
-  return (
-    <div className="no-print fixed bottom-[calc(80px+env(safe-area-inset-bottom))] right-4 z-[90] flex flex-col items-end gap-2 lg:bottom-6 lg:right-6">
+  const pill = cn(
+    'flex items-center gap-2 rounded-full text-[13px] font-medium',
+    lugar ? 'min-h-11 px-3.5 shadow-[inset_0_0_0_1px_var(--linha-campo)]' : 'vidro-forte px-4 py-3',
+  )
+  const botao = (
+    <div
+      className={cn(
+        'no-print z-[90] flex gap-2',
+        lugar ? 'relative flex-col-reverse items-end' : 'fixed bottom-6 right-4 flex-col items-end lg:right-6',
+      )}
+    >
       {estado.ativo ? (
         <Continuar passo={passo} perfilId={perfilId} className={`${pill} text-accent`} />
       ) : (
@@ -125,6 +151,7 @@ export function Guia({ perfilId }: { perfilId: string | null }) {
       )}
     </div>
   )
+  return lugar ? createPortal(botao, lugar) : botao
 }
 
 /** O cliente saiu do percurso: volta à página (e à pessoa) do passo atual. */
@@ -165,7 +192,7 @@ function MenuGuia({
   return (
     <>
       {aberto && (
-        <div className="card-premium flex w-[260px] flex-col gap-2 bg-dark2 p-4">
+        <div className="vidro-forte flex w-[260px] flex-col gap-2 rounded-[22px] p-4 max-lg:[#lugar-guia_&]:absolute max-lg:[#lugar-guia_&]:bg-(--solido)! max-lg:[#lugar-guia_&]:right-0 max-lg:[#lugar-guia_&]:top-[calc(100%+12px)]">
           {retomar && (
             <button type="button" onClick={retomar} className={buttonClass({ size: 'sm' })}>
               {t.guia.continuar}
@@ -179,7 +206,7 @@ function MenuGuia({
               <RotateCcw size={14} strokeWidth={1.5} /> {t.guia.reporDados}
             </button>
           </form>
-          <p className="text-[11px] leading-snug text-text-dim">{t.guia.reporTexto}</p>
+          <p className="text-[12px] leading-snug text-text-dim">{t.guia.reporTexto}</p>
         </div>
       )}
       <button type="button" onClick={() => setAberto((v) => !v)} aria-expanded={aberto} className={`${className} hover:text-accent`}>

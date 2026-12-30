@@ -49,7 +49,7 @@ export function HoraQuartos({ label, value, onChange, min = '00:00', max = '24:0
   return (
     <div className={cn('flex items-center justify-between gap-3', className)}>
       {name && <input type="hidden" name={name} value={value} />}
-      <span className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{label}</span>
+      <span className="text-[13px] font-medium text-text-dim">{label}</span>
       <div className="flex items-center gap-1">
         <button
           type="button"
@@ -64,7 +64,7 @@ export function HoraQuartos({ label, value, onChange, min = '00:00', max = '24:0
           type="button"
           onClick={() => setAberto(true)}
           aria-label={t.rastreador.escolherHora(label)}
-          className="min-w-[4.4ch] text-[32px] font-light leading-none tracking-[-1px] tabular-nums hover:text-accent"
+          className="min-h-12 min-w-[4.4ch] text-[32px] font-normal leading-none tracking-[-1px] tabular-nums hover:text-accent"
         >
           {value}
         </button>
@@ -137,8 +137,8 @@ function Gaveta({
       >
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line sm:hidden" />
         <div className="mb-4 flex items-baseline justify-between">
-          <p className="text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{label}</p>
-          <button type="button" onClick={onFechar} className="text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">
+          <p className="text-[13px] font-medium text-text-dim">{label}</p>
+          <button type="button" onClick={onFechar} className="-my-3 py-3 text-[14px] font-medium text-text-mid">
             {t.rastreador.cancelar}
           </button>
         </div>

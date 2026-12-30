@@ -104,9 +104,9 @@ export const PASSOS: Passo[] = [
     alvo: 'obra-registar',
     titulo: { pt: 'A página da obra', en: 'The project page', de: 'Die Seite des Auftrags' },
     texto: {
-      pt: 'Etapas, elementos (janelas, portas, estores…), tempos, notas e fotografias, tudo num só sítio. Para registar o trabalho, clique em Registar.',
+      pt: 'Etapas, elementos (janelas, portas, estores…), tempos, notas e fotografias, tudo num só sítio. Para registar o trabalho, clique em Registar horas.',
       en: 'Stages, items (windows, doors, shutters…), time, notes and photos, all in one place. To log work, click Log time.',
-      de: 'Etappen, Elemente (Fenster, Türen, Storen…), Zeit, Notizen und Fotos an einem Ort. Um Arbeit zu erfassen, klicken Sie auf Erfassen.',
+      de: 'Etappen, Elemente (Fenster, Türen, Storen…), Zeit, Notizen und Fotos an einem Ort. Um Arbeit zu erfassen, klicken Sie auf Stunden erfassen.',
     },
     ate: { pagina: `${obra}/registar` },
   },

@@ -84,11 +84,11 @@ export default async function RegistarPage(props: PageProps<'/admin/registar'>) 
 
   return (
     <>
-      <PageHeader eyebrow={t.nav.registar} titulo={t.rastreador.titulo} descricao={t.rastreador.descricao} />
+      <PageHeader eyebrow={t.nav.registar} titulo={t.rastreador.titulo} ajuda={t.rastreador.descricao} />
 
       <div className="flex flex-col gap-6">
         {comPresenca && !presencaHoje && !ePossivelFolga(hoje) && (
-          <Link href="/admin/presenca" className="block text-[13px] text-text-mid hover:text-accent">
+          <Link href="/admin/presenca" className="toque block text-[13px] text-text-mid hover:text-accent">
             {t.presenca.lembrete} <span className="text-accent">{t.presenca.registarAgora} →</span>
           </Link>
         )}

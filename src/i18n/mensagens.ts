@@ -110,6 +110,8 @@ export const MENSAGENS_EN: Record<string, string> = {
   // Notas, fotografias, equipas, utilizadores
   'Nota guardada.': 'Note saved.',
   'Fotografia guardada.': 'Photo saved.',
+  'Fotografia arquivada.': 'Photo archived.',
+  'Não foi possível guardar a fotografia. Tente de novo.': 'The photo could not be saved. Try again.',
   'Equipa criada.': 'Team created.',
   'Já existe um utilizador com este email.': 'A user with this email already exists.',
   'Email ou palavra-passe errados.': 'Wrong email or password.',
@@ -240,6 +242,8 @@ export const MENSAGENS_DE: Record<string, string> = {
   // Notas, fotografias, equipas, utilizadores
   'Nota guardada.': 'Notiz gespeichert.',
   'Fotografia guardada.': 'Foto gespeichert.',
+  'Fotografia arquivada.': 'Foto archiviert.',
+  'Não foi possível guardar a fotografia. Tente de novo.': 'Das Foto konnte nicht gespeichert werden. Versuchen Sie es erneut.',
   'Equipa criada.': 'Team erstellt.',
   'Já existe um utilizador com este email.': 'Es gibt bereits einen Benutzer mit dieser E-Mail.',
   'Email ou palavra-passe errados.': 'E-Mail oder Passwort falsch.',

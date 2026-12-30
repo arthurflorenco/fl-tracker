@@ -47,7 +47,7 @@ export function UseiHoras({ perfilId, hoje, admin, rotulo }: { perfilId: string;
                   <Input id="dia" type="date" name="dia" defaultValue={hoje} required />
                 </Field>
                 <div>
-                  <p className="mb-2 text-[11px] font-medium uppercase tracking-[1.2px] text-text-dim">{th.quantas}</p>
+                  <p className="mb-2 text-[13px] font-medium text-text-dim">{th.quantas}</p>
                   <div className="flex items-center justify-between rounded-[var(--radius-ctl)] bg-dark2 px-3 py-2">
                     <button
                       type="button"
@@ -57,7 +57,7 @@ export function UseiHoras({ perfilId, hoje, admin, rotulo }: { perfilId: string;
                     >
                       <Minus size={18} />
                     </button>
-                    <span className="numero-pixel text-[34px] tabular-nums">{f.duracao(minutos)}</span>
+                    <span className="numero text-[34px] tabular-nums">{f.duracao(minutos)}</span>
                     <button
                       type="button"
                       aria-label="+15 min"
@@ -85,7 +85,7 @@ export function UseiHoras({ perfilId, hoje, admin, rotulo }: { perfilId: string;
                   <SubmitButton size="lg" className="w-full rounded-full normal-case tracking-normal">
                     {th.guardar}
                   </SubmitButton>
-                  <button type="button" onClick={() => setAberta(false)} className="text-[12px] text-text-mid hover:text-accent">
+                  <button type="button" onClick={() => setAberta(false)} className="toque text-[12px] text-text-mid hover:text-accent">
                     {th.cancelar}
                   </button>
                 </div>

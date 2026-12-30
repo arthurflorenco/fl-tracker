@@ -1,25 +1,36 @@
 import type { ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 
-/** Cabeçalho de página: sobretítulo pequeno + título grande em frase normal. */
+/**
+ * Cabeçalho de página: sobretítulo pequeno + título grande em frase normal.
+ * No telemóvel fica baixo: a `ajuda` e os sobretítulos só de texto (repetem o menu) não aparecem, e as ações ficam ao
+ * lado do título quando cabem.
+ */
 export function PageHeader({
   eyebrow,
   titulo,
   descricao,
+  ajuda,
   acoes,
 }: {
   eyebrow?: ReactNode
   titulo: ReactNode
   descricao?: ReactNode
+  /** Explica a página; só no computador. */
+  ajuda?: ReactNode
   acoes?: ReactNode
 }) {
   return (
-    <header className="mb-6 flex flex-col gap-5 md:mb-8 md:flex-row md:items-end md:justify-between">
-      <div className="min-w-0">
-        {eyebrow && <p className="text-[12px] font-medium uppercase tracking-[1.2px] text-text-dim">{eyebrow}</p>}
-        <h1 className="mt-1.5 text-[32px] font-medium leading-[1.05] tracking-[-1px] md:text-[44px] md:tracking-[-1.5px]">{titulo}</h1>
-        {descricao && <div className="mt-2 max-w-[60ch] text-[14px] font-light text-text-mid md:text-[15px]">{descricao}</div>}
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-x-3 gap-y-4 md:mb-8 md:flex-nowrap md:gap-5">
+      <div className="min-w-0 max-md:grow">
+        {eyebrow && (
+          <p className={cn('mb-1.5 text-[14px] font-medium text-text-mid', typeof eyebrow === 'string' && 'max-md:hidden')}>{eyebrow}</p>
+        )}
+        <h1 className="text-[32px] leading-[1.05] md:text-[48px]">{titulo}</h1>
+        {descricao && <div className="mt-2 max-w-[60ch] text-[15px] text-text-mid md:text-[16px]">{descricao}</div>}
+        {ajuda && <div className="mt-2 hidden max-w-[60ch] text-[16px] text-text-mid md:block">{ajuda}</div>}
       </div>
-      {acoes && <div className="flex flex-wrap gap-3">{acoes}</div>}
+      {acoes && <div className="flex items-center justify-end gap-2 max-md:grow md:flex-wrap md:gap-3">{acoes}</div>}
     </header>
   )
 }
@@ -27,7 +38,7 @@ export function PageHeader({
 export function SectionTitle({ children, acoes }: { children: ReactNode; acoes?: ReactNode }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-4">
-      <h2 className="text-[12px] font-medium uppercase tracking-[1.2px] text-text-mid">{children}</h2>
+      <h2 className="text-[20px]">{children}</h2>
       {acoes}
     </div>
   )
