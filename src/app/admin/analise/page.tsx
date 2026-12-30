@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
+import { PainelEmpresa } from '@/components/financeiro/PainelEmpresa'
 import { BadgeFinanceiro, CartaoGrafico, Segmentos } from '@/components/financeiro/Kpi'
 import { CORES, GraficoArea, GraficoBarras } from '@/components/graficos/Graficos'
 import { Card } from '@/components/ui/Card'
@@ -23,7 +24,8 @@ export default async function AnalisePage(props: PageProps<'/admin/analise'>) {
   const { t } = await getI18n()
   const ta = t.analise
   const sp = await props.searchParams
-  const tab = sp.tab === 'funcionarios' ? 'funcionarios' : 'obras'
+  const tab = sp.tab === 'funcionarios' || sp.tab === 'empresa' ? sp.tab : 'obras'
+  const periodo = (PERIODOS as readonly string[]).includes(String(sp.periodo)) ? (sp.periodo as Periodo) : '90d'
 
   return (
     <>
@@ -34,16 +36,23 @@ export default async function AnalisePage(props: PageProps<'/admin/analise'>) {
         tabs={[
           { id: 'obras', label: ta.tabObras },
           { id: 'funcionarios', label: ta.tabFuncionarios },
+          { id: 'empresa', label: ta.tabEmpresa },
         ]}
       />
-      {tab === 'obras' ? (
+      {tab === 'empresa' ? (
+        <>
+          <div className="mb-4 flex">
+            <Segmentos
+              atual={periodo}
+              opcoes={PERIODOS.map((p) => ({ id: p, label: t.rotulos.periodo[p], href: `/admin/analise?tab=empresa&periodo=${p}` }))}
+            />
+          </div>
+          <PainelEmpresa empresaId={eu.empresaId} periodo={periodo} />
+        </>
+      ) : tab === 'obras' ? (
         <Obras empresaId={eu.empresaId} selecionadas={lista(sp.c)} />
       ) : (
-        <Funcionarios
-          empresaId={eu.empresaId}
-          periodo={(PERIODOS as readonly string[]).includes(String(sp.periodo)) ? (sp.periodo as Periodo) : '90d'}
-          selecionadas={lista(sp.p)}
-        />
+        <Funcionarios empresaId={eu.empresaId} periodo={periodo} selecionadas={lista(sp.p)} />
       )}
     </>
   )

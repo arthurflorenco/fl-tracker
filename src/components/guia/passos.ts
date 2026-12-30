@@ -169,12 +169,12 @@ export const PASSOS: Passo[] = [
     id: 'painel-administracao',
     pagina: '/admin',
     perfil: ADMINISTRACAO,
-    alvo: 'painel-empresa',
+    alvo: 'painel-numeros',
     titulo: { pt: 'O painel da administração', en: 'The management dashboard', de: 'Die Übersicht der Administration' },
     texto: {
-      pt: 'Valor das obras, margem real e projetada, horas registadas e obras em risco, no período escolhido. Mais abaixo, gráficos de horas por semana e por etapa e de valor vs. custo. Os valores em euros só aparecem a quem tem o papel de administração.',
-      en: 'Project value, actual and projected margin, hours logged and projects at risk, for the chosen period. Further down, charts of hours per week and per stage, and value vs. cost. Euro amounts are only shown to the management role.',
-      de: 'Auftragswert, effektive und erwartete Marge, erfasste Stunden und gefährdete Aufträge für den gewählten Zeitraum. Weiter unten Diagramme der Stunden pro Woche und pro Etappe sowie Wert vs. Kosten. Beträge sieht nur die Rolle Administration.',
+      pt: 'Quanto está feito nas obras em curso, o que está atrasado, quem está a trabalhar e a margem prevista. Mais abaixo, o que precisa de atenção. Os valores em euros e os gráficos estão na Análise e só aparecem a quem tem o papel de administração.',
+      en: 'How far along the current projects are, what is late, who is working and the projected margin. Further down, what needs attention. Euro amounts and charts are in Analytics and only appear to people with the management role.',
+      de: 'Wie weit die laufenden Aufträge sind, was verspätet ist, wer gerade arbeitet und die erwartete Marge. Weiter unten steht, was Aufmerksamkeit braucht. Eurobeträge und Diagramme sind in der Analyse und erscheinen nur für Personen mit der Rolle Administration.',
     },
   },
   {
@@ -230,8 +230,8 @@ export const PASSOS: Passo[] = [
       de: 'Der Auftrag aus Sicht der Administration',
     },
     texto: {
-      pt: 'A administração vê também o Resumo financeiro desta obra: custos, margem e projeção até ao fim. Agora abra o separador Histórico.',
-      en: "Management also sees this project's financial Summary: costs, margin and projection to completion. Now open the History tab.",
+      pt: 'A administração vê também os custos, as horas previstas e a margem desta obra. Agora abra o separador Histórico.',
+      en: "Management also sees this project's costs, planned hours and margin. Now open the History tab.",
       de: 'Die Administration sieht bei diesem Auftrag auch die finanzielle Übersicht: Kosten, Marge und Prognose bis zum Abschluss. Öffnen Sie jetzt den Reiter Verlauf.',
     },
     ate: { elemento: 'obra-historico' },

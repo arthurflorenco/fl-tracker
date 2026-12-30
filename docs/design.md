@@ -14,6 +14,15 @@ A app usa-se sobretudo no telemóvel, muitas vezes com uma mão. Rever cada ecr�
 - **Grelhas** com colunas só a partir de `md`/`lg` levam sempre `grid-cols-1`; sem isso o conteúdo alarga a página.
 - **Exportar** é só ícone; filtros e formulários secundários abrem com um toque ou têm um atalho no cabeçalho.
 
+## Menos de cada vez
+
+Cada ecrã de entrada responde a uma pergunta com **um** número grande; o resto fica a um toque.
+
+- **Painel:** anel com o progresso médio, quatro indicadores, a próxima entrega com a capa, o que precisa de atenção (uma linha por obra) e as obras em barras. Os gráficos da empresa estão em Análise › Empresa.
+- **Página da obra** (`VisaoObra`): a capa ao centro com o nome e "Registar horas"; de um lado o estado e os alertas, do outro os valores com barras. Os euros só aparecem à administração; as equipas veem as horas por etapa.
+- **Relatório de horas:** quanto do tempo de presença já está lançado, pessoas e obras em barras; gráficos e tabelas em "Ver gráficos e tabelas".
+- Componentes: `Anel`, `Barras`, `CapaObra` (a fotografia mais recente ou, sem fotografias, um desenho da fachada).
+
 ## Cores (tokens)
 
 O estilo do website da FL Tracker, com superfícies de **vidro**: fundo névoa com papel quadriculado e grandes formas

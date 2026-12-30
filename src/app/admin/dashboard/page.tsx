@@ -6,6 +6,8 @@ import { buttonClass } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import { Exportar } from '@/components/ui/Exportar'
 import { Desliza } from '@/components/ui/Desliza'
+import { Anel } from '@/components/ui/Anel'
+import { Barras } from '@/components/ui/Barras'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -58,6 +60,14 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
   const pend = comPlanilhas ? pendentes(eu.empresaId) : null
   const porEnviar = pend ? pend.horas.length + pend.presencas.length : 0
 
+  // O número principal: das horas de presença, quantas já estão lançadas em obras.
+  const pctLancado =
+    d.comPresenca && d.temPresencas && d.totais.presente > 0
+      ? Math.round(((d.totais.presente - d.totais.porLancar) / d.totais.presente) * 100)
+      : null
+  const maiorPessoa = Math.max(1, ...d.porPessoa.map((p) => p.lancado))
+  const maiorObra = Math.max(1, ...d.porObra.map((o) => o.minutos))
+
   return (
     <>
       <PageHeader
@@ -89,160 +99,222 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
         <EmptyState titulo={td.semDados} texto={td.semDadosTexto} />
       ) : (
         <div className="flex flex-col gap-6">
-          <div className="grid grid-cols-2 gap-3 max-md:[&>*:last-child:nth-child(odd)]:col-span-2 md:grid-cols-3 xl:grid-cols-6">
-            <Numero label={td.lancadas} valor={f.horas(h1(d.totais.lancado))} destaque />
-            {d.comPresenca && d.temPresencas && (
-              <>
-                <Numero label={td.presentes} valor={f.horas(h1(d.totais.presente))} />
-                <Numero
-                  label={td.porLancar}
-                  valor={f.horas(h1(d.totais.porLancar))}
-                  aviso={d.totais.presente > 0 && d.totais.porLancar / d.totais.presente > 0.1}
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+            <Card className="flex items-center gap-5 md:max-xl:col-span-2 xl:flex-col xl:justify-center xl:gap-6">
+              {pctLancado != null && (
+                <Anel valor={pctLancado} label={td.lancadoDoPresente} className="size-[132px] xl:size-[210px]">
+                  <span className="numero block text-[34px] leading-none xl:text-[56px]">{pctLancado}%</span>
+                </Anel>
+              )}
+              <div className="min-w-0 xl:text-center">
+                {pctLancado != null ? (
+                  <p className="text-[17px] font-medium leading-snug">{td.lancadoDoPresente}</p>
+                ) : (
+                  <p className="text-[15px] text-text-mid">{td.lancadas}</p>
+                )}
+                <p
+                  className={cn('mt-1 tabular-nums', pctLancado != null ? 'text-[15px] text-text-mid' : 'numero text-[52px] leading-none')}
+                >
+                  {f.horas(h1(d.totais.lancado))}
+                </p>
+                {pctLancado != null && d.totais.porLancar > 0 && (
+                  <p className="mt-1 text-[15px] font-medium text-danger">
+                    {td.porLancar}: {f.horas(h1(d.totais.porLancar))}
+                  </p>
+                )}
+              </div>
+            </Card>
+            <Cartao titulo={td.porPessoa}>
+              <Barras
+                linhas={d.porPessoa
+                  .filter((p) => p.lancado > 0)
+                  .slice(0, 5)
+                  .map((p) => ({
+                    id: p.perfilId,
+                    href: com({ pessoa: p.perfilId }),
+                    nome: nome(p.perfilId),
+                    valor: f.horas(h1(p.lancado)),
+                    pct: (p.lancado / maiorPessoa) * 100,
+                  }))}
+              />
+            </Cartao>
+            <Cartao titulo={td.topObras}>
+              <Barras
+                linhas={d.porObra.slice(0, 5).map((o) => ({
+                  id: o.obraId,
+                  href: com({ obra: o.obraId }),
+                  nome: obra(o.obraId)?.titulo ?? o.obraId,
+                  valor: f.horas(h1(o.minutos)),
+                  pct: (o.minutos / maiorObra) * 100,
+                }))}
+              />
+            </Cartao>
+          </div>
+
+          <details className="group">
+            <summary
+              className={buttonClass({ variant: 'secondary', className: 'w-full list-none md:w-auto [&::-webkit-details-marker]:hidden' })}
+            >
+              {td.maisDetalhe}
+              <ChevronDown size={18} strokeWidth={1.75} className="transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="mt-4 flex flex-col gap-6">
+              <div className="grid grid-cols-2 gap-3 max-md:[&>*:last-child:nth-child(odd)]:col-span-2 md:grid-cols-3 xl:grid-cols-6">
+                <Numero label={td.lancadas} valor={f.horas(h1(d.totais.lancado))} destaque />
+                {d.comPresenca && d.temPresencas && (
+                  <>
+                    <Numero label={td.presentes} valor={f.horas(h1(d.totais.presente))} />
+                    <Numero
+                      label={td.porLancar}
+                      valor={f.horas(h1(d.totais.porLancar))}
+                      aviso={d.totais.presente > 0 && d.totais.porLancar / d.totais.presente > 0.1}
+                    />
+                  </>
+                )}
+                <Numero label={td.pessoas} valor={String(d.totais.pessoas)} />
+                <Numero label={td.obras} valor={String(d.totais.obras)} />
+                {d.totais.km > 0 && <Numero label={td.km} valor={`${f.numero(Math.round(d.totais.km))} km`} />}
+              </div>
+
+              <Cartao titulo={td.porSemana}>
+                <GraficoArea
+                  dados={d.porSemana.map(([semana, m]) => ({ semana, h: h1(m) }))}
+                  x="semana"
+                  formatoX="semana"
+                  formato="horas"
+                  series={[{ chave: 'h', label: td.lancadas }]}
                 />
-              </>
-            )}
-            <Numero label={td.pessoas} valor={String(d.totais.pessoas)} />
-            <Numero label={td.obras} valor={String(d.totais.obras)} />
-            {d.totais.km > 0 && <Numero label={td.km} valor={`${f.numero(Math.round(d.totais.km))} km`} />}
-          </div>
+              </Cartao>
 
-          <Cartao titulo={td.porSemana}>
-            <GraficoArea
-              dados={d.porSemana.map(([semana, m]) => ({ semana, h: h1(m) }))}
-              x="semana"
-              formatoX="semana"
-              formato="horas"
-              series={[{ chave: 'h', label: td.lancadas }]}
-            />
-          </Cartao>
+              <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+                <Cartao titulo={td.porTarefa} subtitulo={td.cliqueParaFiltrar}>
+                  <GraficoBarras
+                    dados={d.porTarefa.map(([tarefa, m]) => ({ tarefa, h: h1(m) }))}
+                    x="tarefa"
+                    horizontal
+                    formato="horas"
+                    altura={Math.max(220, d.porTarefa.length * 30)}
+                    series={[{ chave: 'h', label: td.lancadas }]}
+                  />
+                  <ListaLinks itens={d.porTarefa.map(([tarefa, m]) => ({ href: com({ tarefa }), label: tarefa, valor: f.duracao(m) }))} />
+                </Cartao>
+                <Cartao titulo={td.topObras} subtitulo={td.cliqueParaFiltrar}>
+                  <GraficoBarras
+                    dados={d.porObra.slice(0, 10).map((o) => ({ obra: obra(o.obraId)?.titulo ?? o.obraId, h: h1(o.minutos) }))}
+                    x="obra"
+                    horizontal
+                    formato="horas"
+                    altura={320}
+                    series={[{ chave: 'h', label: td.lancadas, cor: CORES[1] }]}
+                  />
+                </Cartao>
+              </div>
 
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-            <Cartao titulo={td.porTarefa} subtitulo={td.cliqueParaFiltrar}>
-              <GraficoBarras
-                dados={d.porTarefa.map(([tarefa, m]) => ({ tarefa, h: h1(m) }))}
-                x="tarefa"
-                horizontal
-                formato="horas"
-                altura={Math.max(220, d.porTarefa.length * 30)}
-                series={[{ chave: 'h', label: td.lancadas }]}
-              />
-              <ListaLinks itens={d.porTarefa.map(([tarefa, m]) => ({ href: com({ tarefa }), label: tarefa, valor: f.duracao(m) }))} />
-            </Cartao>
-            <Cartao titulo={td.topObras} subtitulo={td.cliqueParaFiltrar}>
-              <GraficoBarras
-                dados={d.porObra.slice(0, 10).map((o) => ({ obra: obra(o.obraId)?.titulo ?? o.obraId, h: h1(o.minutos) }))}
-                x="obra"
-                horizontal
-                formato="horas"
-                altura={320}
-                series={[{ chave: 'h', label: td.lancadas, cor: CORES[1] }]}
-              />
-            </Cartao>
-          </div>
+              <Cartao titulo={td.porPessoa} subtitulo={d.comPresenca && d.temPresencas ? td.porPessoaSub : undefined}>
+                {d.comPresenca && d.temPresencas && d.porPessoa.some((p) => p.presente > 0) && (
+                  <GraficoBarras
+                    dados={d.porPessoa
+                      .filter((p) => p.presente > 0)
+                      .map((p) => ({ pessoa: nome(p.perfilId), presente: h1(p.presente), lancado: h1(p.lancadoComPresenca) }))}
+                    x="pessoa"
+                    formato="horas"
+                    altura={260}
+                    series={[
+                      { chave: 'presente', label: td.presentes, cor: CORES[2] },
+                      { chave: 'lancado', label: td.lancadasNosDias },
+                    ]}
+                  />
+                )}
+                <div className="mt-4 overflow-x-auto">
+                  <table className="tabela w-full sm:min-w-[560px] text-[14px]">
+                    <thead>
+                      <tr className="text-left text-[13px] font-medium text-text-dim">
+                        <th className="py-2 pr-4 font-semibold">{td.pessoa}</th>
+                        <th className="py-2 pr-4 text-right font-semibold">{td.lancadas}</th>
+                        {d.comPresenca && d.temPresencas && (
+                          <>
+                            <th className="py-2 pr-4 text-right font-semibold">{td.presentes}</th>
+                            <th className="py-2 pr-4 text-right font-semibold">{td.porLancar}</th>
+                            <th className="py-2 text-right font-semibold">{td.diasSemHoras}</th>
+                          </>
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {d.porPessoa.map((p) => (
+                        <tr key={p.perfilId}>
+                          <td data-titulo className="py-2.5 pr-4">
+                            <Link href={com({ pessoa: p.perfilId })} className="hover:text-accent">
+                              {nome(p.perfilId)}
+                            </Link>
+                          </td>
+                          <td data-l={td.lancadas} className="py-2.5 pr-4 text-right font-bold tabular-nums">
+                            {f.duracao(p.lancado)}
+                          </td>
+                          {d.comPresenca && d.temPresencas && (
+                            <>
+                              <td data-l={td.presentes} className="py-2.5 pr-4 text-right tabular-nums">
+                                {p.presente ? f.duracao(p.presente) : '—'}
+                              </td>
+                              <td
+                                data-l={td.porLancar}
+                                className={cn('py-2.5 pr-4 text-right tabular-nums', p.porLancar > 60 && 'text-danger')}
+                              >
+                                {p.presente ? f.duracao(p.porLancar) : '—'}
+                              </td>
+                              <td
+                                data-l={td.diasSemHoras}
+                                className={cn('py-2.5 text-right tabular-nums', p.diasSemHoras > 0 && 'text-danger')}
+                              >
+                                {p.presente ? p.diasSemHoras : '—'}
+                              </td>
+                            </>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Cartao>
 
-          <Cartao titulo={td.porPessoa} subtitulo={d.comPresenca && d.temPresencas ? td.porPessoaSub : undefined}>
-            {d.comPresenca && d.temPresencas && d.porPessoa.some((p) => p.presente > 0) && (
-              <GraficoBarras
-                dados={d.porPessoa
-                  .filter((p) => p.presente > 0)
-                  .map((p) => ({ pessoa: nome(p.perfilId), presente: h1(p.presente), lancado: h1(p.lancadoComPresenca) }))}
-                x="pessoa"
-                formato="horas"
-                altura={260}
-                series={[
-                  { chave: 'presente', label: td.presentes, cor: CORES[2] },
-                  { chave: 'lancado', label: td.lancadasNosDias },
-                ]}
-              />
-            )}
-            <div className="mt-4 overflow-x-auto">
-              <table className="tabela w-full sm:min-w-[560px] text-[14px]">
-                <thead>
-                  <tr className="text-left text-[13px] font-medium text-text-dim">
-                    <th className="py-2 pr-4 font-semibold">{td.pessoa}</th>
-                    <th className="py-2 pr-4 text-right font-semibold">{td.lancadas}</th>
-                    {d.comPresenca && d.temPresencas && (
-                      <>
-                        <th className="py-2 pr-4 text-right font-semibold">{td.presentes}</th>
-                        <th className="py-2 pr-4 text-right font-semibold">{td.porLancar}</th>
-                        <th className="py-2 text-right font-semibold">{td.diasSemHoras}</th>
-                      </>
-                    )}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {d.porPessoa.map((p) => (
-                    <tr key={p.perfilId}>
-                      <td data-titulo className="py-2.5 pr-4">
-                        <Link href={com({ pessoa: p.perfilId })} className="hover:text-accent">
-                          {nome(p.perfilId)}
-                        </Link>
-                      </td>
-                      <td data-l={td.lancadas} className="py-2.5 pr-4 text-right font-bold tabular-nums">
-                        {f.duracao(p.lancado)}
-                      </td>
-                      {d.comPresenca && d.temPresencas && (
-                        <>
-                          <td data-l={td.presentes} className="py-2.5 pr-4 text-right tabular-nums">
-                            {p.presente ? f.duracao(p.presente) : '—'}
+              <Cartao titulo={td.obrasTabela(d.porObra.length)}>
+                <div className="overflow-x-auto">
+                  <table className="tabela w-full sm:min-w-[560px] text-[14px]">
+                    <thead>
+                      <tr className="text-left text-[13px] font-medium text-text-dim">
+                        <th className="py-2 pr-4 font-semibold">{td.obra}</th>
+                        <th className="py-2 pr-4 text-right font-semibold">{td.lancadas}</th>
+                        <th className="py-2 pr-4 text-right font-semibold">{td.pessoas}</th>
+                        <th className="py-2 text-right font-semibold">{td.ultimoDia}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {d.porObra.slice(0, 50).map((o) => (
+                        <tr key={o.obraId}>
+                          <td data-titulo className="max-w-[340px] py-2.5 pr-4">
+                            <Link href={com({ obra: o.obraId })} className="block truncate hover:text-accent">
+                              <span className="mr-2 text-[12px] font-semibold text-accent">{obra(o.obraId)?.codigo}</span>
+                              {obra(o.obraId)?.titulo}
+                            </Link>
                           </td>
-                          <td
-                            data-l={td.porLancar}
-                            className={cn('py-2.5 pr-4 text-right tabular-nums', p.porLancar > 60 && 'text-danger')}
-                          >
-                            {p.presente ? f.duracao(p.porLancar) : '—'}
+                          <td data-l={td.lancadas} className="py-2.5 pr-4 text-right font-bold tabular-nums">
+                            {f.duracao(o.minutos)}
                           </td>
-                          <td
-                            data-l={td.diasSemHoras}
-                            className={cn('py-2.5 text-right tabular-nums', p.diasSemHoras > 0 && 'text-danger')}
-                          >
-                            {p.presente ? p.diasSemHoras : '—'}
+                          <td data-l={td.pessoas} className="py-2.5 pr-4 text-right tabular-nums">
+                            {o.pessoas}
                           </td>
-                        </>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                          <td data-l={td.ultimoDia} className="py-2.5 text-right tabular-nums text-text-mid">
+                            {f.data(`${o.ultimoDia}T12:00:00Z`)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {d.porObra.length > 50 && <p className="mt-3 text-[12px] text-text-dim">{td.mostrar50}</p>}
+                </div>
+              </Cartao>
             </div>
-          </Cartao>
-
-          <Cartao titulo={td.obrasTabela(d.porObra.length)}>
-            <div className="overflow-x-auto">
-              <table className="tabela w-full sm:min-w-[560px] text-[14px]">
-                <thead>
-                  <tr className="text-left text-[13px] font-medium text-text-dim">
-                    <th className="py-2 pr-4 font-semibold">{td.obra}</th>
-                    <th className="py-2 pr-4 text-right font-semibold">{td.lancadas}</th>
-                    <th className="py-2 pr-4 text-right font-semibold">{td.pessoas}</th>
-                    <th className="py-2 text-right font-semibold">{td.ultimoDia}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {d.porObra.slice(0, 50).map((o) => (
-                    <tr key={o.obraId}>
-                      <td data-titulo className="max-w-[340px] py-2.5 pr-4">
-                        <Link href={com({ obra: o.obraId })} className="block truncate hover:text-accent">
-                          <span className="mr-2 text-[12px] font-semibold text-accent">{obra(o.obraId)?.codigo}</span>
-                          {obra(o.obraId)?.titulo}
-                        </Link>
-                      </td>
-                      <td data-l={td.lancadas} className="py-2.5 pr-4 text-right font-bold tabular-nums">
-                        {f.duracao(o.minutos)}
-                      </td>
-                      <td data-l={td.pessoas} className="py-2.5 pr-4 text-right tabular-nums">
-                        {o.pessoas}
-                      </td>
-                      <td data-l={td.ultimoDia} className="py-2.5 text-right tabular-nums text-text-mid">
-                        {f.data(`${o.ultimoDia}T12:00:00Z`)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {d.porObra.length > 50 && <p className="mt-3 text-[12px] text-text-dim">{td.mostrar50}</p>}
-            </div>
-          </Cartao>
+          </details>
         </div>
       )}
     </>

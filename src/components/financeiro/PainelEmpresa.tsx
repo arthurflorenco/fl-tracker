@@ -19,10 +19,7 @@ export async function PainelEmpresa({ empresaId, periodo }: { empresaId: string;
 
   return (
     <>
-      <section
-        data-guia="painel-empresa"
-        className="grid grid-cols-2 gap-3 md:grid-cols-6 md:gap-4 2xl:grid-cols-[1.6fr_1.3fr_1fr_1fr_1fr]"
-      >
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-6 md:gap-4 2xl:grid-cols-[1.6fr_1.3fr_1fr_1fr_1fr]">
         <Kpi
           destaque
           className="col-span-2 md:col-span-3 2xl:col-span-1"

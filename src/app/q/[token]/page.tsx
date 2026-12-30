@@ -17,5 +17,5 @@ export default async function QrPage(props: PageProps<'/q/[token]'>) {
   const alvo = resolverToken(token)
   if (!alvo?.obra || !podeVerObra(eu, acessoObra(alvo.obra.id))) notFound()
   if (!temModulo(eu, 'qr')) redirect(`/admin/registar?obra=${alvo.obra.id}`)
-  redirect(`/admin/obras/${alvo.obra.id}${alvo.elemento ? '?tab=elementos' : ''}`)
+  redirect(`/admin/obras/${alvo.obra.id}${alvo.elemento ? '?tab=trabalho' : ''}`)
 }
