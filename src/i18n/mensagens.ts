@@ -7,6 +7,15 @@ import type { Idioma } from './config'
 
 export const MENSAGENS_EN: Record<string, string> = {
   // Genéricas (src/lib/acao.ts)
+  'Indique o salário.': 'Enter the salary.',
+  'Valor inválido.': 'Invalid amount.',
+  'Salário guardado.': 'Salary saved.',
+  'Há valores que não são números. Corrija os campos marcados.': 'Some values are not numbers. Fix the marked fields.',
+  'Valores guardados.': 'Values saved.',
+  'Regras guardadas.': 'Rules saved.',
+  'Trabalho a mais guardado.': 'Extra work saved.',
+  'Pagamento guardado.': 'Payment saved.',
+  'Dados guardados.': 'Details saved.',
   'Dados inválidos.': 'Invalid data.',
   'Não tem permissão para esta ação.': 'You do not have permission for this action.',
   'Não encontrado.': 'Not found.',
@@ -19,7 +28,6 @@ export const MENSAGENS_EN: Record<string, string> = {
   'Data de fim inválida.': 'Invalid end date.',
   'Data de início inválida.': 'Invalid start date.',
   'Data inválida.': 'Invalid date.',
-  'Descreva o custo.': 'Describe the cost.',
   'Descreva o elemento.': 'Describe the item.',
   'Email inválido.': 'Invalid email.',
   'Email repetido.': 'Email already in use.',
@@ -137,6 +145,15 @@ export const MENSAGENS_EN: Record<string, string> = {
 /** Alemão (padrão suíço, sem «ß»). Mesmas chaves que MENSAGENS_EN (testado em i18n.test.ts). */
 export const MENSAGENS_DE: Record<string, string> = {
   // Genéricas
+  'Indique o salário.': 'Geben Sie den Lohn ein.',
+  'Valor inválido.': 'Ungültiger Betrag.',
+  'Salário guardado.': 'Lohn gespeichert.',
+  'Há valores que não são números. Corrija os campos marcados.': 'Einige Werte sind keine Zahlen. Korrigieren Sie die markierten Felder.',
+  'Valores guardados.': 'Werte gespeichert.',
+  'Regras guardadas.': 'Regeln gespeichert.',
+  'Trabalho a mais guardado.': 'Mehrarbeit gespeichert.',
+  'Pagamento guardado.': 'Zahlung gespeichert.',
+  'Dados guardados.': 'Angaben gespeichert.',
   'Dados inválidos.': 'Ungültige Daten.',
   'Não tem permissão para esta ação.': 'Sie haben keine Berechtigung für diese Aktion.',
   'Não encontrado.': 'Nicht gefunden.',
@@ -149,7 +166,6 @@ export const MENSAGENS_DE: Record<string, string> = {
   'Data de fim inválida.': 'Ungültiges Enddatum.',
   'Data de início inválida.': 'Ungültiges Startdatum.',
   'Data inválida.': 'Ungültiges Datum.',
-  'Descreva o custo.': 'Beschreiben Sie die Kosten.',
   'Descreva o elemento.': 'Beschreiben Sie das Element.',
   'Email inválido.': 'Ungültige E-Mail.',
   'Email repetido.': 'E-Mail wird bereits verwendet.',

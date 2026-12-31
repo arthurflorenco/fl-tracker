@@ -28,7 +28,7 @@ export async function PainelEmpresa({ empresaId, periodo }: { empresaId: string;
           className="col-span-2 md:col-span-3 2xl:col-span-1"
           label={tf.valorObras}
           valor={f.euro(k.valorObras)}
-          detalhe={tf.emCursoConcluidas(k.nAtivas, k.nConcluidas)}
+          detalhe={`${tf.emCursoConcluidas(k.nAtivas, k.nConcluidas)} · ${t.valores.porReceber}: ${f.euro(k.porReceber)}`}
         />
         <Kpi
           noite

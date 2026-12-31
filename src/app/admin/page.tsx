@@ -1,3 +1,4 @@
+import { FaltaPreencher } from '@/components/financeiro/FaltaPreencher'
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { ClipboardList, Clock, FolderKanban, ScanLine, Timer, TriangleAlert, Users } from 'lucide-react'
@@ -73,6 +74,7 @@ export default async function Painel(props: PageProps<'/admin'>) {
 
       {financeiro && (
         <>
+          {temModulo(eu, 'financeiro') && <FaltaPreencher empresaId={eu.empresaId} />}
           <div className="mb-4 flex justify-end md:-mt-2 md:mb-6">
             <Segmentos
               atual={periodo}

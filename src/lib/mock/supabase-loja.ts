@@ -34,6 +34,7 @@ export const TABELAS = [
   'historico',
   'custosHora',
   'custosDiretos',
+  'obraMovimentos',
   'presencas',
   'movimentosHoras',
 ] as const satisfies readonly (keyof Db)[]

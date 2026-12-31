@@ -8,7 +8,7 @@ import type { EntradaHistorico } from '@/modules/auditoria/schema'
 import type { Elemento } from '@/modules/elementos/schema'
 import type { Equipa } from '@/modules/equipas/schema'
 import type { Atividade, EtapaModelo, ObraEtapa } from '@/modules/etapas/schema'
-import type { CustoDireto, CustoHora } from '@/modules/financeiro/schema'
+import type { CustoDireto, CustoHora, ObraMovimento } from '@/modules/financeiro/schema'
 import type { Fotografia } from '@/modules/fotografias/schema'
 import type { Nota } from '@/modules/notas/schema'
 import type { Obra, ObraEquipa, ObraResponsavel } from '@/modules/obras/schema'
@@ -40,12 +40,13 @@ export interface Db {
   historico: EntradaHistorico[]
   custosHora: CustoHora[]
   custosDiretos: CustoDireto[]
+  obraMovimentos: ObraMovimento[]
   presencas: Presenca[]
   movimentosHoras: MovimentoHoras[]
 }
 
 /** Subir quando o formato dos dados fictícios muda: o servidor em dev recria a base sem reiniciar. */
-const VERSAO_SEED = 9
+const VERSAO_SEED = 10
 
 const g = globalThis as unknown as { __flDb?: Db; __flDbVersao?: number }
 

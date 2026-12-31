@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Plus, Search } from 'lucide-react'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
+import { FaltaPreencher } from '@/components/financeiro/FaltaPreencher'
 import { ObraCard } from '@/components/obras/ObraCard'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
 import { Exportar } from '@/components/ui/Exportar'
@@ -12,11 +13,12 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { normalizar } from '@/lib/importar/limpeza'
 import { temModulo } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
-import { eAdmin } from '@/lib/permissions'
+import { eAdmin, podeVerFinanceiro } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import { criarObra } from '@/modules/obras/actions'
 import { capasDasObras } from '@/modules/fotografias/queries'
 import { obrasVisiveis, proximoCodigoObra } from '@/modules/obras/queries'
+import { resumoFinanceiroObra, taxaDiretosHistorica } from '@/modules/financeiro/queries'
 import { ultimoDiaPorObra } from '@/modules/tempos/queries'
 
 export const generateMetadata = tituloDaPagina('obras')
@@ -45,6 +47,13 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
     .sort((a, b) => Number(b.estado === 'ativa') - Number(a.estado === 'ativa') || (ultimo[b.id] ?? '').localeCompare(ultimo[a.id] ?? ''))
   const capas = temModulo(eu, 'fotografias') ? capasDasObras() : {}
   const mostradas = encontradas.slice(0, MAX)
+  const financeiro = podeVerFinanceiro(eu) && temModulo(eu, 'financeiro')
+  const taxa = financeiro ? taxaDiretosHistorica(eu.empresaId) : null
+  const dinheiro = (id: string) => {
+    const r = financeiro ? resumoFinanceiroObra(eu.empresaId, id, taxa) : null
+    if (r?.valorContratado == null) return undefined
+    return { valor: r.valorContratado, lucro: (r.obra.estado === 'ativa' ? r.margemProjetada : r.margem) ?? 0 }
+  }
   const url = (m: Record<string, string | null>) => {
     const p = new URLSearchParams()
     for (const [k, v] of Object.entries({ q: q || null, estado, ...m })) if (v) p.set(k, v)
@@ -84,6 +93,14 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
             <Field label={t.obras.morada} name="morada">
               <Input name="morada" placeholder={t.obras.opcional} />
             </Field>
+            {financeiro && (
+              <Field label={`${t.valores.valorObra} (€)`} name="valor">
+                <Input name="valor" inputMode="decimal" placeholder={t.obras.opcional} />
+              </Field>
+            )}
+            <Field label={t.valores.prazo} name="dataPrevistaFim">
+              <Input name="dataPrevistaFim" type="date" />
+            </Field>
             <div className="flex items-center gap-4 sm:col-span-2">
               <SubmitButton>{t.obras.criar}</SubmitButton>
               <Link href={url({ nova: null })} className="toque text-[13px] text-text-mid hover:text-accent">
@@ -93,6 +110,8 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
           </ActionForm>
         </Card>
       )}
+
+      {financeiro && !nova && <FaltaPreencher empresaId={eu.empresaId} />}
 
       <form method="get" className="mb-5 flex flex-wrap items-center gap-3 md:mb-6">
         <label className="relative min-w-[240px] flex-1">
@@ -133,7 +152,7 @@ export default async function ObrasPage(props: PageProps<'/admin/obras'>) {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {mostradas.map((o) => (
           <div key={o.id} className={cn(o.estado !== 'ativa' && 'opacity-80')}>
-            <ObraCard obra={o} foto={capas[o.id]} />
+            <ObraCard obra={o} foto={capas[o.id]} dinheiro={dinheiro(o.id)} />
           </div>
         ))}
       </div>
