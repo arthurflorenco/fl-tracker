@@ -105,6 +105,22 @@ describe('dados e avisos', () => {
     expect(nomes.filter((n) => texto.includes(n))).toEqual([])
   })
 
+  it('muitas obras paradas juntam-se numa linha, e as com trabalho recente vão primeiro para a IA', () => {
+    const d = db()
+    const ativas = d.obras.filter((o) => o.empresaId === 'emp-a' && o.estado === 'ativa')
+    const modelo = ativas[0]
+    for (let i = 0; i < 40; i++)
+      d.obras.push({ ...modelo, id: `velha-${i}`, titulo: `Velha ${i}`, dataInicio: '2026-06-01T09:00:00Z', dataPrevistaFim: null })
+    const dados = dadosEmpresa('emp-a')
+    const a = avisos(dados)
+    expect(a.obras.some((x) => x.tipo === 'parada')).toBe(false)
+    expect(a.gerais.find((x) => x.tipo === 'paradas')).toMatchObject({ n: 40 })
+    const p = pedidoParaIa(dados)
+    expect(p.dados.active_jobs_total).toBe(ativas.length + 40)
+    expect(p.obras.length).toBe(25)
+    for (const o of ativas) expect(p.obras).toContain(o.id)
+  })
+
   it('troca as referências pelos nomes', () => {
     expect(comNomes('{{O1}} e O2, mas não {{O9}}', ['Casa', 'Loja'])).toBe('Casa e Loja, mas não {{O9}}')
   })

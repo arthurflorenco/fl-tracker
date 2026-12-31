@@ -9,7 +9,9 @@ import { Desliza } from '@/components/ui/Desliza'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { exigirModulo } from '@/lib/modulos'
+import { ResumoNoPainel } from '@/components/inteligencia/ResumoNoPainel'
+import { podeVerFinanceiro } from '@/lib/permissions'
+import { exigirModulo, temModulo } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
 import { db } from '@/lib/mock/store'
 import { SincronizarPlanilha } from '@/components/planilhas/SincronizarPlanilha'
@@ -71,6 +73,9 @@ export default async function DashboardPage(props: PageProps<'/admin/dashboard'>
           </>
         }
       />
+
+      {/* Sem o painel geral, a administração entra por aqui. */}
+      {podeVerFinanceiro(eu) && temModulo(eu, 'inteligencia') && !temModulo(eu, 'painel') && <ResumoNoPainel empresaId={eu.empresaId} />}
 
       <Filtros fl={fl} d={d} td={td} com={com} />
 

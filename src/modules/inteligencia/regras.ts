@@ -16,11 +16,16 @@ export type AvisoGeral =
   | { tipo: 'horasPorLancar'; minutos: number }
   | { tipo: 'orcamentos'; n: number; dias: number }
   | { tipo: 'semCusto'; n: number }
+  /** Muitas obras com o mesmo aviso: uma linha em vez de uma por obra. */
+  | { tipo: 'paradas'; n: number }
+  | { tipo: 'semValores'; n: number }
 
 /** Dias sem ninguém registar horas a partir dos quais uma obra em curso conta como parada. */
 export const DIAS_PARADA = 10
 /** Dias de uma proposta sem resposta a partir dos quais vale a pena ligar ao cliente. */
 export const DIAS_PROPOSTA = 7
+/** Acima disto, os avisos menos graves (parada, sem valor) juntam-se numa linha só. */
+export const MAX_IGUAIS = 3
 
 /** O mais grave de cada obra (um aviso por obra, para a lista ficar curta). */
 function avisoDaObra(o: DadosObra): Aviso | null {
@@ -41,14 +46,20 @@ function avisoDaObra(o: DadosObra): Aviso | null {
 const GRAVIDADE: Aviso['tipo'][] = ['prejuizo', 'prazo', 'etapaExcedida', 'problemas', 'parada', 'semValor']
 
 export function avisos(d: DadosEmpresa): { obras: Aviso[]; gerais: AvisoGeral[] } {
-  const obras = d.obras
+  const todas = d.obras
     .map(avisoDaObra)
     .filter((a) => a != null)
     .sort((a, b) => GRAVIDADE.indexOf(a.tipo) - GRAVIDADE.indexOf(b.tipo))
+  const quantas = (tipo: Aviso['tipo']) => todas.filter((a) => a.tipo === tipo).length
+  const paradas = quantas('parada')
+  const semValores = quantas('semValor')
+  const obras = todas.filter((a) => !(a.tipo === 'parada' && paradas > MAX_IGUAIS) && !(a.tipo === 'semValor' && semValores > MAX_IGUAIS))
   const gerais: AvisoGeral[] = []
   if (d.semana.porLancar >= 60) gerais.push({ tipo: 'horasPorLancar', minutos: d.semana.porLancar })
   if (d.propostas && d.propostas.semResposta > 0)
     gerais.push({ tipo: 'orcamentos', n: d.propostas.semResposta, dias: d.propostas.diasMaisAntiga })
+  if (paradas > MAX_IGUAIS) gerais.push({ tipo: 'paradas', n: paradas })
+  if (semValores > MAX_IGUAIS) gerais.push({ tipo: 'semValores', n: semValores })
   if (d.pessoasSemCusto) gerais.push({ tipo: 'semCusto', n: d.pessoasSemCusto })
   return { obras, gerais }
 }

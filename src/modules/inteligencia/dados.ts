@@ -61,6 +61,8 @@ export function dadosEmpresa(empresaId: string, agora = new Date()) {
           : null,
       }
     })
+    // Primeiro as atrasadas, depois as que têm trabalho mais recente: são as que a IA recebe quando há muitas.
+    .sort((a, b) => Number(b.diasAtraso > 0) - Number(a.diasAtraso > 0) || a.diasSemHoras - b.diasSemHoras)
 
   // Horas: os últimos 7 dias completos contra os 7 anteriores (hoje ainda vai a meio).
   const minutosEntre = (de: number, ate: number) =>
@@ -68,6 +70,19 @@ export function dadosEmpresa(empresaId: string, agora = new Date()) {
       const n = diasDesde(r.inicio)
       return r.duracaoMin != null && n >= de && n <= ate ? s + r.duracaoMin : s
     }, 0)
+
+  // Horas por etapa, nos últimos 30 dias e nos 30 anteriores: serve também a quem não usa horas previstas.
+  const nomeEtapa = new Map(d.obraEtapas.filter((e) => e.empresaId === empresaId).map((e) => [e.id, e.nome]))
+  const porEtapa30 = new Map<string, { minutos: number; anterior: number }>()
+  for (const r of registos) {
+    const n = diasDesde(r.inicio)
+    const nome = nomeEtapa.get(r.obraEtapaId)
+    if (r.duracaoMin == null || !nome || n < 1 || n > 60) continue
+    const x = porEtapa30.get(nome) ?? { minutos: 0, anterior: 0 }
+    if (n <= 30) x.minutos += r.duracaoMin
+    else x.anterior += r.duracaoMin
+    porEtapa30.set(nome, x)
+  }
 
   let porLancar = 0
   let extra30 = 0
@@ -111,7 +126,11 @@ export function dadosEmpresa(empresaId: string, agora = new Date()) {
     obras,
     semana: { minutos: minutosEntre(1, 7), anterior: minutosEntre(8, 14), porLancar },
     comPresencas,
+    comNotas: moduloLigado(empresa, 'notas'),
     horasExtra30: h1(extra30),
+    horasPorEtapa: [...porEtapa30.entries()]
+      .map(([nome, e]) => ({ nome, horas: Math.round(e.minutos / 60), anterior: Math.round(e.anterior / 60) }))
+      .sort((a, b) => b.horas - a.horas),
     etapasConcluidas: [...etapas.entries()]
       .map(([nome, e]) => ({ nome, obras: e.obras, previstas: Math.round(e.previstas), horas: Math.round(e.horas) }))
       .filter((e) => e.previstas > 0),

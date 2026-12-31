@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { dadosEmpresa } from '@/modules/inteligencia/dados'
 import { iaLigada } from '@/modules/inteligencia/ia'
 import { analisesDe, ultimaAnalise } from '@/modules/inteligencia/queries'
-import { avisos } from '@/modules/inteligencia/regras'
+import { avisos, DIAS_PARADA } from '@/modules/inteligencia/regras'
 import { devePedirSozinha, HREF_DESTINO, vaga } from '@/modules/inteligencia/schema'
 
 export const generateMetadata = tituloDaPagina('inteligencia')
@@ -56,7 +56,11 @@ export default async function InteligenciaPage() {
         ? { href: HREF_DESTINO.horas, titulo: ti.aviso.horasPorLancarTitulo, texto: ti.aviso.horasPorLancar(f.duracao(a.minutos)) }
         : a.tipo === 'orcamentos'
           ? { href: HREF_DESTINO.orcamentos, titulo: ti.aviso.orcamentosTitulo, texto: ti.aviso.orcamentos(a.n, a.dias) }
-          : { href: HREF_DESTINO.pessoas, titulo: ti.aviso.semCustoTitulo, texto: ti.aviso.semCusto(a.n) }),
+          : a.tipo === 'paradas'
+            ? { href: HREF_DESTINO.obras, titulo: ti.aviso.paradasTitulo, texto: ti.aviso.paradas(a.n, DIAS_PARADA) }
+            : a.tipo === 'semValores'
+              ? { href: HREF_DESTINO.obras, titulo: ti.aviso.semValoresTitulo, texto: ti.aviso.semValores(a.n) }
+              : { href: HREF_DESTINO.pessoas, titulo: ti.aviso.semCustoTitulo, texto: ti.aviso.semCusto(a.n) }),
     })),
   ]
 
