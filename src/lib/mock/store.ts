@@ -17,6 +17,7 @@ import type { RegistoTempo } from '@/modules/tempos/schema'
 import type { Perfil } from '@/modules/utilizadores/schema'
 import type { Presenca } from '@/modules/presencas/schema'
 import type { MovimentoHoras } from '@/modules/horas/schema'
+import type { Analise } from '@/modules/inteligencia/schema'
 import { criarSeed } from './seed'
 import { juntarDadosLocais } from './dados-locais'
 import { carregarAlteracoes, dbVazia, gravarAlteracoes, usaSupabase } from './supabase-loja'
@@ -43,10 +44,11 @@ export interface Db {
   obraMovimentos: ObraMovimento[]
   presencas: Presenca[]
   movimentosHoras: MovimentoHoras[]
+  analises: Analise[]
 }
 
 /** Subir quando o formato dos dados fictícios muda: o servidor em dev recria a base sem reiniciar. */
-const VERSAO_SEED = 10
+const VERSAO_SEED = 11
 
 const g = globalThis as unknown as { __flDb?: Db; __flDbVersao?: number }
 
@@ -62,8 +64,11 @@ export function db(): Db {
 /** Volta aos dados fictícios iniciais (modo de demonstração: "Repor dados"). */
 export async function reporDb() {
   if (usaSupabase()) throw new Error('Repor dados só existe na demonstração.')
+  // As análises da IA ficam: repor os dados não pode servir para pedir outras (cada uma custa dinheiro).
+  await sincronizarDb()
+  const { analises } = db()
   g.__flDb = undefined
-  db()
+  db().analises = analises
   agendarGravacao()
   await s.__flPendente
 }

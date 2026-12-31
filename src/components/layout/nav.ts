@@ -23,6 +23,7 @@ export const NAV: {
     | 'presenca'
     | 'bancoHoras'
     | 'semana'
+    | 'inteligencia'
     | 'utilizadores'
     | 'equipas'
     | 'definicoes'
@@ -37,6 +38,14 @@ export const NAV: {
   { area: 'registar', href: '/admin/registar', label: 'registar', icone: 'registar', grupo: 'dia', barra: 'registar' },
   { area: 'presenca', href: '/admin/presenca', label: 'presenca', icone: 'presenca', grupo: 'dia', barra: 'presenca', modulo: 'presencas' },
   { area: 'horas', href: '/admin/horas', label: 'bancoHoras', icone: 'horas', grupo: 'dia', modulo: 'presencas' },
+  {
+    area: 'inteligencia',
+    href: '/admin/inteligencia',
+    label: 'inteligencia',
+    icone: 'inteligencia',
+    grupo: 'gestao',
+    modulo: 'inteligencia',
+  },
   { area: 'dashboard', href: '/admin/dashboard', label: 'dashboard', icone: 'dashboard', grupo: 'gestao', modulo: 'dashboard' },
   { area: 'semana', href: '/admin/resumo-semanal', label: 'semana', icone: 'semana', grupo: 'gestao', modulo: 'dashboard' },
   { area: 'projetos', href: '/admin/projetos', label: 'projetos', icone: 'projetos', grupo: 'gestao', modulo: 'projetos' },

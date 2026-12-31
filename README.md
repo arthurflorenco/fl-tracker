@@ -38,6 +38,7 @@ Roles to try: *Ana Ribeiro* (management, sees money), *Carlos Mendes* (estimatin
 - **Tailwind CSS 4**, shadcn/ui charts (Recharts)
 - **zod** for validation
 - **PostgreSQL / Supabase** schema with Row Level Security (written and tested, see below)
+- **Claude API** for the weekly written summary and suggestions (aggregated figures only, no names)
 - **Vitest**, **PGlite** (Postgres compiled to WebAssembly) for database tests, **GitHub Actions** CI
 
 ## Architecture

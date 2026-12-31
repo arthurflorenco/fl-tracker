@@ -20,6 +20,7 @@
 | Análise: comparar obras (incl. por elemento) e funcionários (custo/hora, horas, custo gerado) | ✅ |
 | Página única para preencher salários e valores das obras; pagamentos, trabalhos a mais, por receber, horas até ao prejuízo, lucro por cliente, horas sem obra | ✅ |
 | Custo/hora com histórico e custos diretos simples por obra | ✅ (não é o módulo de compras) |
+| FL Tracker Intelligence: resumo escrito e dicas da semana (IA) e avisos calculados pela app | ✅ (só administração; a IA precisa de `ANTHROPIC_API_KEY`) |
 | PWA instalável (manifest) | ✅ — sem service worker |
 
 ## Fase 2 — Preparado, não exposto
