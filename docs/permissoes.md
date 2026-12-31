@@ -16,7 +16,7 @@ Implementadas em `src/lib/permissions.ts` (testadas em `permissions.test.ts` e, 
 | Editar os próprios registos (sem aprovação) | sempre | 24 h | 24 h | 24 h | 24 h | — | — |
 | Editar registos de outros | ✅ | — | — | — | — | — | — |
 | Utilizadores, equipas, etapas, histórico global | ✅ | — | — | — | — | — | — |
-| Dados financeiros: custo/hora, custos diretos, valor contratado, margens, Análise | ✅ | — | — | — | — | — | — |
+| Dados financeiros: salários, custo/hora, custos diretos, valor contratado, pagamentos, margens, Análise | ✅ | — | — | — | — | — | — |
 | Horas previstas por etapa | definir/alterar | definir na conversão | — | — | — | — | — |
 | Apagar | ninguém (arquivar: admin) | | | | | | |
 
@@ -24,6 +24,6 @@ Implementadas em `src/lib/permissions.ts` (testadas em `permissions.test.ts` e, 
 
 FL Tracker Intelligence (`/admin/inteligencia`): só administração, porque o resumo pode falar de valores e margens.
 
-Dados financeiros: `podeVerFinanceiro()` (só admin) na interface e nas ações; no SQL (`0002_financeiro.sql`) as tabelas `custos_hora`, `custos_diretos` e `obra_financeiro` só têm políticas `e_admin()`, e as entradas de histórico dessas tabelas ficam escondidas das equipas. O valor contratado vive em `obra_financeiro` (e não em `obras`) porque o RLS é por linha e as equipas leem `obras`.
+Dados financeiros: `podeVerFinanceiro()` (só admin) na interface e nas ações; no SQL (`0002_financeiro.sql`) as tabelas `custos_hora`, `custos_diretos`, `obra_financeiro`, `empresa_custos` e `obra_movimentos` (`0010_valores.sql`) só têm políticas `e_admin()`, e as entradas de histórico dessas tabelas ficam escondidas das equipas. O valor contratado vive em `obra_financeiro` (e não em `obras`) porque o RLS é por linha e as equipas leem `obras`.
 
 O cliente nunca vê: horas individuais, custos, margens, fornecedores, notas internas, problemas administrativos. A filtragem é por lista branca (`vistaCliente()`).

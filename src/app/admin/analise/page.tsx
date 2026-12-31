@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
+import { FaltaPreencher } from '@/components/financeiro/FaltaPreencher'
+import { Valores } from '@/components/financeiro/Valores'
 import { BadgeFinanceiro, CartaoGrafico, Segmentos } from '@/components/financeiro/Kpi'
 import { CORES, GraficoArea, GraficoBarras } from '@/components/graficos/Graficos'
 import { Card } from '@/components/ui/Card'
@@ -9,7 +11,14 @@ import { buttonClass } from '@/components/ui/Button'
 import { exigirModulo } from '@/lib/modulos'
 import { exigirArea } from '@/lib/session'
 import { cn } from '@/lib/utils'
-import { comparacaoFuncionarios, comparacaoPorEtapa, financeiroDasObras, porFuncionario } from '@/modules/financeiro/queries'
+import {
+  comparacaoFuncionarios,
+  comparacaoPorEtapa,
+  financeiroDasObras,
+  horasSemObra,
+  lucroPorCliente,
+  porFuncionario,
+} from '@/modules/financeiro/queries'
 import { PERIODOS, type Periodo } from '@/modules/financeiro/schema'
 
 export const generateMetadata = tituloDaPagina('analise')
@@ -23,7 +32,7 @@ export default async function AnalisePage(props: PageProps<'/admin/analise'>) {
   const { t } = await getI18n()
   const ta = t.analise
   const sp = await props.searchParams
-  const tab = sp.tab === 'funcionarios' ? 'funcionarios' : 'obras'
+  const tab = sp.tab === 'funcionarios' || sp.tab === 'valores' ? sp.tab : 'obras'
 
   return (
     <>
@@ -34,9 +43,13 @@ export default async function AnalisePage(props: PageProps<'/admin/analise'>) {
         tabs={[
           { id: 'obras', label: ta.tabObras },
           { id: 'funcionarios', label: ta.tabFuncionarios },
+          { id: 'valores', label: t.valores.tab },
         ]}
       />
-      {tab === 'obras' ? (
+      {tab !== 'valores' && <FaltaPreencher empresaId={eu.empresaId} />}
+      {tab === 'valores' ? (
+        <Valores empresaId={eu.empresaId} />
+      ) : tab === 'obras' ? (
         <Obras empresaId={eu.empresaId} selecionadas={lista(sp.c)} />
       ) : (
         <Funcionarios
@@ -55,6 +68,8 @@ async function Obras({ empresaId, selecionadas }: { empresaId: string; seleciona
   const obras = financeiroDasObras(empresaId)
   const ids = selecionadas.filter((id) => obras.some((o) => o.obra.id === id)).slice(0, 4)
   const comp = ids.length >= 2 ? comparacaoPorEtapa(empresaId, ids) : null
+  const tv = t.valores
+  const clientes = lucroPorCliente(empresaId, obras).slice(0, 10)
 
   return (
     <div className="flex flex-col gap-8">
@@ -205,6 +220,26 @@ async function Obras({ empresaId, selecionadas }: { empresaId: string; seleciona
           </div>
         </section>
       )}
+
+      <CartaoGrafico titulo={tv.lucroCliente} subtitulo={tv.lucroClienteSub}>
+        {clientes.length === 0 && <p className="text-[14px] text-text-dim">{tv.semClientes}</p>}
+        <ul className="divide-y divide-line">
+          {clientes.map((c) => (
+            <li key={c.clienteId} className="flex items-center justify-between gap-3 py-3">
+              <span className="min-w-0">
+                <span className="block text-[15px]">{c.nome}</span>
+                <span className="block text-[13px] text-text-mid">
+                  {tv.nObras(c.obras)} · {f.euro(c.valor)}
+                </span>
+              </span>
+              <span className={cn('shrink-0 text-right text-[16px] font-medium tabular-nums', c.lucro < 0 ? 'text-danger' : 'text-ok')}>
+                {f.euro(c.lucro)}
+                <span className="block text-[13px] font-normal text-text-mid">{f.pct((c.lucro / c.valor) * 100)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </CartaoGrafico>
     </div>
   )
 }
@@ -227,6 +262,8 @@ async function Funcionarios({ empresaId, periodo, selecionadas }: { empresaId: s
     .slice(0, 4)
     .map((x) => x.e)
   const comHoras = pessoas.filter((p) => p.minutos > 0)
+  const perdidas = horasSemObra(empresaId, periodo)
+  const tv = t.valores
 
   return (
     <div className="flex flex-col gap-6">
@@ -254,6 +291,34 @@ async function Funcionarios({ empresaId, periodo, selecionadas }: { empresaId: s
             { chave: 'outras', label: ta.outras, cor: 'var(--ok)' },
           ]}
         />
+      </CartaoGrafico>
+
+      <CartaoGrafico
+        titulo={tv.semObra}
+        subtitulo={tv.semObraSub}
+        acoes={
+          perdidas.minutos > 0 && (
+            <p className="text-right text-[20px] font-medium tabular-nums">
+              {f.euro(perdidas.custo)}
+              <span className="block text-[14px] font-normal text-text-mid">{f.horas(h1(perdidas.minutos))}</span>
+            </p>
+          )
+        }
+      >
+        {perdidas.minutos === 0 ? (
+          <p className="text-[14px] text-text-dim">{tv.semHorasPerdidas}</p>
+        ) : (
+          <ul className="divide-y divide-line text-[14px]">
+            {perdidas.pessoas.slice(0, 8).map((p) => (
+              <li key={p.perfilId} className="flex justify-between gap-3 py-2.5">
+                <span>{p.nome}</span>
+                <span className="tabular-nums text-text-mid">
+                  {f.horas(h1(p.minutos))} · <span className="text-white">{f.euro(p.custo)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </CartaoGrafico>
 
       <form action="/admin/analise" className="flex flex-col gap-4">
@@ -325,8 +390,8 @@ async function Funcionarios({ empresaId, periodo, selecionadas }: { empresaId: s
       </form>
       <p className="text-[12px] text-text-dim">
         {ta.custoDefineEm}{' '}
-        <Link href="/admin/utilizadores" className="text-accent">
-          {t.titulos.utilizadores}
+        <Link href="/admin/analise?tab=valores" className="text-accent">
+          {t.valores.tab}
         </Link>
         {ta.cadaRegisto}
       </p>

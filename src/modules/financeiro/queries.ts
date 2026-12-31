@@ -2,8 +2,10 @@ import 'server-only'
 import { db } from '@/lib/mock/store'
 import { chaveDia } from '@/lib/format'
 import { etapasDaObra } from '@/modules/etapas/queries'
-import { custoAcumulado, custoHoraAtual, custoHoraEm, inicioPeriodo, resumoObra, semanaDe } from './calculos'
-import type { Periodo } from './schema'
+import { minutosPresentes } from '@/modules/presencas/schema'
+import { horarioDe } from '@/lib/horario'
+import { custoAcumulado, custoHoraAtual, custoHoraEm, inicioPeriodo, resumoObra, semanaDe, valoresObra } from './calculos'
+import { PARAMETROS_SALARIO_PADRAO, type ParametrosSalario, type Periodo } from './schema'
 
 /* Só a administração chama estas funções (as páginas usam exigirArea('analise') ou podeVerFinanceiro).
    As funções de entrada recebem `empresaId` e só olham para os dados dessa empresa. */
@@ -14,6 +16,122 @@ export const custosDiretosDaObra = (obraId: string) =>
   db()
     .custosDiretos.filter((c) => c.obraId === obraId && !c.arquivadoEm)
     .sort((a, b) => b.data.localeCompare(a.data))
+
+export const movimentosDaObra = (obraId: string) =>
+  db()
+    .obraMovimentos.filter((m) => m.obraId === obraId && !m.arquivadoEm)
+    .sort((a, b) => b.data.localeCompare(a.data) || b.criadoEm.localeCompare(a.criadoEm))
+
+const valores = (obra: { id: string; valorContratado: number | null }) =>
+  valoresObra(
+    obra.valorContratado,
+    db().obraMovimentos.filter((m) => m.obraId === obra.id),
+  )
+
+/** Regras de salário da empresa (subsídios, encargos, horas), com os valores por defeito no que faltar. */
+export const parametrosSalario = (empresaId: string): ParametrosSalario => ({
+  ...PARAMETROS_SALARIO_PADRAO,
+  ...(db().empresas.find((e) => e.id === empresaId)?.custos ?? {}),
+})
+
+/** Linha de custo em vigor hoje (com o salário, se foi por aí que se definiu). */
+export function custoAtual(perfilId: string, agora = new Date()) {
+  const hoje = chaveDia(agora)
+  return historicoCustoHora(perfilId).find((c) => c.desde <= hoje) ?? null
+}
+
+/**
+ * O que a pessoa tem de preencher: salários e valores das obras em curso. As que faltam vêm primeiro;
+ * dentro de cada grupo, as obras com trabalho mais recente.
+ */
+export function valoresParaPreencher(empresaId: string) {
+  const d = db()
+  const ultimo = new Map<string, string>()
+  const comHoras = new Set<string>()
+  for (const r of registosValidos()) {
+    if (r.empresaId !== empresaId) continue
+    comHoras.add(r.perfilId)
+    if (r.inicio > (ultimo.get(r.obraId) ?? '')) ultimo.set(r.obraId, r.inicio)
+  }
+  const pessoas = d.perfis
+    .filter((p) => p.empresaId === empresaId && p.ativo && p.papel !== 'cliente' && p.papel !== 'pos_venda')
+    .map((perfil) => ({ perfil, custo: custoAtual(perfil.id) }))
+    .sort((a, b) => Number(!!a.custo) - Number(!!b.custo) || a.perfil.nome.localeCompare(b.perfil.nome, 'pt'))
+  const obras = d.obras
+    .filter((o) => o.empresaId === empresaId && o.estado === 'ativa')
+    .sort(
+      (a, b) =>
+        Number(a.valorContratado != null) - Number(b.valorContratado != null) ||
+        (ultimo.get(b.id) ?? '').localeCompare(ultimo.get(a.id) ?? '') ||
+        b.codigo.localeCompare(a.codigo),
+    )
+  return {
+    pessoas,
+    obras,
+    // Só avisa do que muda contas: pessoas com horas e obras com horas.
+    faltamSalarios: pessoas.filter((p) => !p.custo && comHoras.has(p.perfil.id)).length,
+    faltamValores: obras.filter((o) => o.valorContratado == null && ultimo.has(o.id)).length,
+  }
+}
+
+/** Lucro por cliente: obras com valor; nas que estão em curso conta o lucro projetado no fim. */
+export function lucroPorCliente(empresaId: string, obras = financeiroDasObras(empresaId)) {
+  const porCliente = new Map<string, { clienteId: string; nome: string; obras: number; valor: number; lucro: number }>()
+  for (const o of obras) {
+    if (o.valorContratado == null) continue
+    const id = o.obra.clienteId
+    const c = porCliente.get(id) ?? {
+      clienteId: id,
+      nome: db().clientes.find((x) => x.id === id)?.nome ?? '—',
+      obras: 0,
+      valor: 0,
+      lucro: 0,
+    }
+    c.obras++
+    c.valor += o.valorContratado
+    c.lucro += (o.obra.estado === 'concluida' ? o.margem : o.margemProjetada) ?? 0
+    porCliente.set(id, c)
+  }
+  return [...porCliente.values()].sort((a, b) => b.lucro - a.lucro)
+}
+
+/**
+ * Horas pagas que não foram para nenhuma obra: por pessoa e dia com presença, o que passa das horas lançadas.
+ * Em €, ao custo/hora desse dia. Só dias já fechados (hoje ainda está a decorrer).
+ */
+export function horasSemObra(empresaId: string, periodo: Periodo, agora = new Date()) {
+  const d = db()
+  const desde = inicioPeriodo(periodo, agora)
+  const hoje = chaveDia(agora)
+  const horario = horarioDe(d.empresas.find((e) => e.id === empresaId))
+  const lancado = new Map<string, number>()
+  for (const r of registosValidos()) {
+    if (r.empresaId !== empresaId || r.duracaoMin == null) continue
+    const k = `${r.perfilId}|${chaveDia(r.inicio)}`
+    lancado.set(k, (lancado.get(k) ?? 0) + r.duracaoMin)
+  }
+  const pessoas = new Map<string, { perfilId: string; nome: string; minutos: number; custo: number }>()
+  for (const p of d.presencas) {
+    if (p.empresaId !== empresaId || p.dia >= hoje || (desde && p.dia < desde)) continue
+    const falta = minutosPresentes(p, horario) - (lancado.get(`${p.perfilId}|${p.dia}`) ?? 0)
+    if (falta <= 0) continue
+    const x = pessoas.get(p.perfilId) ?? {
+      perfilId: p.perfilId,
+      nome: d.perfis.find((y) => y.id === p.perfilId)?.nome ?? '—',
+      minutos: 0,
+      custo: 0,
+    }
+    x.minutos += falta
+    x.custo += (falta / 60) * (custoHoraEm(d.custosHora, p.perfilId, `${p.dia}T12:00:00Z`) ?? 0)
+    pessoas.set(p.perfilId, x)
+  }
+  const lista = [...pessoas.values()].sort((a, b) => b.minutos - a.minutos)
+  return {
+    pessoas: lista,
+    minutos: lista.reduce((s, p) => s + p.minutos, 0),
+    custo: lista.reduce((s, p) => s + p.custo, 0),
+  }
+}
 
 export const historicoCustoHora = (perfilId: string) =>
   db()
@@ -35,7 +153,7 @@ export function taxaDiretosHistorica(empresaId: string) {
   let valor = 0
   let diretos = 0
   for (const o of d.obras.filter((x) => x.empresaId === empresaId && x.estado === 'concluida' && x.valorContratado)) {
-    valor += o.valorContratado!
+    valor += valores(o).total!
     diretos += d.custosDiretos.filter((c) => c.obraId === o.id && !c.arquivadoEm).reduce((s, c) => s + c.valor, 0)
   }
   return valor ? diretos / valor : null
@@ -48,8 +166,10 @@ export function resumoFinanceiroObra(empresaId: string, obraId: string, taxa = t
   const registos = registosValidos().filter((r) => r.obraId === obraId)
   const custos = d.custosDiretos.filter((c) => c.obraId === obraId)
   const etapas = etapasDaObra(obraId)
+  // Daqui para a frente `valorContratado` é o total: contratado + trabalhos a mais.
+  const v = valores(obra)
   const resumo = resumoObra({
-    valorContratado: obra.valorContratado,
+    valorContratado: v.total,
     registos,
     custosHora: d.custosHora,
     custosDiretos: custos,
@@ -61,6 +181,9 @@ export function resumoFinanceiroObra(empresaId: string, obraId: string, taxa = t
   return {
     obra,
     ...resumo,
+    extras: v.extras,
+    recebido: v.recebido,
+    porReceber: v.porReceber,
     elementos,
     horasPorElemento: elementos ? resumo.minutos / 60 / elementos : null,
     custoPorElemento: elementos ? resumo.custoTotal / elementos : null,
@@ -143,6 +266,8 @@ export function resumoEmpresa(empresaId: string, periodo: Periodo, agora = new D
       custoMaoObra,
       nConcluidas: concluidas.length,
       nAtivas: ativas.length,
+      recebido: soma(obras.map((o) => o.recebido)),
+      porReceber: soma(obras.map((o) => o.porReceber ?? 0)),
       emPrejuizo: obras.filter((o) => o.estado === 'prejuizo' || (o.obra.estado === 'ativa' && (o.margemProjetada ?? 0) < 0)),
       emRisco: obras.filter((o) => o.estado === 'risco'),
     },
@@ -321,6 +446,7 @@ export function fichaFuncionario(empresaId: string, perfilId: string, periodo: P
     equipa: d.equipas.find((e) => e.id === perfil.equipaId) ?? null,
     custoHora: custoHoraAtual(d.custosHora, perfilId, agora),
     historicoCustoHora: historicoCustoHora(perfilId),
+    salario: custoAtual(perfilId, agora)?.salario ?? null,
     ...a,
     horasPorEtapa: ordenarEtapas(a.porEtapa),
     horasPorSemana: ordenarSemanas(a.porSemana),

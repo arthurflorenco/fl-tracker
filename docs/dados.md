@@ -20,13 +20,19 @@ Fonte de verdade: `supabase/migrations/` (`0001_base.sql` … `0006_obra_respons
 | `historico` | auditoria | preenchido por trigger: antes/depois em jsonb, autor, motivo, origem |
 | `ids_externos`, `sincronizacoes` | integrações (software de orçamentação…) | mapeamento de IDs e log |
 | `custos_hora` | custo/hora por pessoa a partir de uma data | só admin; cada registo usa o valor em vigor no seu dia |
+| `custos_hora.salario` | salário mensal e regras usadas nesse cálculo; o custo/hora sai daqui | só admin; a primeira linha vale desde o primeiro registo da pessoa, um aumento só a partir de hoje |
+| `empresa_custos` | regras do salário da empresa: meses, encargos, alimentação, outros custos, dias por ano, horas por semana | só admin; por omissão 14 meses, 23,75 % de Segurança Social da entidade patronal e 6 €/dia (confirmar com a contabilidade) |
+| `obra_movimentos` | pagamentos recebidos e trabalhos a mais | só admin; arquivar em vez de apagar |
 | `custos_diretos` | materiais, vidro, ferragens, transporte, subempreitada, outros | só admin; arquivar em vez de apagar |
 | `obra_financeiro` | valor contratado da obra | só admin; no código é `Obra.valorContratado` (copiado de `valor_proposta` na conversão) |
 | `obra_etapas.horas_previstas` | previsto vs. real | só admin altera depois da conversão (trigger) |
 
 Cálculos (puros, testados em `src/modules/financeiro/calculos.test.ts`):
 - **Mão de obra** = Σ horas do registo × custo/hora em vigor nesse dia. Registos em curso ou arquivados não contam.
-- **Margem** = valor contratado − mão de obra − custos diretos.
+- **Custo/hora do salário** = (salário × meses × (1 + encargos) + alimentação × dias + outros × 12) ÷ (dias × horas por dia).
+- **Valor da obra** = valor contratado + trabalhos a mais. **Por receber** = valor da obra − pagamentos.
+- **Horas até ao prejuízo** = margem atual ÷ custo/hora médio da obra.
+- **Margem** = valor da obra − mão de obra − custos diretos.
 - **Projeção no fim** (obras em curso) = custo atual + horas que faltam nas etapas por concluir (previsto − real, ao custo/hora médio da obra) + materiais ainda não lançados (estimados pela média de custos diretos / valor das obras concluídas).
 - **Em risco**: etapa por concluir com ≥ 80% das horas previstas, etapa excedida, ou margem projetada negativa.
 

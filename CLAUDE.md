@@ -81,6 +81,11 @@ Convenções:
     npm run db:verificar   # aplica o SQL em PGlite e verifica RLS/multi-empresa com asserções (também na CI)
     npm run build
 
+## Salários e valores das obras
+- A administração escreve só dois números: salário mensal e valor da obra, numa página (`/admin/analise?tab=valores`, `guardarValores`). Campo vazio não apaga nada. O resto é calculado: não pedir ao cliente o que se pode calcular.
+- O custo/hora sai do salário (`custoDoSalario`, regras por empresa em `custos`). O primeiro salário vale desde o primeiro registo da pessoa; um aumento só conta a partir de hoje.
+- Pagamentos e trabalhos a mais são `obraMovimentos`; `resumoFinanceiroObra().valorContratado` já inclui os trabalhos a mais.
+
 ## Almoço, horas extra e banco de horas
 - O almoço (12:30–13:30, `src/lib/horario.ts`) não conta: desconta-se da presença (`minutosPresentes`) e das tarefas das obras (`duracaoTrabalho`). Dia útil = 8 h; o que passar é extra. Fim de semana e feriados nacionais = 0 h previstas (tudo extra). Dia útil sem presença não conta como dívida.
 - Banco de horas (`/admin/horas`, `src/modules/horas/`): saldo = Σ(trabalhado − previsto) dos dias com presença desde `inicioBanco` − horas usadas. Horas usadas = `movimentosHoras` (folga ou pagas); o funcionário só marca folga para si e anula nas primeiras 24 h; a administração marca/anula/repõe sempre. Nunca se apaga.
