@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { Button } from './Button'
 import { useI18n } from '@/i18n/client'
 import { useAviso } from './Aviso'
+import { useFecharGaveta } from './BotaoGaveta'
 
 type Acao = (estado: Resultado | null, formData: FormData) => Promise<Resultado>
 
@@ -34,6 +35,7 @@ export function ActionForm({
   aviso?: boolean
 }) {
   const avisos = useAviso()
+  const fecharGaveta = useFecharGaveta()
   const { t, msg } = useI18n()
   const [estado, formAction, pendente] = useActionState(async (anterior: Resultado | null, formData: FormData) => {
     let r: Resultado
@@ -51,7 +53,10 @@ export function ActionForm({
       if (r.ok) avisos.ok(r.mensagem ? msg(r.mensagem) : undefined)
       else avisos.erro(msg(r.erro))
     }
-    if (r.ok) onSuccess?.(r)
+    if (r.ok) {
+      onSuccess?.(r)
+      fecharGaveta?.()
+    }
     return r
   }, null)
   const ref = useRef<HTMLFormElement>(null)

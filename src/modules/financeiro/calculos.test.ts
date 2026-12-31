@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { custoAcumulado, custoHoraEm, inicioPeriodo, resumoObra, semanaDe, type EtapaCalc, type RegistoCalc } from './calculos'
-import type { CustoHora } from './schema'
+import {
+  custoAcumulado,
+  custoDoSalario,
+  custoHoraEm,
+  inicioPeriodo,
+  resumoObra,
+  semanaDe,
+  type EtapaCalc,
+  type RegistoCalc,
+  valoresObra,
+} from './calculos'
+import { lerEuros, lerValores, PARAMETROS_SALARIO_PADRAO, type CustoHora } from './schema'
 
 const ch = (perfilId: string, valor: number, desde: string): CustoHora => ({
   id: `${perfilId}-${desde}`,
@@ -144,5 +154,52 @@ describe('auxiliares', () => {
     expect(inicioPeriodo('tudo', agora)).toBeNull()
     expect(semanaDe('2026-10-17')).toBe('2026-10-12')
     expect(semanaDe('2026-10-12')).toBe('2026-10-12')
+  })
+})
+
+describe('salário → custo/hora', () => {
+  it('soma subsídios, encargos e alimentação, e divide pelas horas trabalhadas', () => {
+    // 1000 × 14 × 1,2375 + 6 × 225 = 18 675 € por ano, em 1800 h
+    expect(custoDoSalario({ ...PARAMETROS_SALARIO_PADRAO, mensal: 1000 })).toEqual({ anual: 18675, porHora: 10.38 })
+  })
+})
+
+describe('valores da obra', () => {
+  const m = (tipo: 'extra' | 'pagamento', valor: number, arquivadoEm: string | null = null) => ({ tipo, valor, arquivadoEm })
+  it('trabalhos a mais somam ao valor; o que falta receber conta com eles; arquivados não contam', () => {
+    expect(valoresObra(1000, [m('extra', 200), m('pagamento', 500), m('pagamento', 99, '2026-01-01')])).toEqual({
+      extras: 200,
+      recebido: 500,
+      total: 1200,
+      porReceber: 700,
+    })
+    expect(valoresObra(null, [m('extra', 200)])).toMatchObject({ total: null, porReceber: null })
+  })
+
+  it('horas até ao prejuízo: o que sobra do valor ao custo médio; null se houver horas sem custo', () => {
+    const base = { custosHora: historico, custosDiretos: [], etapas: [etapa('e1', 1, 'em_curso', null)] }
+    const registos = [reg('joao', 'e1', '2026-02-02T09:00:00Z', 600)]
+    expect(resumoObra({ ...base, valorContratado: 360, registos }).horasAteZero).toBeCloseTo(20)
+    expect(resumoObra({ ...base, valorContratado: 60, registos }).horasAteZero).toBeCloseTo(-5)
+    expect(
+      resumoObra({ ...base, valorContratado: 360, registos: [...registos, reg('novo', 'e1', '2026-02-02T09:00:00Z', 60)] }).horasAteZero,
+    ).toBeNull()
+  })
+})
+
+describe('ler valores escritos à mão', () => {
+  it('aceita os formatos português, inglês e suíço', () => {
+    for (const t of ['1250,5', '1 250,50 €', '1.250,50', '1,250.50', "1'250.50"]) expect(lerEuros(t)).toBe(1250.5)
+    expect(lerEuros('48.900')).toBe(48900)
+    expect(lerEuros('1.250.000')).toBe(1250000)
+    expect(lerEuros('15,50')).toBe(15.5)
+    for (const t of ['', 'abc', '-5', '12a']) expect(lerEuros(t)).toBeNull()
+  })
+  it('vazio não mexe; texto que não é número dá erro no campo', () => {
+    expect(lerValores({ 's_u-1': '1200', 's_u-2': ' ', 'v_ob-1': '48.900', 'v_ob-2': 'x', outro: '1' })).toEqual({
+      salarios: { 'u-1': 1200 },
+      obras: { 'ob-1': 48900 },
+      erros: { 'v_ob-2': ['Valor inválido.'] },
+    })
   })
 })

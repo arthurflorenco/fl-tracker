@@ -26,6 +26,7 @@ function criar(idioma: Idioma) {
   const euroCompacto = new Intl.NumberFormat(loc, { style: 'currency', currency: 'EUR', notation: 'compact', maximumFractionDigits: 1 })
   const decimal1 = new Intl.NumberFormat(loc, { maximumFractionDigits: 1 })
   const pct = new Intl.NumberFormat(loc, { maximumFractionDigits: 1 })
+  const pctExato = new Intl.NumberFormat(loc, { maximumFractionDigits: 2 })
   const pctSinal = new Intl.NumberFormat(loc, { maximumFractionDigits: 1, signDisplay: 'exceptZero' })
   const vazio = '—'
   const quando = (iso: string | null | undefined, fmt: Intl.DateTimeFormat) => (iso ? fmt.format(new Date(iso)) : vazio)
@@ -55,7 +56,8 @@ function criar(idioma: Idioma) {
     euro: (v: number | null | undefined, { cent = false, compacto = false } = {}) =>
       finito(v) ? (compacto ? euroCompacto : cent ? euroCent : euro).format(v) : vazio,
     /** 12.345 → "12.3%" / "12,3%"; `sinal` → "+12.3%". */
-    pct: (v: number | null | undefined, { sinal = false } = {}) => (finito(v) ? `${(sinal ? pctSinal : pct).format(v)}%` : vazio),
+    pct: (v: number | null | undefined, { sinal = false, exato = false } = {}) =>
+      finito(v) ? `${(sinal ? pctSinal : exato ? pctExato : pct).format(v)}%` : vazio,
     /** 12.5 → "12.5 h" / "12,5 h" */
     horas: (h: number | null | undefined) => (finito(h) ? `${decimal1.format(h)} h` : vazio),
     /** Número com no máximo 1 casa decimal. */

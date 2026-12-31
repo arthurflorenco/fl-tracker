@@ -3,6 +3,7 @@ import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { notFound } from 'next/navigation'
 import { QrCode, Timer } from 'lucide-react'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
+import { BotaoGaveta } from '@/components/ui/BotaoGaveta'
 import { Badge } from '@/components/ui/Badge'
 import { buttonClass } from '@/components/ui/Button'
 import { Exportar } from '@/components/ui/Exportar'
@@ -17,12 +18,13 @@ import { SelectEstado } from '@/components/obras/SelectEstado'
 import { tomEtapa } from '@/components/obras/estadoTom'
 import { Anotar } from '@/components/anotar/Anotar'
 import { Galeria, type FotoGaleria } from '@/components/anotar/Galeria'
+import { chaveDia } from '@/lib/format'
 import { exigirArea } from '@/lib/session'
 import { temModulo, type Modulo, destinoRegistoObra, usaQrObras } from '@/lib/modulos'
 import { eAdmin, podeArquivar, podeEditarRegisto, podeGerirObra, podeVerFinanceiro } from '@/lib/permissions'
 import { ResumoObra } from '@/components/financeiro/ResumoObra'
 import { obraParaPerfil, responsaveisDaObra } from '@/modules/obras/queries'
-import { adicionarResponsavel, alterarEstadoObra, removerResponsavel } from '@/modules/obras/actions'
+import { adicionarResponsavel, alterarDadosObra, alterarEstadoObra, removerResponsavel } from '@/modules/obras/actions'
 import { etapasDaObra } from '@/modules/etapas/queries'
 import { alterarEstadoEtapa } from '@/modules/etapas/actions'
 import { elementosDaObra } from '@/modules/elementos/queries'
@@ -182,6 +184,57 @@ export default async function ObraPage(props: PageProps<'/admin/obras/[id]'>) {
             ))}
           </ul>
         </div>
+        {gestor && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4 text-[14px]">
+            <div className="min-w-0 text-text-mid">
+              {t.valores.contacto}:{' '}
+              {obra.cliente?.telefone && (
+                <a href={`tel:${obra.cliente.telefone.replace(/[^+\d]/g, '')}`} className="toque font-medium text-white hover:text-accent">
+                  {obra.cliente.telefone}
+                </a>
+              )}
+              {obra.cliente?.telefone && obra.cliente.email && ' · '}
+              {obra.cliente?.email && (
+                <a
+                  href={`mailto:${obra.cliente.email}`}
+                  className="toque font-medium text-white [overflow-wrap:anywhere] hover:text-accent"
+                >
+                  {obra.cliente.email}
+                </a>
+              )}
+              {!obra.cliente?.telefone && !obra.cliente?.email && '—'}
+            </div>
+            <BotaoGaveta
+              rotulo={t.valores.editar}
+              titulo={t.valores.dadosObra}
+              className="toque text-[14px] font-medium text-text-mid hover:text-accent"
+            >
+              <ActionForm action={alterarDadosObra} resetOnSuccess={false} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <input type="hidden" name="obraId" value={obra.id} />
+                <Field label={t.obras.nome} name="titulo" className="sm:col-span-2">
+                  <Input name="titulo" required defaultValue={obra.titulo} />
+                </Field>
+                <Field label={t.obras.morada} name="morada">
+                  <Input name="morada" defaultValue={obra.morada ?? ''} />
+                </Field>
+                <Field label={t.valores.prazo} name="dataPrevistaFim">
+                  <Input name="dataPrevistaFim" type="date" defaultValue={obra.dataPrevistaFim ? chaveDia(obra.dataPrevistaFim) : ''} />
+                </Field>
+                <Field label={t.obras.cliente} name="cliente" className="sm:col-span-2">
+                  <Input name="cliente" required defaultValue={obra.cliente?.nome ?? ''} />
+                </Field>
+                <Field label={t.valores.telefone} name="telefone">
+                  <Input name="telefone" type="tel" defaultValue={obra.cliente?.telefone ?? ''} />
+                </Field>
+                <Field label={t.utilizadores.email} name="email">
+                  <Input name="email" type="email" defaultValue={obra.cliente?.email ?? ''} />
+                </Field>
+                <p className="text-[13px] text-text-mid sm:col-span-2">{t.valores.contactoTexto}</p>
+                <SubmitButton className="sm:col-span-2">{t.comum.guardar}</SubmitButton>
+              </ActionForm>
+            </BotaoGaveta>
+          </div>
+        )}
         {gestor && candidatos.length > 0 && (
           <details className="-mt-2">
             <summary className="toque cursor-pointer text-[14px] font-medium text-text-mid hover:text-accent">

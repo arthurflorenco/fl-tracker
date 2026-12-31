@@ -1,14 +1,23 @@
 import Link from 'next/link'
 import { GraficoArea, GraficoBarras, GraficoDonut } from '@/components/graficos/Graficos'
 import { ActionForm, SubmitButton } from '@/components/ui/ActionForm'
+import { BotaoGaveta } from '@/components/ui/BotaoGaveta'
+import { buttonClass } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Field, Input, Select } from '@/components/ui/Field'
 import { SectionTitle } from '@/components/ui/PageHeader'
 import { chaveDia } from '@/lib/format'
 import type { ObraEtapa } from '@/modules/etapas/schema'
-import { alterarValorContratado, arquivarCustoDireto, definirHorasPrevistas, lancarCustoDireto } from '@/modules/financeiro/actions'
-import { custosDiretosDaObra, resumoFinanceiroObra } from '@/modules/financeiro/queries'
-import { TIPOS_CUSTO } from '@/modules/financeiro/schema'
+import {
+  alterarValorContratado,
+  arquivarCustoDireto,
+  arquivarMovimento,
+  definirHorasPrevistas,
+  lancarCustoDireto,
+  lancarMovimento,
+} from '@/modules/financeiro/actions'
+import { custosDiretosDaObra, movimentosDaObra, resumoFinanceiroObra } from '@/modules/financeiro/queries'
+import { TIPOS_CUSTO, TIPOS_MOVIMENTO } from '@/modules/financeiro/schema'
 import { nomeDe } from '@/modules/utilizadores/queries'
 import { BadgeFinanceiro, CartaoGrafico, Kpi } from './Kpi'
 import { getI18n } from '@/i18n/server'
@@ -19,9 +28,13 @@ const h1 = (min: number) => Math.round(min / 6) / 10
 export async function ResumoObra({ empresaId, obraId, etapas }: { empresaId: string; obraId: string; etapas: ObraEtapa[] }) {
   const { t, f } = await getI18n()
   const tr = t.resumo
+  const tv = t.valores
   const r = resumoFinanceiroObra(empresaId, obraId)
   if (!r) return null
   const custos = custosDiretosDaObra(obraId)
+  const movimentos = movimentosDaObra(obraId)
+  const hoje = chaveDia(new Date())
+  const botao = buttonClass({ variant: 'secondary', size: 'sm' })
   const ativa = r.obra.estado === 'ativa'
   const horas = h1(r.minutos)
   const etapasComDados = r.porEtapa.filter((e) => e.minutos > 0 || e.horasPrevistas)
@@ -34,18 +47,91 @@ export async function ResumoObra({ empresaId, obraId, etapas }: { empresaId: str
         {r.semCusto.length > 0 && (
           <span className="text-danger">
             {tr.semCustoHora(r.semCusto.map(nomeDe).join(', '))}{' '}
-            <Link href="/admin/utilizadores" className="underline">
+            <Link href="/admin/analise?tab=valores" className="underline">
               {tr.definir}
             </Link>
           </span>
         )}
       </div>
 
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <BotaoGaveta
+          rotulo={tv.valorObra}
+          titulo={tv.valorObra}
+          className={buttonClass({ variant: r.obra.valorContratado == null ? 'primary' : 'secondary', size: 'sm' })}
+        >
+          <ActionForm action={alterarValorContratado} resetOnSuccess={false} className="flex flex-col gap-4">
+            <input type="hidden" name="obraId" value={obraId} />
+            <Field label={tr.valorEuro} name="valor">
+              <Input name="valor" inputMode="decimal" defaultValue={r.obra.valorContratado ?? ''} required autoFocus />
+            </Field>
+            <SubmitButton>{t.comum.guardar}</SubmitButton>
+          </ActionForm>
+        </BotaoGaveta>
+        {TIPOS_MOVIMENTO.toReversed().map((tipo) => (
+          <BotaoGaveta
+            key={tipo}
+            rotulo={`+ ${tv[tipo]}`}
+            titulo={tipo === 'extra' ? tv.registarExtra : tv.registarPagamento}
+            className={botao}
+          >
+            <ActionForm action={lancarMovimento} className="flex flex-col gap-4">
+              <input type="hidden" name="obraId" value={obraId} />
+              <input type="hidden" name="tipo" value={tipo} />
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={tr.valorEuro} name="valor">
+                  <Input
+                    name="valor"
+                    inputMode="decimal"
+                    required
+                    autoFocus
+                    defaultValue={tipo === 'pagamento' && r.porReceber ? Math.round(r.porReceber * 100) / 100 : ''}
+                  />
+                </Field>
+                <Field label={tr.data} name="data">
+                  <Input name="data" type="date" defaultValue={hoje} required />
+                </Field>
+              </div>
+              <Field label={tv.opcional} name="descricao">
+                <Input name="descricao" />
+              </Field>
+              <SubmitButton>{t.comum.guardar}</SubmitButton>
+            </ActionForm>
+          </BotaoGaveta>
+        ))}
+        <BotaoGaveta rotulo={`+ ${tv.custo}`} titulo={tr.lancarCusto} className={botao}>
+          <ActionForm action={lancarCustoDireto} className="flex flex-col gap-4">
+            <input type="hidden" name="obraId" value={obraId} />
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={tr.valorEuro} name="valor">
+                <Input name="valor" inputMode="decimal" placeholder="0,00" required autoFocus />
+              </Field>
+              <Field label={tr.data} name="data">
+                <Input name="data" type="date" defaultValue={hoje} required />
+              </Field>
+            </div>
+            <Field label={tr.tipo} name="tipo">
+              <Select name="tipo" defaultValue="materiais">
+                {TIPOS_CUSTO.map((tipo) => (
+                  <option key={tipo} value={tipo}>
+                    {t.rotulos.tipoCusto[tipo]}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label={tv.opcional} name="descricao">
+              <Input name="descricao" placeholder={tr.descricaoExemplo} />
+            </Field>
+            <SubmitButton>{t.comum.guardar}</SubmitButton>
+          </ActionForm>
+        </BotaoGaveta>
+      </div>
+
       <section className="grid grid-cols-2 gap-3 max-xl:[&>*:last-child]:col-span-2 md:gap-4 xl:grid-cols-5">
         <Kpi
           label={tr.valorContratado}
           valor={f.euro(r.valorContratado)}
-          detalhe={r.euroPorHora ? tr.porHora(f.euro(r.euroPorHora)) : undefined}
+          detalhe={r.extras ? tv.totalComExtras(f.euro(r.extras)) : r.euroPorHora ? tr.porHora(f.euro(r.euroPorHora)) : undefined}
         />
         <Kpi
           label={tr.custoAteHoje}
@@ -78,6 +164,21 @@ export async function ResumoObra({ empresaId, obraId, etapas }: { empresaId: str
               : tr.semPrevistas
           }
         />
+      </section>
+
+      <section className="grid grid-cols-2 gap-3 max-md:[&>*:first-child]:col-span-2 md:grid-cols-3 md:gap-4">
+        <Kpi
+          label={tv.podeGastar}
+          valor={ativa && r.horasAteZero != null ? f.horas(Math.max(Math.round(r.horasAteZero), 0)) : '—'}
+          tom={ativa && r.horasAteZero != null && r.horasAteZero <= 0 ? 'perigo' : undefined}
+          detalhe={!ativa ? tr.obraConcluida : r.horasAteZero == null ? tv.semDados : r.horasAteZero <= 0 ? tv.semMargem : tv.podeGastarSub}
+        />
+        <Kpi
+          label={tv.recebido}
+          valor={f.euro(r.recebido)}
+          detalhe={r.valorContratado ? tv.recebidoDe(f.pct((r.recebido / r.valorContratado) * 100)) : undefined}
+        />
+        <Kpi label={tv.porReceber} valor={f.euro(r.porReceber)} />
       </section>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -169,7 +270,7 @@ export async function ResumoObra({ empresaId, obraId, etapas }: { empresaId: str
         </CartaoGrafico>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1.6fr_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-2">
         <section>
           <SectionTitle>{tr.custosDiretos}</SectionTitle>
           <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
@@ -177,7 +278,7 @@ export async function ResumoObra({ empresaId, obraId, etapas }: { empresaId: str
             {custos.map((c) => (
               <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 p-4 md:px-6">
                 <div className="min-w-0">
-                  <p className="text-[14px] font-normal">{c.descricao}</p>
+                  <p className="text-[14px] font-normal">{c.descricao || t.rotulos.tipoCusto[c.tipo]}</p>
                   <p className="text-[12px] text-text-dim">
                     {t.rotulos.tipoCusto[c.tipo]} · {f.data(c.data)} · {nomeDe(c.autorId)}
                   </p>
@@ -195,53 +296,30 @@ export async function ResumoObra({ empresaId, obraId, etapas }: { empresaId: str
           </Card>
         </section>
 
-        <div className="flex flex-col gap-8">
-          <section>
-            <SectionTitle>{tr.lancarCusto}</SectionTitle>
-            <Card>
-              <ActionForm action={lancarCustoDireto} className="flex flex-col gap-4">
-                <input type="hidden" name="obraId" value={obraId} />
-                <Field label={tr.tipo} name="tipo">
-                  <Select name="tipo" defaultValue="materiais">
-                    {TIPOS_CUSTO.map((tipo) => (
-                      <option key={tipo} value={tipo}>
-                        {t.rotulos.tipoCusto[tipo]}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field label={tr.descricao} name="descricao">
-                  <Input name="descricao" placeholder={tr.descricaoExemplo} required />
-                </Field>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label={tr.valorEuro} name="valor">
-                    <Input name="valor" inputMode="decimal" placeholder="0,00" required />
-                  </Field>
-                  <Field label={tr.data} name="data">
-                    <Input name="data" type="date" defaultValue={chaveDia(new Date())} required />
-                  </Field>
+        <section>
+          <SectionTitle>{tv.movimentos}</SectionTitle>
+          <Card className="overflow-hidden divide-y divide-line p-0 md:p-0">
+            {movimentos.length === 0 && <p className="p-5 text-[14px] text-text-dim">{tv.semMovimentos}</p>}
+            {movimentos.map((m) => (
+              <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 p-4 md:px-6">
+                <div className="min-w-0">
+                  <p className="text-[14px] font-normal">{m.descricao || tv[m.tipo]}</p>
+                  <p className="text-[12px] text-text-dim">
+                    {tv[m.tipo]} · {f.data(m.data)} · {nomeDe(m.autorId)}
+                  </p>
                 </div>
-                <SubmitButton>{tr.lancar}</SubmitButton>
-              </ActionForm>
-            </Card>
-          </section>
-
-          <section>
-            <SectionTitle>{tr.valorContratado}</SectionTitle>
-            <Card>
-              <ActionForm action={alterarValorContratado} resetOnSuccess={false} className="flex flex-col gap-4">
-                <input type="hidden" name="obraId" value={obraId} />
-                <Field label={tr.valorEuro} name="valor">
-                  <Input name="valor" inputMode="decimal" defaultValue={r.valorContratado ?? ''} required />
-                </Field>
-                <Field label={tr.motivoAlteracao} name="motivo">
-                  <Input name="motivo" placeholder={tr.motivoExemplo} />
-                </Field>
-                <SubmitButton variant="secondary">{tr.atualizar}</SubmitButton>
-              </ActionForm>
-            </Card>
-          </section>
-        </div>
+                <div className="flex items-center gap-4">
+                  <span className="text-[15px] font-bold tabular-nums">{f.euro(m.valor, { cent: true })}</span>
+                  <form action={arquivarMovimento.bind(null, m.id)}>
+                    <button type="submit" className="toque text-[13px] font-medium text-text-mid hover:text-accent">
+                      {tr.arquivar}
+                    </button>
+                  </form>
+                </div>
+              </div>
+            ))}
+          </Card>
+        </section>
       </div>
 
       <section className="mt-6">
