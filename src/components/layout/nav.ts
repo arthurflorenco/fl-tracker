@@ -5,7 +5,7 @@ import type { Modulo } from '@/modules/empresas/schema'
 /**
  * Navegação. Pós-venda e portal do cliente não aparecem (Fase 2).
  * `modulo`: a entrada só aparece se a empresa tiver esse módulo ligado (src/lib/modulos.ts).
- * `grupo`: secção do menu. Os três primeiros `barra` que a pessoa pode ver ficam na barra de baixo do telemóvel.
+ * `grupo`: secção do menu. Na barra de baixo do telemóvel, `registar` fica ao centro e à volta os primeiros `barra` que a pessoa pode ver.
  */
 export const GRUPOS = ['dia', 'gestao', 'empresa'] as const
 export type Grupo = (typeof GRUPOS)[number]
@@ -36,7 +36,7 @@ export const NAV: {
   { area: 'obras', href: '/admin/obras', label: 'obras', icone: 'obras', grupo: 'dia', barra: 'obras' },
   { area: 'registar', href: '/admin/registar', label: 'registar', icone: 'registar', grupo: 'dia', barra: 'registar' },
   { area: 'presenca', href: '/admin/presenca', label: 'presenca', icone: 'presenca', grupo: 'dia', barra: 'presenca', modulo: 'presencas' },
-  { area: 'horas', href: '/admin/horas', label: 'bancoHoras', icone: 'horas', grupo: 'dia', modulo: 'presencas' },
+  { area: 'horas', href: '/admin/horas', label: 'bancoHoras', icone: 'horas', grupo: 'dia', barra: 'bancoHoras', modulo: 'presencas' },
   { area: 'dashboard', href: '/admin/dashboard', label: 'dashboard', icone: 'dashboard', grupo: 'gestao', modulo: 'dashboard' },
   { area: 'semana', href: '/admin/resumo-semanal', label: 'semana', icone: 'semana', grupo: 'gestao', modulo: 'dashboard' },
   { area: 'projetos', href: '/admin/projetos', label: 'projetos', icone: 'projetos', grupo: 'gestao', modulo: 'projetos' },

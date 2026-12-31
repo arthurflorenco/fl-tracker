@@ -65,7 +65,7 @@ export const de: Dicionario = {
     definicoes: 'Etappen und Aufgaben',
     historico: 'Verlauf',
     marca: 'FL Tracker — Übersicht',
-    curto: { painel: 'Übersicht', obras: 'Aufträge', registar: 'Stunden', presenca: 'Präsenz' },
+    curto: { painel: 'Übersicht', obras: 'Aufträge', registar: 'Erfassen', presenca: 'Präsenz', bancoHoras: 'Saldo' },
     grupos: { dia: 'Alltag', gestao: 'Auswertung', empresa: 'Firma' },
     maisTitulo: 'Alle Seiten',
     subtitulo: 'Aufträge',

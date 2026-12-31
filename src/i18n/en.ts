@@ -60,7 +60,7 @@ export const en: Dicionario = {
     definicoes: 'Stages and tasks',
     historico: 'History',
     marca: 'FL Tracker — dashboard',
-    curto: { painel: 'Home', obras: 'Projects', registar: 'Time', presenca: 'Attendance' },
+    curto: { painel: 'Home', obras: 'Projects', registar: 'Log time', presenca: 'Attendance', bancoHoras: 'Balance' },
     grupos: { dia: 'Day to day', gestao: 'Management', empresa: 'Company' },
     maisTitulo: 'All pages',
     subtitulo: 'Projects',
