@@ -137,7 +137,9 @@ ok(
   'montador não vê pagamentos, trabalhos a mais nem regras de salário',
 )
 ok(
-  (await n(`select count(*)::int n from historico where entidade in ('custos_hora', 'custos_diretos', 'obra_financeiro', 'obra_movimentos')`)) === 0,
+  (await n(
+    `select count(*)::int n from historico where entidade in ('custos_hora', 'custos_diretos', 'obra_financeiro', 'obra_movimentos')`,
+  )) === 0,
   'montador não vê o histórico de custos',
 )
 ok(await falha(`update obra_etapas set nome = 'Renomeada' where id = '${etapaA}'`), 'montador não muda o nome da etapa')
