@@ -14,6 +14,7 @@ import {
   LayoutGrid,
   Lightbulb,
   LogOut,
+  NotebookPen,
   Settings2,
   Timer,
   Users,
@@ -108,8 +109,8 @@ export function SideNav({ grupos, rotulo, recolhida }: { grupos: GrupoNav[]; rot
 const TECLA = 'flex h-14 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-[24px] px-0.5 text-[12px] font-medium'
 
 /**
- * Telemóvel e tablet: barra de vidro em baixo com as páginas do dia a dia, o botão de anotar ao centro
- * e "Mais", que abre todas as páginas, o tema, o idioma e sair.
+ * Telemóvel e tablet: barra de vidro em baixo. "Registar horas" é a ação principal: ao centro, maior, saído da barra e o
+ * único em laranja. À volta ficam as páginas do dia a dia, "Anotar" (se a empresa o tiver) e "Mais", que abre todas as páginas, o tema, o idioma e sair.
  */
 export function BarraInferior({
   grupos,
@@ -130,10 +131,10 @@ export function BarraInferior({
 }) {
   const pathname = usePathname()
   const [aberto, setAberto] = useState(false)
-  const naBarra = grupos
-    .flatMap((g) => g.itens)
-    .filter((i) => i.curto)
-    .slice(0, 3)
+  const comCurto = grupos.flatMap((g) => g.itens).filter((i) => i.curto)
+  const registar = comCurto.find((i) => i.icone === 'registar')
+  // Dois de cada lado do centro; "Anotar" e "Mais" ocupam os últimos lugares.
+  const naBarra = comCurto.filter((i) => i !== registar).slice(0, anotar ? 2 : 3)
   const teclas = naBarra.map((i) => {
     const Icone = ICONES[i.icone]
     const on = ativo(pathname, i.href)
@@ -144,22 +145,30 @@ export function BarraInferior({
       </Link>
     )
   })
-  const noMais = !naBarra.some((i) => ativo(pathname, i.href))
+  const aRegistar = !!registar && ativo(pathname, registar.href)
+  const noMais = !aRegistar && !naBarra.some((i) => ativo(pathname, i.href))
 
   return (
     <nav
       aria-label={rotulo}
-      className="vidro-barra no-print fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto grid max-w-[560px] auto-cols-fr grid-flow-col items-center gap-0.5 rounded-[30px] p-1.5 lg:hidden"
+      className="vidro-barra no-print fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto grid max-w-[560px] auto-cols-[minmax(0,1fr)] grid-flow-col items-center gap-0.5 rounded-[30px] p-1.5 lg:hidden"
     >
       {teclas.slice(0, 2)}
-      {anotar && (
-        <BotaoAnotar
-          {...anotar}
-          soIcone
-          className="mx-auto grid size-14 place-items-center rounded-full bg-accent text-on-accent transition-transform active:scale-95"
-        />
+      {registar && (
+        <Link
+          href={registar.href}
+          aria-label={registar.label}
+          aria-current={aRegistar ? 'page' : undefined}
+          className="group relative flex h-14 min-w-0 flex-col items-center justify-end pb-[5px] text-[12px] font-semibold"
+        >
+          <span className="absolute bottom-[25px] grid size-16 place-items-center rounded-full bg-accent text-on-accent shadow-suave ring-4 ring-dark transition-transform group-active:scale-95">
+            <Timer size={30} strokeWidth={2} />
+          </span>
+          <span className={cn('max-w-full truncate', aRegistar && 'text-accent')}>{registar.curto}</span>
+        </Link>
       )}
       {teclas.slice(2)}
+      {anotar && <BotaoAnotar {...anotar} icone={<NotebookPen size={21} strokeWidth={1.75} />} className={TECLA} />}
       <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" className={cn(TECLA, noMais && 'bg-ink text-on-ink')}>
         <Ellipsis size={21} strokeWidth={1.75} />
         <span className="max-w-full truncate">{textos.mais}</span>

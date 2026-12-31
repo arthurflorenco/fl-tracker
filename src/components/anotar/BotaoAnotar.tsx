@@ -1,6 +1,6 @@
 'use client'
 /** Botão "Anotar", sempre à mão no menu. Dentro de uma obra já vem com essa obra escolhida. */
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { Plus, Search } from 'lucide-react'
 import { Gaveta } from '@/components/ui/Gaveta'
@@ -21,11 +21,14 @@ export function BotaoAnotar({
   comFotos,
   className,
   soIcone,
+  icone,
 }: {
   comNotas: boolean
   comFotos: boolean
   className?: string
   soIcone?: boolean
+  /** Em vez do "+". */
+  icone?: ReactNode
 }) {
   const { t } = useI18n()
   const [aberto, setAberto] = useState(false)
@@ -39,8 +42,8 @@ export function BotaoAnotar({
         title={soIcone ? t.anotar.botao : undefined}
         className={className}
       >
-        <Plus size={20} strokeWidth={2.25} className="shrink-0" />
-        {!soIcone && <span>{t.anotar.botao}</span>}
+        {icone ?? <Plus size={20} strokeWidth={2.25} className="shrink-0" />}
+        {!soIcone && <span className="max-w-full truncate">{t.anotar.botao}</span>}
       </button>
       {aberto && (
         <Gaveta titulo={t.anotar.titulo} fechar={t.galeria.fechar} onFechar={() => setAberto(false)}>

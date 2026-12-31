@@ -64,7 +64,8 @@ sem maiúsculas espaçadas. Nada abaixo de 12px.
   `<select>` verdadeiro, por isso os formulários e o `onChange` não mudam. Nunca usar `<select>` diretamente.
 - **Gaveta**: janela de vidro sobre um `<dialog>` nativo.
 - **Anotar** (`components/anotar`): um só formulário para texto e fotografias. O botão está sempre à vista: no topo da barra
-  lateral e no centro da barra do telemóvel. Dentro de uma obra já traz a obra escolhida.
+  lateral e na barra do telemóvel. Dentro de uma obra já traz a obra escolhida.
+- **Registar horas** é a ação principal no telemóvel: ao centro da barra de baixo, maior e o único botão laranja da barra.
 - **Menu** (`components/layout/nav.ts`): grupos "Dia a dia", "Gestão" e "Empresa"; no telemóvel ficam os principais e o resto em "Mais".
 
 Logótipo: o símbolo **Dobra** (um F em duas peças, com uma fenda diagonal) e o nome desenhado à medida, com o mesmo

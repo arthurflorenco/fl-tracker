@@ -72,7 +72,7 @@ export const pt = {
     definicoes: 'Etapas e tarefas',
     historico: 'Histórico',
     marca: 'FL Tracker — painel',
-    curto: { painel: 'Painel', obras: 'Obras', registar: 'Horas', presenca: 'Presença' },
+    curto: { painel: 'Painel', obras: 'Obras', registar: 'Registar', presenca: 'Presença', bancoHoras: 'Banco' },
     grupos: { dia: 'Dia a dia', gestao: 'Gestão', empresa: 'Empresa' },
     maisTitulo: 'Todas as páginas',
     subtitulo: 'Obras',
