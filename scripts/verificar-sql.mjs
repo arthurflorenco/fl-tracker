@@ -85,6 +85,8 @@ await db.exec(`
   insert into custos_hora (empresa_id, perfil_id, valor, desde, autor_id) values ('${A}', '${montA}', 14, '2026-01-01', '${adminA}');
   insert into custos_diretos (empresa_id, obra_id, tipo, descricao, valor, autor_id) values ('${A}', '${obraA}', 'materiais', 'Perfis', 1200, '${adminA}');
   insert into obra_financeiro (empresa_id, obra_id, valor_contratado) values ('${A}', '${obraA}', 12345);
+  insert into obra_movimentos (empresa_id, obra_id, tipo, valor, autor_id) values ('${A}', '${obraA}', 'pagamento', 500, '${adminA}');
+  insert into empresa_custos (empresa_id) values ('${A}');
 `)
 ok((await n(`select count(*)::int n from etapas_modelo where empresa_id = '${A}'`)) === 10, 'empresa nova nasce com as 10 etapas sugeridas')
 ok((await n(`select count(*)::int n from obras where codigo = '2026-001'`)) === 2, 'o mesmo código de obra pode existir em duas empresas')
@@ -101,6 +103,10 @@ ok((await n(`select count(*)::int n from obras where id = '${obraA}'`)) === 0, '
 ok((await n(`select count(*)::int n from perfis`)) === 1, 'admin B só vê as pessoas da sua empresa')
 ok((await n(`select count(*)::int n from historico where empresa_id = '${A}'`)) === 0, 'admin B não vê o histórico da empresa A')
 ok((await n(`select count(*)::int n from custos_diretos`)) === 0, 'admin B não vê custos da empresa A')
+ok(
+  (await n(`select count(*)::int n from obra_movimentos`)) + (await n(`select count(*)::int n from empresa_custos`)) === 0,
+  'admin B não vê pagamentos nem regras de salário da empresa A',
+)
 ok(
   await falha(`insert into equipas (empresa_id, nome, tipo) values ('${A}', 'Intrusa', 'montagem')`),
   'admin B não cria linhas na empresa A',
@@ -127,7 +133,11 @@ ok(
 )
 ok((await n(`select count(*)::int n from obra_financeiro`)) === 0, 'montador não vê o valor contratado')
 ok(
-  (await n(`select count(*)::int n from historico where entidade in ('custos_hora', 'custos_diretos', 'obra_financeiro')`)) === 0,
+  (await n(`select count(*)::int n from obra_movimentos`)) + (await n(`select count(*)::int n from empresa_custos`)) === 0,
+  'montador não vê pagamentos, trabalhos a mais nem regras de salário',
+)
+ok(
+  (await n(`select count(*)::int n from historico where entidade in ('custos_hora', 'custos_diretos', 'obra_financeiro', 'obra_movimentos')`)) === 0,
   'montador não vê o histórico de custos',
 )
 ok(await falha(`update obra_etapas set nome = 'Renomeada' where id = '${etapaA}'`), 'montador não muda o nome da etapa')

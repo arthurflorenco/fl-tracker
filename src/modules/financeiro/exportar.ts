@@ -9,7 +9,7 @@ import type { Dicionario } from '@/i18n'
 import type { Formatadores } from '@/i18n/formatar'
 import { paraCsv, respostaCsv, slug, type Celula } from '@/lib/csv'
 import { custoHoraEm } from './calculos'
-import { financeiroDasObras, porFuncionario } from './queries'
+import { custoAtual, financeiroDasObras, porFuncionario } from './queries'
 import { PERIODOS, type Periodo } from './schema'
 
 /* Exportações CSV — só administração (têm horas individuais e €). Usadas pelos route handlers `exportar/route.ts`. */
@@ -57,6 +57,9 @@ export function csvObras(empresaId: string, { t, f }: I18n) {
     r.margem,
     r.margemPct,
     r.obra.estado === 'ativa' ? r.margemProjetada : null,
+    r.extras,
+    r.recebido,
+    r.porReceber,
   ])
   const csv = paraCsv(t.csv.obras, linhas)
   return respostaCsv(`fl-tracker-obras-${hoje()}.csv`, csv)
@@ -119,6 +122,7 @@ export function csvUtilizadores(empresaId: string, periodo: Periodo, { t }: I18n
         s ? h2(s.minutos) : 0,
         s ? s.custo : 0,
         s ? s.obras.map((o) => o.codigo).join(', ') : '',
+        custoAtual(p.id)?.salario?.mensal ?? null,
       ]
     })
   const csv = paraCsv(t.csv.utilizadores(t.rotulos.periodo[periodo]), linhas)

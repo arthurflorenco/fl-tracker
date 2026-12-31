@@ -4,7 +4,7 @@
  */
 import { chaveDia } from '@/lib/format'
 import type { EstadoEtapa } from '@/modules/etapas/schema'
-import type { CustoDireto, CustoHora, TipoCusto } from './schema'
+import type { CustoDireto, CustoHora, ObraMovimento, Salario, TipoCusto } from './schema'
 
 /** Etapa em risco quando as horas reais passam desta fração das previstas sem estar concluída. */
 export const LIMIAR_RISCO = 0.8
@@ -23,6 +23,22 @@ export interface EtapaCalc {
   ordem: number
   estado: EstadoEtapa
   horasPrevistas: number | null
+}
+
+/** Quanto custa a pessoa por ano e por hora trabalhada: salários, encargos, alimentação e outros. */
+export function custoDoSalario(s: Salario) {
+  const anual = s.mensal * s.meses * (1 + s.encargosPct / 100) + s.alimentacaoDia * s.diasAno + s.outrosMes * 12
+  const horasAno = s.diasAno * (s.horasSemana / 5)
+  return { anual, porHora: Math.round((anual / horasAno) * 100) / 100 }
+}
+
+/** Trabalhos a mais, recebido e por receber de uma obra. `total` = contratado + a mais (null sem valor contratado). */
+export function valoresObra(valorContratado: number | null, movimentos: Pick<ObraMovimento, 'tipo' | 'valor' | 'arquivadoEm'>[]) {
+  const soma = (tipo: ObraMovimento['tipo']) => movimentos.filter((m) => m.tipo === tipo && !m.arquivadoEm).reduce((s, m) => s + m.valor, 0)
+  const extras = soma('extra')
+  const recebido = soma('pagamento')
+  const total = valorContratado == null ? null : valorContratado + extras
+  return { extras, recebido, total, porReceber: total == null ? null : Math.max(total - recebido, 0) }
 }
 
 /** Custo/hora em vigor para a pessoa no dia do registo (último `desde` <= dia). */
@@ -145,6 +161,11 @@ export function resumoObra({
     concluida || valorContratado == null || !taxaDiretosHistorica
       ? 0
       : Math.max(valorContratado * taxaDiretosHistorica - custosDiretosTotal, 0)
+  // Horas que ainda se podem gastar até o lucro chegar a zero (já a contar com o material por lançar).
+  const horasAteZero =
+    concluida || valorContratado == null || !custoHoraMedio || mo.semCusto.length
+      ? null
+      : (valorContratado - custoTotal - diretosEstimados) / custoHoraMedio
   const custoProjetado = custoTotal + restante + diretosEstimados
   const margemProjetada = valorContratado != null ? valorContratado - custoProjetado : null
 
@@ -173,6 +194,7 @@ export function resumoObra({
     custoProjetado,
     diretosEstimados,
     margemProjetada,
+    horasAteZero,
     porEtapa,
     porPessoa,
     estado,

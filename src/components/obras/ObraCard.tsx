@@ -5,8 +5,18 @@ import { ProgressBar } from '@/components/ui/ProgressBar'
 import type { ObraResumo } from '@/modules/obras/queries'
 import { getI18n } from '@/i18n/server'
 
-/** `foto`: id da fotografia mais recente da obra (capa). */
-export async function ObraCard({ obra, foto, href = `/admin/obras/${obra.id}` }: { obra: ObraResumo; foto?: string; href?: string }) {
+/** `foto`: id da fotografia mais recente da obra (capa). `dinheiro`: só a administração o passa. */
+export async function ObraCard({
+  obra,
+  foto,
+  dinheiro,
+  href = `/admin/obras/${obra.id}`,
+}: {
+  obra: ObraResumo
+  foto?: string
+  dinheiro?: { valor: number; lucro: number }
+  href?: string
+}) {
   const { t, f } = await getI18n()
   return (
     <Link href={href} className="group block focus-visible:outline-2 focus-visible:outline-accent">
@@ -35,6 +45,12 @@ export async function ObraCard({ obra, foto, href = `/admin/obras/${obra.id}` }:
             <span className="text-text-dim">{obra.progresso}%</span>
           </div>
           <ProgressBar valor={obra.progresso} label={t.obras.progressoDe(obra.codigo)} />
+          {dinheiro && (
+            <p className="flex justify-between gap-3 text-[14px] tabular-nums">
+              <span>{f.euro(dinheiro.valor)}</span>
+              <span className={dinheiro.lucro < 0 ? 'text-danger' : 'text-ok'}>{t.valores.lucro(f.euro(dinheiro.lucro))}</span>
+            </p>
+          )}
           <p className="text-[13px] text-text-dim">{t.obras.fimPrevisto(f.data(obra.dataPrevistaFim))}</p>
         </div>
       </Card>
