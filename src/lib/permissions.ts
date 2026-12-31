@@ -18,6 +18,7 @@ export type Area =
   | 'analise'
   | 'dashboard'
   | 'semana'
+  | 'inteligencia'
   | 'equipas'
   | 'utilizadores'
   | 'definicoes'
@@ -34,6 +35,7 @@ const AREAS: Record<Papel, Area[]> = {
     'analise',
     'dashboard',
     'semana',
+    'inteligencia',
     'equipas',
     'utilizadores',
     'definicoes',

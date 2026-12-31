@@ -99,7 +99,15 @@ export default async function UtilizadoresPage() {
         <div className="flex flex-col gap-8">
           {financeiro && (
             <section>
-              <SectionTitle>{tu.custoPorHora}</SectionTitle>
+              <SectionTitle
+                acoes={
+                  <Link href="/admin/analise?tab=valores" className="toque text-[14px] font-medium text-accent">
+                    {t.valores.salarios} →
+                  </Link>
+                }
+              >
+                {tu.custoPorHora}
+              </SectionTitle>
               <Card>
                 <ActionForm action={definirCustoHora} className="flex flex-col gap-4">
                   <Field label={tu.pessoa} name="perfilId">

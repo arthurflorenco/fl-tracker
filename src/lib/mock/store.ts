@@ -8,7 +8,7 @@ import type { EntradaHistorico } from '@/modules/auditoria/schema'
 import type { Elemento } from '@/modules/elementos/schema'
 import type { Equipa } from '@/modules/equipas/schema'
 import type { Atividade, EtapaModelo, ObraEtapa } from '@/modules/etapas/schema'
-import type { CustoDireto, CustoHora } from '@/modules/financeiro/schema'
+import type { CustoDireto, CustoHora, ObraMovimento } from '@/modules/financeiro/schema'
 import type { Fotografia } from '@/modules/fotografias/schema'
 import type { Nota } from '@/modules/notas/schema'
 import type { Obra, ObraEquipa, ObraResponsavel } from '@/modules/obras/schema'
@@ -17,6 +17,7 @@ import type { RegistoTempo } from '@/modules/tempos/schema'
 import type { Perfil } from '@/modules/utilizadores/schema'
 import type { Presenca } from '@/modules/presencas/schema'
 import type { MovimentoHoras } from '@/modules/horas/schema'
+import type { Analise } from '@/modules/inteligencia/schema'
 import { criarSeed } from './seed'
 import { juntarDadosLocais } from './dados-locais'
 import { carregarAlteracoes, dbVazia, gravarAlteracoes, usaSupabase } from './supabase-loja'
@@ -40,12 +41,14 @@ export interface Db {
   historico: EntradaHistorico[]
   custosHora: CustoHora[]
   custosDiretos: CustoDireto[]
+  obraMovimentos: ObraMovimento[]
   presencas: Presenca[]
   movimentosHoras: MovimentoHoras[]
+  analises: Analise[]
 }
 
 /** Subir quando o formato dos dados fictícios muda: o servidor em dev recria a base sem reiniciar. */
-const VERSAO_SEED = 9
+const VERSAO_SEED = 11
 
 const g = globalThis as unknown as { __flDb?: Db; __flDbVersao?: number }
 
@@ -61,8 +64,11 @@ export function db(): Db {
 /** Volta aos dados fictícios iniciais (modo de demonstração: "Repor dados"). */
 export async function reporDb() {
   if (usaSupabase()) throw new Error('Repor dados só existe na demonstração.')
+  // As análises da IA ficam: repor os dados não pode servir para pedir outras (cada uma custa dinheiro).
+  await sincronizarDb()
+  const { analises } = db()
   g.__flDb = undefined
-  db()
+  db().analises = analises
   agendarGravacao()
   await s.__flPendente
 }

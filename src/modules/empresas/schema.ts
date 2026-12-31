@@ -1,4 +1,5 @@
 import type { Horario } from '@/lib/horario'
+import type { ParametrosSalario } from '@/modules/financeiro/schema'
 /**
  * Empresa (tenant). A plataforma serve várias empresas na mesma base de dados;
  * cada linha de cada tabela tem `empresaId` e ninguém vê dados de outra empresa
@@ -20,6 +21,8 @@ export interface Empresa {
   planilhas?: { url: string; segredo: string } | null
   /** Horário (almoço, horas por dia, início do banco de horas). Sem isto: HORARIO_PADRAO (src/lib/horario.ts). */
   horario?: Partial<Horario> | null
+  /** Regras de salário (subsídios, encargos, dias). Sem isto: PARAMETROS_SALARIO_PADRAO (modules/financeiro/schema.ts). */
+  custos?: ParametrosSalario | null
 }
 
 /**
@@ -36,6 +39,7 @@ export const MODULOS = [
   'elementos', // vãos/elementos da obra
   'notas', // notas classificadas
   'fotografias',
+  'inteligencia', // resumos e dicas (FL Tracker Intelligence); envia números somados à IA
 ] as const
 export type Modulo = (typeof MODULOS)[number]
 

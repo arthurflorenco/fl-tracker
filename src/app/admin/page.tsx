@@ -1,3 +1,4 @@
+import { FaltaPreencher } from '@/components/financeiro/FaltaPreencher'
 import Link from 'next/link'
 import { getI18n, tituloDaPagina } from '@/i18n/server'
 import { ClipboardList, Clock, FolderKanban, ScanLine, Timer, TriangleAlert, Users } from 'lucide-react'
@@ -12,6 +13,7 @@ import { temModulo } from '@/lib/modulos'
 import { exigirSessao } from '@/lib/session'
 import { eAdmin, podeGerirProjetos, podeVerFinanceiro } from '@/lib/permissions'
 import { PainelEmpresa } from '@/components/financeiro/PainelEmpresa'
+import { ResumoNoPainel } from '@/components/inteligencia/ResumoNoPainel'
 import { Kpi, Segmentos } from '@/components/financeiro/Kpi'
 import { PERIODOS, type Periodo } from '@/modules/financeiro/schema'
 import { capasDasObras } from '@/modules/fotografias/queries'
@@ -71,8 +73,11 @@ export default async function Painel(props: PageProps<'/admin'>) {
         }
       />
 
+      {financeiro && temModulo(eu, 'inteligencia') && <ResumoNoPainel empresaId={eu.empresaId} />}
+
       {financeiro && (
         <>
+          {temModulo(eu, 'financeiro') && <FaltaPreencher empresaId={eu.empresaId} />}
           <div className="mb-4 flex justify-end md:-mt-2 md:mb-6">
             <Segmentos
               atual={periodo}

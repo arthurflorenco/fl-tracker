@@ -4,11 +4,12 @@ import { redirect } from 'next/navigation'
 import { db, novoId, novoToken } from '@/lib/mock/store'
 import { exigirSessao } from '@/lib/session'
 import { eAdmin, mesmaEmpresa, podeGerirObra, podeVerObra } from '@/lib/permissions'
+import { chaveDia } from '@/lib/format'
 import { normalizar } from '@/lib/importar/limpeza'
 import { falhaValidacao, lerForm, naoEncontrado, semPermissao, type Resultado } from '@/lib/acao'
-import { registarHistorico } from '@/modules/auditoria/registar'
+import { diferencas, registarHistorico } from '@/modules/auditoria/registar'
 import { acessoObra } from '@/modules/equipas/queries'
-import { estadoObraSchema, novaObraSchema, responsavelSchema } from './schema'
+import { dadosObraSchema, estadoObraSchema, novaObraSchema, responsavelSchema } from './schema'
 import { proximoCodigoObra } from './queries'
 
 /* Responsáveis pela obra: só o escritório (administração e orçamentação) os define.
@@ -102,7 +103,7 @@ export async function criarObra(_: Resultado | null, formData: FormData): Promis
     clienteId: cliente.id,
     morada: v.data.morada,
     estado: 'aprovado',
-    valorProposta: null,
+    valorProposta: v.data.valor,
     responsavelId: eu.id,
     obraId,
     criadoEm: agora,
@@ -119,8 +120,8 @@ export async function criarObra(_: Resultado | null, formData: FormData): Promis
     estado: 'ativa' as const,
     qrToken: novoToken(),
     dataInicio: agora,
-    dataPrevistaFim: null,
-    valorContratado: null,
+    dataPrevistaFim: v.data.dataPrevistaFim,
+    valorContratado: v.data.valor,
     criadoEm: agora,
   }
   d.obras.push(obra)
@@ -152,6 +153,58 @@ export async function criarObra(_: Resultado | null, formData: FormData): Promis
   })
   revalidatePath('/admin', 'layout')
   redirect(`/admin/obras/${obraId}`)
+}
+
+/** Corrigir os dados da obra e o contacto do cliente. O contacto é do cliente: muda em todas as obras dele. */
+export async function alterarDadosObra(_: Resultado | null, formData: FormData): Promise<Resultado> {
+  const eu = await exigirSessao()
+  if (!podeGerirObra(eu)) return semPermissao()
+  const v = dadosObraSchema.safeParse(lerForm(formData))
+  if (!v.success) return falhaValidacao(v.error)
+  const d = db()
+  const obra = d.obras.find((o) => o.id === v.data.obraId)
+  if (!obra || !mesmaEmpresa(eu, obra) || !podeVerObra(eu, acessoObra(obra.id))) return naoEncontrado('Obra')
+  const antigo = d.clientes.find((c) => c.id === obra.clienteId)
+  const mesmoNome = (c: { empresaId: string; nome: string }) =>
+    c.empresaId === eu.empresaId && normalizar(c.nome) === normalizar(v.data.cliente)
+  let cliente = antigo && mesmoNome(antigo) ? antigo : d.clientes.find(mesmoNome)
+  if (!cliente) {
+    cliente = { id: novoId(), empresaId: eu.empresaId, nome: v.data.cliente, email: null, telefone: null, nif: null }
+    d.clientes.push(cliente)
+  }
+  const retrato = (c: typeof antigo) => ({
+    titulo: obra.titulo,
+    morada: obra.morada,
+    dataPrevistaFim: obra.dataPrevistaFim,
+    cliente: c?.nome ?? null,
+    telefone: c?.telefone ?? null,
+    email: c?.email ?? null,
+  })
+  const antes = retrato(antigo)
+  // Trocou para um cliente que já existe: os contactos vazios não apagam os que ele já tem.
+  const outro = cliente !== antigo
+  cliente.nome = v.data.cliente
+  cliente.telefone = v.data.telefone ?? (outro ? cliente.telefone : null)
+  cliente.email = v.data.email ?? (outro ? cliente.email : null)
+  Object.assign(obra, { titulo: v.data.titulo, morada: v.data.morada, clienteId: cliente.id })
+  // O dia é o mesmo: mantém a hora que lá estava (não é uma alteração).
+  if (v.data.dataPrevistaFim?.slice(0, 10) !== (obra.dataPrevistaFim ? chaveDia(obra.dataPrevistaFim) : undefined))
+    obra.dataPrevistaFim = v.data.dataPrevistaFim
+  const projeto = d.projetos.find((p) => p.id === obra.projetoId)
+  if (projeto) projeto.clienteId = cliente.id
+  const mudou = diferencas(antes, retrato(cliente))
+  if (!Object.keys(mudou.depois).length) return { ok: true, mensagem: 'Sem alterações.' }
+  registarHistorico({
+    entidade: 'obras',
+    entidadeId: obra.id,
+    obraId: obra.id,
+    acao: 'alterar',
+    resumo: 'Dados da obra atualizados',
+    ...mudou,
+    autorId: eu.id,
+  })
+  revalidatePath('/admin', 'layout')
+  return { ok: true, mensagem: 'Dados guardados.' }
 }
 
 /** Concluir, suspender, reabrir ou arquivar uma obra (administração). Obras concluídas saem do rastreador. */

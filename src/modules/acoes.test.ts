@@ -14,11 +14,14 @@ vi.mock('next/server', () => import('@/test/ambiente').then((m) => m.mockServer)
 import { cookiesDoPedido, form, Redirecionado, semSessao, sessaoComo } from '@/test/ambiente'
 import { assinar } from '@/lib/assinatura'
 import { db, usarLoja } from '@/lib/mock/store'
+import { arquivarMovimento, definirSalario, guardarRegrasSalario, guardarValores, lancarMovimento } from '@/modules/financeiro/actions'
+import { custoAtual, horasSemObra, historicoCustoHora, resumoFinanceiroObra, valoresParaPreencher } from '@/modules/financeiro/queries'
+import { historicoDaObra } from '@/modules/auditoria/queries'
 import { getSessao } from '@/lib/session'
 import { entrar } from '@/app/entrar/actions'
 import { corrigirTempo, iniciarTempo, registarHoras, terminarTempo } from '@/modules/tempos/actions'
 import { criarElemento } from '@/modules/elementos/actions'
-import { adicionarResponsavel, alterarEstadoObra, criarObra, removerResponsavel } from '@/modules/obras/actions'
+import { adicionarResponsavel, alterarDadosObra, alterarEstadoObra, criarObra, removerResponsavel } from '@/modules/obras/actions'
 import { aceitarConvite, alterarPessoa, alternarUtilizadorAtivo, convidarPessoa } from '@/modules/utilizadores/actions'
 import { registarPresenca } from '@/modules/presencas/actions'
 import { anularHorasUsadas, registarHorasUsadas, reporHorasUsadas } from '@/modules/horas/actions'
@@ -452,5 +455,97 @@ describe('notas e fotografias', () => {
     expect((await arquivarFotografia(id)).ok).toBe(true)
     expect(fotografiasDaObra('ob-1').some((f) => f.id === id)).toBe(false)
     expect(db().fotografias.find((f) => f.id === id)?.arquivadoEm).toBeTruthy()
+  })
+})
+
+describe('valores e salários', () => {
+  beforeEach(() => sessaoComo('u-ana'))
+
+  it('um só formulário grava salários e valores; o custo/hora sai do salário', async () => {
+    const r = await guardarValores(null, form({ 's_u-rui': '1.700', 'v_ob-1': '30 000', 'v_ob-2': '' }))
+    expect(r).toMatchObject({ ok: true, mensagem: 'Valores guardados.' })
+    expect(custoAtual('u-rui')).toMatchObject({ valor: 17.11, salario: { mensal: 1700 } })
+    // O aumento não muda as obras antigas: as linhas anteriores ficam.
+    expect(historicoCustoHora('u-rui')).toHaveLength(3)
+    expect(db().obras.find((o) => o.id === 'ob-1')!.valorContratado).toBe(30000)
+    expect(await guardarValores(null, form({ 's_u-rui': '1700' }))).toMatchObject({ mensagem: 'Sem alterações.' })
+  })
+
+  it('primeiro salário vale desde o primeiro registo; corrigir no mesmo dia não cria outra linha', async () => {
+    db().custosHora = db().custosHora.filter((c) => c.perfilId !== 'u-joao')
+    expect(valoresParaPreencher('emp-a').faltamSalarios).toBe(1)
+    await definirSalario(null, form({ perfilId: 'u-joao', mensal: '1400' }))
+    expect(valoresParaPreencher('emp-a').faltamSalarios).toBe(0)
+    expect(resumoFinanceiroObra('emp-a', 'ob-2')!.semCusto).toEqual([])
+    await definirSalario(null, form({ perfilId: 'u-joao', mensal: '1500' }))
+    expect(historicoCustoHora('u-joao')).toHaveLength(1)
+    expect(custoAtual('u-joao')!.salario!.mensal).toBe(1500)
+  })
+
+  it('mudar as regras da empresa recalcula quem tem salário, só nessa empresa', async () => {
+    const antes = custoAtual('u-ana')!.valor
+    const outra = custoAtual('b-u-ana')!.valor
+    const regras = { meses: '14', encargosPct: '30', alimentacaoDia: '6', outrosMes: '50', diasAno: '225', horasSemana: '40' }
+    expect(await guardarRegrasSalario(null, form(regras))).toMatchObject({ ok: true })
+    expect(custoAtual('u-ana')!.valor).toBeGreaterThan(antes)
+    expect(custoAtual('b-u-ana')!.valor).toBe(outra)
+  })
+
+  it('pagamentos e trabalhos a mais contam na obra; as equipas não os veem no histórico', async () => {
+    const antes = resumoFinanceiroObra('emp-a', 'ob-1')!
+    await lancarMovimento(null, form({ obraId: 'ob-1', tipo: 'extra', valor: '500', data: '2026-10-01' }))
+    await lancarMovimento(null, form({ obraId: 'ob-1', tipo: 'pagamento', valor: '1000', data: '2026-10-01' }))
+    const r = resumoFinanceiroObra('emp-a', 'ob-1')!
+    expect(r.valorContratado).toBe(antes.valorContratado! + 500)
+    expect(r.recebido).toBe(antes.recebido + 1000)
+    expect(r.porReceber).toBeCloseTo(antes.porReceber! - 500)
+    expect(historicoDaObra('ob-1', { financeiro: false }).some((h) => h.entidade === 'obra_movimentos')).toBe(false)
+    await arquivarMovimento(db().obraMovimentos.at(-1)!.id)
+    expect(resumoFinanceiroObra('emp-a', 'ob-1')!.recebido).toBe(antes.recebido)
+  })
+
+  it('só a administração, e só na sua empresa', async () => {
+    const extra = { obraId: 'ob-1', tipo: 'extra', valor: '500', data: '2026-10-01' }
+    const n = db().obraMovimentos.length
+    for (const quem of ['u-carlos', 'u-miguel']) {
+      sessaoComo(quem)
+      expect(await guardarValores(null, form({ 's_u-rui': '9000' }))).toMatchObject({ ok: false })
+      expect(await definirSalario(null, form({ perfilId: 'u-rui', mensal: '9000' }))).toMatchObject({ ok: false })
+      expect(await lancarMovimento(null, form(extra))).toMatchObject({ ok: false })
+    }
+    sessaoComo('b-u-ana')
+    expect(await guardarValores(null, form({ 'v_b-ob-1': '7777', 's_u-rui': '9000' }))).toMatchObject({ ok: false })
+    expect(db().obras.find((o) => o.id === 'b-ob-1')!.valorContratado).not.toBe(7777)
+    expect(await lancarMovimento(null, form(extra))).toMatchObject({ ok: false })
+    expect(db().obraMovimentos).toHaveLength(n)
+    expect(custoAtual('u-rui')!.salario!.mensal).toBe(1640)
+  })
+
+  it('presença que não foi para nenhuma obra conta como hora paga sem obra', () => {
+    const d = db()
+    const antes = horasSemObra('emp-a', 'tudo').minutos
+    const p = d.presencas.find((x) => x.empresaId === 'emp-a')!
+    d.presencas.push({ ...p, id: 'x', perfilId: 'u-pedro', dia: '2026-01-05' })
+    expect(horasSemObra('emp-a', 'tudo').minutos).toBeGreaterThan(antes)
+  })
+
+  it('dados da obra: prazo e contacto do cliente; mudar de cliente não altera o anterior', async () => {
+    const dados = {
+      obraId: 'ob-1',
+      titulo: 'Moradia nova',
+      cliente: 'Outro Cliente',
+      telefone: '910 000 111',
+      email: '',
+      morada: 'Faro',
+      dataPrevistaFim: '2027-03-01',
+    }
+    const antigo = { ...db().clientes.find((c) => c.id === 'cl-1')! }
+    expect(await alterarDadosObra(null, form(dados))).toMatchObject({ ok: true })
+    const obra = db().obras.find((o) => o.id === 'ob-1')!
+    expect(obra).toMatchObject({ titulo: 'Moradia nova', morada: 'Faro', dataPrevistaFim: '2027-03-01T20:00:00.000Z' })
+    expect(db().clientes.find((c) => c.id === obra.clienteId)).toMatchObject({ nome: 'Outro Cliente', telefone: '910 000 111' })
+    expect(db().clientes.find((c) => c.id === 'cl-1')).toEqual(antigo)
+    sessaoComo('u-miguel')
+    expect(await alterarDadosObra(null, form(dados))).toMatchObject({ ok: false })
   })
 })

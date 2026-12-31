@@ -6,6 +6,8 @@
 import type { Db } from './store'
 import { chaveDia } from '@/lib/format'
 import { MODULOS } from '@/modules/empresas/schema'
+import { custoDoSalario } from '@/modules/financeiro/calculos'
+import { PARAMETROS_SALARIO_PADRAO as REGRAS } from '@/modules/financeiro/schema'
 import { minutosPresentes } from '@/modules/presencas/schema'
 
 /** PRNG determinístico: os dados fictícios são sempre iguais. */
@@ -186,8 +188,10 @@ export function criarSeed(agora: Date): Db {
     historico: juntar('historico'),
     custosHora: juntar('custosHora'),
     custosDiretos: juntar('custosDiretos'),
+    obraMovimentos: juntar('obraMovimentos'),
     presencas: juntar('presencas'),
     movimentosHoras: juntar('movimentosHoras'),
+    analises: juntar('analises'),
   }
 }
 
@@ -683,27 +687,30 @@ function dadosEmpresa(agora: Date, v: Variante): Linhas {
     }
   }
 
-  /* Custo/hora (fictício, igual nas duas empresas). O Rui foi aumentado em julho: as obras antigas mantêm o valor antigo. */
-  const desdeInicio = chaveDia(iso(-365 * dia))
+  /* Salários (fictícios, iguais nas duas empresas); o custo/hora sai deles. O Rui foi aumentado há 100 dias: as obras antigas mantêm o valor antigo. */
   const custosHora: Linhas['custosHora'] = (
     [
-      ['u-ana', 22],
-      ['u-carlos', 19],
-      ['u-sofia', 16],
-      ['u-rui', 15],
-      ['u-tiago', 13.5],
-      ['u-joao', 14],
-      ['u-miguel', 12.5],
-      ['u-pedro', 13],
+      ['ch-u-ana', 'u-ana', 2200, 365],
+      ['ch-u-carlos', 'u-carlos', 1900, 365],
+      ['ch-u-sofia', 'u-sofia', 1580, 365],
+      ['ch-u-rui', 'u-rui', 1480, 365],
+      ['ch-u-tiago', 'u-tiago', 1320, 365],
+      ['ch-u-joao', 'u-joao', 1380, 365],
+      ['ch-u-miguel', 'u-miguel', 1220, 365],
+      ['ch-u-pedro', 'u-pedro', 1270, 365],
+      ['ch-u-rui-2', 'u-rui', 1640, 100],
     ] as const
-  ).map(([perfilId, valor]) => ({ id: `ch-${perfilId}`, perfilId, valor, desde: desdeInicio, criadoEm: iso(-365 * dia), autorId: 'u-ana' }))
-  custosHora.push({
-    id: 'ch-u-rui-2',
-    perfilId: 'u-rui',
-    valor: 16.5,
-    desde: chaveDia(iso(-100 * dia)),
-    criadoEm: iso(-100 * dia),
-    autorId: 'u-ana',
+  ).map(([id, perfilId, mensal, diasAtras]) => {
+    const salario = { ...REGRAS, mensal }
+    return {
+      id,
+      perfilId,
+      valor: custoDoSalario(salario).porHora,
+      salario,
+      desde: chaveDia(iso(-diasAtras * dia)),
+      criadoEm: iso(-diasAtras * dia),
+      autorId: 'u-ana',
+    }
   })
 
   /* Custos diretos: [obra, tipo, descrição, valor, dias atrás] */
@@ -743,6 +750,30 @@ function dadosEmpresa(agora: Date, v: Variante): Linhas {
     valor: Math.round((valor * v.fatorCustos) / 10) * 10,
     data: chaveDia(iso(-diasAtras * dia)),
     autorId: 'u-sofia',
+    criadoEm: iso(-diasAtras * dia),
+    arquivadoEm: null,
+  }))
+
+  /* Pagamentos dos clientes (fração do valor) e um trabalho a mais: [obra, tipo, fração, descrição, dias atrás] */
+  const obraMovimentos: Linhas['obraMovimentos'] = (
+    [
+      ['ob-1', 'pagamento', 0.4, 'Sinal', 38],
+      ['ob-2', 'pagamento', 0.4, 'Sinal', 52],
+      ['ob-2', 'extra', 0.02, 'Guarda adicional na varanda', 15],
+      ['ob-3', 'pagamento', 0.3, 'Sinal', 9],
+      ...['ob-4', 'ob-5', 'ob-6', 'ob-7'].flatMap((o, i) => [
+        [o, 'pagamento', 0.4, 'Sinal', [170, 150, 112, 84][i]] as const,
+        [o, 'pagamento', o === 'ob-7' ? 0.4 : 0.6, 'Fim da obra', [120, 85, 50, 30][i]] as const,
+      ]),
+    ] as [string, 'extra' | 'pagamento', number, string, number][]
+  ).map(([obraId, tipo, fracao, descricao, diasAtras], i) => ({
+    id: `mv-${i + 1}`,
+    obraId,
+    tipo,
+    valor: Math.round((obras.find((o) => o.id === obraId)!.valorContratado! * fracao) / 10) * 10,
+    descricao,
+    data: chaveDia(iso(-diasAtras * dia)),
+    autorId: 'u-ana',
     criadoEm: iso(-diasAtras * dia),
     arquivadoEm: null,
   }))
@@ -815,8 +846,10 @@ function dadosEmpresa(agora: Date, v: Variante): Linhas {
     historico: [],
     custosHora,
     custosDiretos,
+    obraMovimentos,
     presencas: presencasFicticias(registosTempo),
     movimentosHoras: [],
+    analises: [],
   }
 }
 

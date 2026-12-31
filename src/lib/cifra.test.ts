@@ -6,7 +6,7 @@ const S = 'x'.repeat(40)
 describe('cifra', () => {
   it('ida e volta', () => {
     const t = cifrar({ perfilId: 'p1', n: 2 }, S, '2fa')
-    expect(t).not.toContain('p1')
+    expect(t).not.toContain('perfilId') // «p1» pode calhar por acaso no texto cifrado
     expect(decifrar(t, S, '2fa')).toEqual({ perfilId: 'p1', n: 2 })
   })
   it('alterado, outro segredo ou outro uso → null', () => {

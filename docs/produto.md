@@ -82,7 +82,11 @@ Portal do cliente:  app.example.com
 
 No site da empresa: "Acompanhar a minha obra" → login → projetos associados à conta do cliente.
 
-## IA (fase posterior)
+## FL Tracker Intelligence
+
+Página só para a administração, com três partes: o resumo da semana por escrito, dicas do que fazer (cada uma com um botão para a página certa) e os assuntos para tratar agora. Os assuntos são calculados pela app; o resumo e as dicas são escritos por IA, sozinhos uma vez por semana, com mais um pedido possível à mão (2 por semana no máximo). A IA só lê totais: não recebe nomes de pessoas, de clientes nem de obras, notas ou salários individuais, e não altera nada.
+
+## Assistente de IA (fase posterior)
 
 Comandos por texto e depois voz ("Regista 45 minutos de montagem na obra 2026-014 para o João"). A IA nunca acede diretamente à base de dados: interpreta, valida permissões, mostra a ação, pede confirmação e chama uma **ação controlada da app** (`modules/*/actions.ts`), ficando tudo no histórico com origem `ia`. Ações críticas exigem confirmação reforçada ou administração. Clientes nunca acedem a dados internos através da IA. O áudio não é guardado por defeito.
 

@@ -6,9 +6,9 @@ Plataforma web multi-empresa (PWA, pensada para tablets e telemóveis) para empr
 
 ## Âmbito atual: Fase 1 (piloto)
 
-**Entra:** multi-empresa (cada empresa só vê os seus dados), login individual, utilizadores/equipas/papéis, projetos em orçamento, conversão em obra, obra completa, vários responsáveis por obra, elementos, etapas configuráveis, QR Code da obra (QR de elemento opcional), registo individual de tempo, notas classificadas, fotografias, histórico, pedidos de correção, painel básico, PWA instalável, **dashboard de gestão só para a administração** (custo/hora com histórico, custos diretos simples, valor contratado, margem real e projetada, previsto vs. real, comparação de obras e funcionários), **fichas de pessoa e de equipa** com histórico de obras (`/admin/utilizadores/[id]`, `/admin/equipas/[id]`), **exportar CSV** (obras, registos de uma obra, utilizadores, registos de uma pessoa — só administração; `src/lib/csv.ts` + `modules/financeiro/exportar.ts`).
+**Entra:** multi-empresa (cada empresa só vê os seus dados), login individual, utilizadores/equipas/papéis, projetos em orçamento, conversão em obra, obra completa, vários responsáveis por obra, elementos, etapas configuráveis, QR Code da obra (QR de elemento opcional), registo individual de tempo, notas classificadas, fotografias, histórico, pedidos de correção, painel básico, PWA instalável, **dashboard de gestão só para a administração** (custo/hora com histórico, custos diretos simples, valor contratado, margem real e projetada, previsto vs. real, comparação de obras e funcionários), **fichas de pessoa e de equipa** com histórico de obras (`/admin/utilizadores/[id]`, `/admin/equipas/[id]`), **exportar CSV** (obras, registos de uma obra, utilizadores, registos de uma pessoa — só administração; `src/lib/csv.ts` + `modules/financeiro/exportar.ts`), **FL Tracker Intelligence** (`/admin/inteligencia`, `modules/inteligencia`, só administração: resumo escrito e dicas por IA, mais avisos calculados sem IA).
 
-**NÃO entra (não criar rotas, menus nem ecrãs):** portal do cliente, pós-venda, modo offline/sincronização, assistente de IA (texto/voz), integração com software de orçamentação, compras/materiais (os custos diretos manuais não são compras), relatórios PDF/automáticos (CSV já existe).
+**NÃO entra (não criar rotas, menus nem ecrãs):** portal do cliente, pós-venda, modo offline/sincronização, assistente de IA que recebe ordens por texto ou voz (o resumo da Intelligence só lê), integração com software de orçamentação, compras/materiais (os custos diretos manuais não são compras), relatórios PDF/automáticos (CSV já existe).
 Estas fases estão _preparadas_ no modelo (ver "Preparado para o futuro"), mas não expostas.
 
 ## Regras
@@ -27,6 +27,7 @@ Estas fases estão _preparadas_ no modelo (ver "Preparado para o futuro"), mas n
 - O cliente (Fase 2) só vê informação autorizada: nunca horas individuais, custos, margens, fornecedores ou notas internas. A regra já existe em `vistaCliente()` (`src/lib/permissions.ts`) e está testada.
 - Segredos só em `.env.local` (fora do git). Ver `.env.example`.
 - Não pôr no repositório informação comercial (preços, propostas, propriedade intelectual).
+- **Intelligence:** à IA só vão totais e números das obras, identificadas por códigos (`O1`, `O2`): nunca nomes de pessoas, clientes ou obras, notas, nem salários individuais (`dados.ts`, `ia.ts`). No máximo 2 análises por semana e por empresa (`vaga()` em `schema.ts`). Sem `ANTHROPIC_API_KEY` a página mostra só os avisos calculados. Módulo `inteligencia`, ligado empresa a empresa.
 
 ## Arquitetura (monólito modular)
 
@@ -36,7 +37,7 @@ src/app/                  rotas (App Router, Next 16)
   admin/                  área interna (futuro app.example.com/admin)
   q/[token]/              destino dos QR Codes → modo registo
 src/modules/<dominio>/    empresas, projetos, obras, elementos, etapas, tempos, notas, fotografias,
-                          equipas, utilizadores, auditoria, qr, financeiro
+                          equipas, utilizadores, auditoria, qr, financeiro, inteligencia
   schema.ts               tipos + validação zod
   queries.ts              leitura (server-only)
   actions.ts              ESCRITA — server actions: validar → permissão → gravar → histórico
@@ -79,6 +80,11 @@ Convenções:
     npm test               # vitest (permissões, ações: login/permissões/horas, quartos de hora, QR, cálculos, CSV, seed)
     npm run db:verificar   # aplica o SQL em PGlite e verifica RLS/multi-empresa com asserções (também na CI)
     npm run build
+
+## Salários e valores das obras
+- A administração escreve só dois números: salário mensal e valor da obra, numa página (`/admin/analise?tab=valores`, `guardarValores`). Campo vazio não apaga nada. O resto é calculado: não pedir ao cliente o que se pode calcular.
+- O custo/hora sai do salário (`custoDoSalario`, regras por empresa em `custos`). O primeiro salário vale desde o primeiro registo da pessoa; um aumento só conta a partir de hoje.
+- Pagamentos e trabalhos a mais são `obraMovimentos`; `resumoFinanceiroObra().valorContratado` já inclui os trabalhos a mais.
 
 ## Almoço, horas extra e banco de horas
 - O almoço (12:30–13:30, `src/lib/horario.ts`) não conta: desconta-se da presença (`minutosPresentes`) e das tarefas das obras (`duracaoTrabalho`). Dia útil = 8 h; o que passar é extra. Fim de semana e feriados nacionais = 0 h previstas (tudo extra). Dia útil sem presença não conta como dívida.
