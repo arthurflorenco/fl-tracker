@@ -12,6 +12,7 @@ import { temModulo } from '@/lib/modulos'
 import { exigirSessao } from '@/lib/session'
 import { eAdmin, podeGerirProjetos, podeVerFinanceiro } from '@/lib/permissions'
 import { PainelEmpresa } from '@/components/financeiro/PainelEmpresa'
+import { ResumoNoPainel } from '@/components/inteligencia/ResumoNoPainel'
 import { Kpi, Segmentos } from '@/components/financeiro/Kpi'
 import { PERIODOS, type Periodo } from '@/modules/financeiro/schema'
 import { capasDasObras } from '@/modules/fotografias/queries'
@@ -70,6 +71,8 @@ export default async function Painel(props: PageProps<'/admin'>) {
           </div>
         }
       />
+
+      {financeiro && temModulo(eu, 'inteligencia') && <ResumoNoPainel empresaId={eu.empresaId} />}
 
       {financeiro && (
         <>

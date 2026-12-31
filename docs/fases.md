@@ -19,6 +19,7 @@
 | Resumo financeiro da obra: previsto vs. real por etapa, custo acumulado vs. valor contratado, custos diretos, custo por pessoa | ✅ |
 | Análise: comparar obras (incl. por elemento) e funcionários (custo/hora, horas, custo gerado) | ✅ |
 | Custo/hora com histórico e custos diretos simples por obra | ✅ (não é o módulo de compras) |
+| FL Tracker Intelligence: resumo escrito e dicas da semana (IA) e avisos calculados pela app | ✅ (só administração; a IA precisa de `ANTHROPIC_API_KEY`) |
 | PWA instalável (manifest) | ✅ — sem service worker |
 
 ## Fase 2 — Preparado, não exposto

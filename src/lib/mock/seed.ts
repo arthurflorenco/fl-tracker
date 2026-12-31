@@ -188,6 +188,7 @@ export function criarSeed(agora: Date): Db {
     custosDiretos: juntar('custosDiretos'),
     presencas: juntar('presencas'),
     movimentosHoras: juntar('movimentosHoras'),
+    analises: juntar('analises'),
   }
 }
 
@@ -817,6 +818,7 @@ function dadosEmpresa(agora: Date, v: Variante): Linhas {
     custosDiretos,
     presencas: presencasFicticias(registosTempo),
     movimentosHoras: [],
+    analises: [],
   }
 }
 

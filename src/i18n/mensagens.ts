@@ -132,6 +132,14 @@ export const MENSAGENS_EN: Record<string, string> = {
   'Horas previstas guardadas.': 'Planned hours saved.',
   'Sem alterações.': 'No changes.',
   'Valor atualizado.': 'Value updated.',
+  // Intelligence
+  'A análise não está disponível.': 'The analysis is not available.',
+  'Já há uma análise a ser escrita. Espere um minuto.': 'An analysis is already being written. Wait a minute.',
+  'As análises desta semana já foram feitas.': "This week's analyses have already been done.",
+  'Não foi possível escrever a análise. Tente amanhã.': 'The analysis could not be written. Try tomorrow.',
+  'Não foi possível escrever a análise. Tente de novo daqui a pouco.': 'The analysis could not be written. Try again shortly.',
+  'Ainda não há horas registadas para analisar.': 'There are no logged hours to analyse yet.',
+  'Análise pronta.': 'Analysis ready.',
 }
 
 /** Alemão (padrão suíço, sem «ß»). Mesmas chaves que MENSAGENS_EN (testado em i18n.test.ts). */
@@ -265,6 +273,15 @@ export const MENSAGENS_DE: Record<string, string> = {
   'Horas previstas guardadas.': 'Geplante Stunden gespeichert.',
   'Sem alterações.': 'Keine Änderungen.',
   'Valor atualizado.': 'Wert aktualisiert.',
+  // Intelligence
+  'A análise não está disponível.': 'Die Analyse ist nicht verfügbar.',
+  'Já há uma análise a ser escrita. Espere um minuto.': 'Es wird bereits eine Analyse geschrieben. Warten Sie eine Minute.',
+  'As análises desta semana já foram feitas.': 'Die Analysen dieser Woche wurden bereits erstellt.',
+  'Não foi possível escrever a análise. Tente amanhã.': 'Die Analyse konnte nicht geschrieben werden. Versuchen Sie es morgen.',
+  'Não foi possível escrever a análise. Tente de novo daqui a pouco.':
+    'Die Analyse konnte nicht geschrieben werden. Versuchen Sie es in Kürze erneut.',
+  'Ainda não há horas registadas para analisar.': 'Es gibt noch keine erfassten Stunden zum Auswerten.',
+  'Análise pronta.': 'Analyse fertig.',
 }
 
 /** Traduz uma mensagem vinda do servidor. Mensagens desconhecidas passam como estão. */

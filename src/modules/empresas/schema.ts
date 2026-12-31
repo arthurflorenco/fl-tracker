@@ -36,6 +36,7 @@ export const MODULOS = [
   'elementos', // vãos/elementos da obra
   'notas', // notas classificadas
   'fotografias',
+  'inteligencia', // resumos e dicas (FL Tracker Intelligence); envia números somados à IA
 ] as const
 export type Modulo = (typeof MODULOS)[number]
 
